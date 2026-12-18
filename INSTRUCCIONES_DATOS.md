@@ -24,3 +24,7 @@ No se han cambiado los nombres internos de los datos (`DB.classes`, `DB.skills`,
 5. Prueba y publica los cambios con GitHub Desktop.
 
 No elimines los CSV que no hayas modificado: el conversor procesa el conjunto completo.
+
+## Restricciones de armas y armaduras
+
+Consulta `GUIA_CONVERSOR.md`: las armas usan la columna `Familia` y las clases indican sus `Familias de armas`; las armaduras usan `Clase de armadura` y cada clase indica `Armaduras permitidas`. Las armaduras Neutras son universales.

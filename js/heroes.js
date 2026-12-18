@@ -46,6 +46,26 @@
   function stDef(id){return DB.states.filter(function(i){return i.id===id;})[0];}
   function hero(){return S.heroes[S.sel];}
 
+  function normFamily(v){return String(v||'').trim().toLocaleLowerCase();}
+  function itemAllowed(c,it){
+    if(!it) return true;
+    if(it.slot==='arma'){
+      var allowed=c.weapons||[];
+      return !allowed.length || allowed.indexOf(normFamily(it.family))>=0;
+    }
+    if(it.slot==='armadura'){
+      var kind=normFamily(it.armorClass);
+      if(kind==='neutra') return true;
+      var allowedArmor=c.armors||[];
+      return !allowedArmor.length || allowedArmor.indexOf(kind)>=0;
+    }
+    return true;
+  }
+  function cleanEquipment(h){
+    var c=cls(h.classId);
+    ['arma','armadura'].forEach(function(slot){var it=item(h.equip[slot]); if(it&&!itemAllowed(c,it)) h.equip[slot]=null;});
+  }
+
   function calc(h){
     var c=cls(h.classId), b={atq:0,def:0,mag:0,res:0,dA:0,dD:0,dM:0,dR:0}, k;
     SLOTS.forEach(function(sl){var it=item(h.equip[sl.id]); if(it){for(k in b){b[k]+=it[k]||0;}}});
@@ -203,7 +223,7 @@
       var sl=SLOTS.filter(function(x){return x.id===picker.slot;})[0];
       title='Elegir '+sl.label.toLowerCase();
       opts=[{id:'',t:'— Vacío —',s:'Dejar el hueco sin equipar',cur:!h.equip[sl.id]}].concat(
-        DB.items.filter(function(i){return i.slot===sl.id;}).map(function(i){
+        DB.items.filter(function(i){return i.slot===sl.id && itemAllowed(cls(h.classId),i);}).map(function(i){
           var ch=itemChips(i).join(' · ');
           return {id:i.id,t:i.name,s:(ch?ch+' · ':'')+i.note,cur:i.id===h.equip[sl.id]};}));
     }else if(picker.type==='skill'){
@@ -229,7 +249,7 @@
 
   function $(id){return document.getElementById(id);}
   function render(){
-    S.heroes.forEach(function(x){ if(!x.cd) x.cd=[0,0,0,0]; });
+    S.heroes.forEach(function(x){ if(!x.cd) x.cd=[0,0,0,0]; cleanEquipment(x); });
     renderHeroes(); renderGeneral(); renderClase(); renderEstados(); renderHabilidades(); renderEquipo(); renderSheet();
     var rb=$('reset'); rb.textContent=resetArmed?'¿Seguro? Pulsa otra vez':'Restaurar héroes de ejemplo';
     save();
@@ -262,7 +282,7 @@
       case 'choose':
         if(!picker) break;
         if(picker.type==='class'||picker.type==='start'){
-          h.classId=x; h.xp=0; h.hp=cls(x).hp;
+          h.classId=x; h.xp=0; h.hp=cls(x).hp; cleanEquipment(h);
           if(picker.type==='start'){ h.skills=[null,null,null,null]; h.cd=[0,0,0,0]; }
         }
         else if(picker.type==='equip'){ h.equip[picker.slot]=x||null; }

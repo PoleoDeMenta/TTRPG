@@ -6,9 +6,9 @@ CSV.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True); BACK.mkdir(exist_ok=True)
 DB=json.loads((ROOT/'db.json').read_text(encoding='utf-8')) if (ROOT/'db.json').exists() else None
 # CSV human-facing schemas; nested structures use JSON in one cell, explained in guide.
 SCHEMAS={
-'Clases.csv':('classes',['ID','Clase','Nivel','Rama','Viene de','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Fase','Pasiva'],['id','name','lvl','rama','frm','hp','atq','def','mag','res','dA','dD','dM','dR','phase','passive']),
+'Clases.csv':('classes',['ID','Clase','Nivel','Rama','Viene de','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Fase','Pasiva','Familias de armas','Armaduras permitidas'],['id','name','lvl','rama','frm','hp','atq','def','mag','res','dA','dD','dM','dR','phase','passive','weapons','armors']),
 'Habilidades.csv':('skills',['ID','Habilidad','Clase','Rama','Nivel','Elemento','Tipo','Objetivo','Recarga','D.A/D.M','D.D/D.R','Alcance','Notas'],['id','name','cls','rama','lvl','elem','tipo','obj','cd','dax','ddx','alc','note']),
-'Equipamiento.csv':('items',['ID','Nombre','Tipo','Mod. ATQ','Mod. DEF','Mod. MAG','Mod. RES','Mod. D.ATQ','Mod. D.DEF','Mod. D.MAG','Mod. D.RES','Notas'],['id','name','slot','atq','def','mag','res','dA','dD','dM','dR','note']),
+'Equipamiento.csv':('items',['ID','Nombre','Tipo','Familia','Clase de armadura','Mod. ATQ','Mod. DEF','Mod. MAG','Mod. RES','Mod. D.ATQ','Mod. D.DEF','Mod. D.MAG','Mod. D.RES','Notas'],['id','name','slot','family','armorClass','atq','def','mag','res','dA','dD','dM','dR','note']),
 'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
 'Configuracion.csv':('config',['ID','Valor JSON','Descripción'],['id','value','description']),
 'Familias.csv':('familias',['Familia','Máximo','Rango de XP'],['id','max','xpRango']),
@@ -99,12 +99,19 @@ def convert():
  for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','extra0','extra1','extra2','extra3'] : types[k]='num'
  types.update({'dax':'str','ddx':'str','familias':'json','etapas':'json','fijos':'json','value':'json'})
  classes=rows('Clases.csv','classes',SCHEMAS['Clases.csv'][2],types)
+ def lista_valores(valor): return [v.strip().casefold() for v in str(valor or '').split(';') if v.strip()]
+ for c in classes:
+  c['weapons']=lista_valores(c.get('weapons'))
+  c['armors']=lista_valores(c.get('armors'))
  phase_map={'Muy rápida':1,'Rápida':2,'Normal':3,'Lenta':4}
  for c in classes:
   if c.get('phase') not in phase_map: raise ValueError(f"Fase de clase no válida: {c.get('phase')}")
   c['phase']=phase_map[c['phase']]
  skills=rows('Habilidades.csv','skills',SCHEMAS['Habilidades.csv'][2],types)
  items=rows('Equipamiento.csv','items',SCHEMAS['Equipamiento.csv'][2],types)
+ for item in items:
+  item['family']=str(item.get('family') or '').strip().casefold() or None
+  item['armorClass']=str(item.get('armorClass') or '').strip().casefold() or None
  for item in items:
   item['slot']={'arma':'arma','armadura':'armadura','accesorio':'accesorio','gema':'gema','invocacion':'invocacion','invocación':'invocacion'}.get(item.get('slot','').strip().lower(),item.get('slot'))
  states=rows('Estados.csv','states',SCHEMAS['Estados.csv'][2],types)
@@ -147,6 +154,16 @@ def convert():
   if esperado!=11: raise ValueError(f"{familia}: los ataques deben cubrir del 1 al 10 (falta desde {esperado}).")
  for x in items:
   if x.get('slot') not in ('arma','armadura','accesorio','gema','invocacion'):raise ValueError(f"Tipo de equipo no válido: {x.get('slot')}")
+ weapon_families={'espada','lanza','hacha','maza','martillo','bastón','daga','arco','grimorio','nudillos','puño desnudo'}
+ armor_classes={'pesada','ligera','neutra'}
+ for x in items:
+  if x.get('slot')=='arma' and x.get('family') not in weapon_families: raise ValueError(f"El arma {x.get('name')} debe tener una Familia válida: {', '.join(sorted(weapon_families))}.")
+  if x.get('slot')=='armadura' and x.get('armorClass') not in armor_classes: raise ValueError(f"La armadura {x.get('name')} debe tener una Clase de armadura: Pesada, Ligera o Neutra.")
+ for c in classes:
+  invalid=set(c.get('weapons',[]))-weapon_families
+  if invalid: raise ValueError(f"{c.get('name')}: familias de armas no reconocidas: {', '.join(sorted(invalid))}")
+  invalid=set(c.get('armors',[]))-({'pesada','ligera'})
+  if invalid: raise ValueError(f"{c.get('name')}: armaduras permitidas no reconocidas: {', '.join(sorted(invalid))}")
  # Backup current generated files, then replace outputs atomically-ish.
  for f in OUT.glob('*.js'): shutil.copy2(f,BACK/(f.stem+'_anterior.js'))
  emit('clases.js',{'classes':classes});emit('habilidades.js',{'skills':skills});emit('equipamiento.js',{'items':items});emit('estados.js',{'states':states});emit('bestiario.js',{'familias':families,'enemigos':enemies,'mazos':mazos});emit('mundo.js',{'config':config,'terrenos':terrenos,'misiones':misiones})

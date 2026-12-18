@@ -57,3 +57,16 @@ Todos los ataques deben utilizar d10. La columna `d10` debe cubrir los resultado
 ## Seguridad y errores
 
 El conversor valida los CSV antes de generar la salida. Si encuentra un error, informa del problema y no escribe una nueva conversión. Revisa el mensaje, corrige el CSV y vuelve a ejecutar el BAT. La copia de seguridad contiene la versión anterior de los JS de `SALIDA`.
+
+
+## Restricciones de equipamiento por clase
+
+En `Equipamiento.csv` hay dos columnas nuevas:
+- `Familia`: se usa en las armas. Valores admitidos: Espada, Lanza, Hacha, Maza, Martillo, Bastón, Daga, Arco, Grimorio, Nudillos y Puño desnudo.
+- `Clase de armadura`: se usa en las armaduras. Valores admitidos: Pesada, Ligera o Neutra.
+
+En `Clases.csv` hay dos columnas nuevas:
+- `Familias de armas`: familias que puede equipar la clase, separadas por punto y coma (`Espada; Hacha; Lanza`).
+- `Armaduras permitidas`: Pesada, Ligera o ambas, separadas por punto y coma. Las armaduras Neutras son universales y las puede equipar cualquier clase.
+
+Los valores no distinguen mayúsculas/minúsculas. Si una clase deja vacía una de sus columnas de restricciones, se interpreta como que no tiene restricción para ese tipo. Los datos iniciales incluyen una distribución orientativa por rama que puedes cambiar en Google Sheets.
