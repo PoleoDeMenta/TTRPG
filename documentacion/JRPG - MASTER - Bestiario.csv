@@ -1,0 +1,13 @@
+Familia,Variante,Rango,Fase,PS,ATQ,DEF,MAG,RES,D.ATQ,D.DEF,D.MAG,D.RES,Débil,Resiste,Absorbe,Inmune
+Lobo,Lobo,1,Rápida,7,8,6,3,4,3,2,1,1,,Tierra,,
+Lobo,Lobo agresivo,2,Rápida,13,11,8,3,8,4,2,1,2,,Tierra,,
+Lobo,Lobo élite,3,Rápida,19,13,11,3,9,4,3,1,2,,Tierra,,
+Lobo,Lobo alfa,4,Rápida,28,15,12,4,11,5,3,1,3,,Tierra,,
+Limo,Limo,1,Lenta,8,4,4,8,7,2,1,3,2,Rayo,Fuego,Agua,
+Limo,Limo ácido,2,Lenta,14,5,5,10,10,2,2,3,3,Rayo,Fuego,Agua,
+Limo,Gran limo,3,Lenta,21,6,7,12,13,3,2,4,3,Rayo,Fuego,Agua,
+Limo,Rey limo,4,Lenta,30,8,9,15,15,3,3,4,4,Rayo,Fuego,Agua,
+Goblin,Goblin,1,Rápida,6,9,4,6,4,3,1,2,1,Fuego,,,
+Goblin,Goblin salteador,2,Rápida,11,12,6,8,6,3,2,2,1,Fuego,,,
+Goblin,Goblin matón,3,Rápida,17,14,8,10,8,4,2,3,2,Fuego,,,
+Goblin,Rey goblin,4,Rápida,24,16,10,12,10,5,3,3,2,Fuego,,,

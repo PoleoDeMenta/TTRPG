@@ -1,0 +1,4 @@
+Estos CSV contienen los datos actuales del juego y sirven como punto de partida para tus hojas de Google Sheets.
+No elimines pestañas/archivos: el conversor necesita el conjunto completo.
+Las columnas con (JSON) contienen estructuras anidadas; conserva el formato JSON.
+Exporta cada pestaña por separado y guarda el CSV con el mismo nombre en esta carpeta.

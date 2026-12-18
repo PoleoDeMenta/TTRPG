@@ -1,0 +1,201 @@
+// Generado automáticamente por ACTUALIZAR_DATOS.bat. No editar a mano.
+window.DB = window.DB || {};
+DB.config = {
+  "cantidad": {
+    "1": "max",
+    "2": 2,
+    "3": 1,
+    "4": 1
+  },
+  "rangosEtapa": {
+    "1": {
+      "1": "1-7",
+      "2": "8-10"
+    },
+    "2": {
+      "1": "1-4",
+      "2": "5-8",
+      "3": "9-10"
+    },
+    "3": {
+      "1": "1-3",
+      "2": "4-6",
+      "3": "7-9",
+      "4": "10"
+    }
+  }
+};
+
+DB.terrenos = [
+  {
+    "id": "camino",
+    "nombre": "Camino",
+    "encuentro": 4,
+    "familias": [
+      [
+        "Lobo",
+        "1-5"
+      ],
+      [
+        "Goblin",
+        "6-10"
+      ]
+    ]
+  },
+  {
+    "id": "llanura",
+    "nombre": "Llanura",
+    "encuentro": 5,
+    "familias": [
+      [
+        "Lobo",
+        "1-4"
+      ],
+      [
+        "Limo",
+        "5-7"
+      ],
+      [
+        "Goblin",
+        "8-10"
+      ]
+    ]
+  },
+  {
+    "id": "bosque",
+    "nombre": "Bosque",
+    "encuentro": 5,
+    "familias": [
+      [
+        "Lobo",
+        "1-4"
+      ],
+      [
+        "Limo",
+        "5-7"
+      ],
+      [
+        "Goblin",
+        "8-10"
+      ]
+    ]
+  },
+  {
+    "id": "lago",
+    "nombre": "Lago",
+    "encuentro": 5,
+    "familias": [
+      [
+        "Limo",
+        "1-6"
+      ],
+      [
+        "Acuática",
+        "7-10"
+      ]
+    ]
+  },
+  {
+    "id": "montana",
+    "nombre": "Montaña",
+    "encuentro": 7,
+    "familias": [
+      [
+        "Murciélago",
+        "1-4"
+      ],
+      [
+        "Lobo",
+        "5-7"
+      ],
+      [
+        "Goblin",
+        "8-10"
+      ]
+    ]
+  },
+  {
+    "id": "ciudad",
+    "nombre": "Ciudad",
+    "encuentro": 0,
+    "familias": []
+  },
+  {
+    "id": "aldea",
+    "nombre": "Aldea",
+    "encuentro": 0,
+    "familias": []
+  }
+];
+
+DB.misiones = [
+  {
+    "id": "libre",
+    "nombre": "Libre (sin misión)",
+    "limite": 50,
+    "etapas": [],
+    "fijos": []
+  },
+  {
+    "id": "A",
+    "nombre": "A · El bosque que se apaga",
+    "limite": 23,
+    "etapas": [
+      [
+        1,
+        9
+      ],
+      [
+        10,
+        16
+      ],
+      [
+        17,
+        23
+      ]
+    ],
+    "fijos": [
+      {
+        "nombre": "Semijefe: Nessa, serpiente del Lago Espejo (nodo 7)",
+        "nota": "DATOS PENDIENTES: faltan los atributos de Nessa.",
+        "enemigos": []
+      },
+      {
+        "nombre": "Jefe: Ancestro marchito (nodo 4)",
+        "nota": "Rango inicial pendiente; sube en la casilla 17. Faltan los datos del Árbol marchito.",
+        "enemigos": [
+          {
+            "familia": "Árbol marchito",
+            "rango": null,
+            "n": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B",
+    "nombre": "B · La cueva (esbozo)",
+    "limite": 50,
+    "etapas": [],
+    "fijos": [
+      {
+        "nombre": "Gólem de cristal (nodo 11)",
+        "nota": "DATOS PENDIENTES: faltan los datos del Gólem de cristal.",
+        "enemigos": []
+      },
+      {
+        "nombre": "Fénix (opcional, nodo 10)",
+        "nota": "Jefe opcional difícil; el rango se elige al empezar.",
+        "enemigos": [
+          {
+            "familia": "Fénix ancestral",
+            "rango": null,
+            "n": 1
+          }
+        ]
+      }
+    ]
+  }
+];
+

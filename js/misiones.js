@@ -1,0 +1,17 @@
+// Consulta de misiones y etapas del reloj (los datos están en datos/datos.js).
+window.JRPG = window.JRPG || {};
+JRPG.misiones = {
+  lista: function () { return DB.misiones; },
+  get: function (id) { return DB.misiones.filter(function (m) { return m.id === id; })[0] || DB.misiones[0]; },
+  // Etapa (1-3) según la casilla del reloj; null si la misión no tiene casillas por etapa.
+  etapaPorCasilla: function (m, casilla) {
+    for (var i = 0; i < m.etapas.length; i++) if (casilla >= m.etapas[i][0] && casilla <= m.etapas[i][1]) return i + 1;
+    if (m.etapas.length && casilla > m.etapas[m.etapas.length - 1][1]) return m.etapas.length;
+    return m.etapas.length ? 1 : null;
+  },
+  terreno: function (id) { return DB.terrenos.filter(function (t) { return t.id === id; })[0]; },
+  familia: function (id) { return DB.familias.filter(function (f) { return f.id === id; })[0]; },
+  // Enemigo de una familia y rango (o undefined)
+  enemigo: function (fam, rango) { return DB.enemigos.filter(function (e) { return e.familia === fam && e.rango === rango; })[0]; },
+  completo: function (e) { return !!e && e.ps != null; }
+};

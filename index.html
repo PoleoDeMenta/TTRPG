@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JRPG · Ayuda de mesa</title>
+<meta name="theme-color" content="#12141c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>JRPG · Ayuda de mesa</h1>
+    <span class="small muted">Se guarda en este dispositivo</span>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Secciones">
+    <button class="tab" data-nav="heroes" aria-pressed="true">Héroes</button>
+    <button class="tab" data-nav="generador" aria-pressed="false">Generador</button>
+    <button class="tab" data-nav="batalla" aria-pressed="false">Batalla <span id="badge" class="badge-t"></span></button>
+    <button class="tab" data-nav="datos" aria-pressed="false">Datos</button>
+  </nav>
+
+  <main class="view" id="vista-heroes">
+    <nav class="heroes" id="heroes" aria-label="Elegir héroe"></nav>
+    <section class="card" id="general" aria-label="Datos generales"></section>
+    <div class="cols">
+      <div class="col">
+        <section class="card" id="clase" aria-label="Clase y atributos"></section>
+        <section class="card" id="estados" aria-label="Estados"></section>
+      </div>
+      <div class="col">
+        <section class="card" id="habilidades" aria-label="Habilidades"></section>
+        <section class="card" id="equipo" aria-label="Equipo"></section>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Los estados Prisa y Freno cambian la fase solos; el resto de estados son una nota.</span>
+      <button class="btn ghost" id="reset" data-act="reset">Restaurar héroes de ejemplo</button>
+    </div>
+  </main>
+
+  <main class="view" id="vista-generador" hidden>
+    <section class="card" id="gen" aria-label="Generador de encuentros"></section>
+  </main>
+
+  <main class="view" id="vista-batalla" hidden>
+    <div class="view" id="bat"></div>
+  </main>
+
+  <main class="view" id="vista-datos" hidden>
+    <section class="card" id="datos" aria-label="Importar datos"></section>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet-panel"></div>
+</div>
+<div class="sheet" id="sheetG" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" id="sheetG-panel"></div>
+</div>
+
+<!-- El orden importa: primero los datos, luego la lógica. -->
+<script src="datos/clases.js"></script>
+<script src="datos/habilidades.js"></script>
+<script src="datos/equipamiento.js"></script>
+<script src="datos/estados.js"></script>
+<script src="datos/bestiario.js"></script>
+<script src="datos/mundo.js"></script>
+<script src="js/almacenamiento.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/importar.js"></script>
+<script src="js/heroes.js"></script>
+<script src="js/misiones.js"></script>
+<script src="js/encuentros.js"></script>
+<script src="js/combate.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

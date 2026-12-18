@@ -1,0 +1,13 @@
+﻿Familia,d10,Ataque,Tipo,Objetivo y movimiento,Alcance,Dados base,Extra R1,Extra R2,Extra R3,Extra R4,Efecto
+Lobo,1-4,Mordisco,Físico,Se mueve hasta el héroe más cercano,1,ATQ,0,0,0,0,
+Lobo,5-7,Zarpazo,Físico,Héroe con menos PS que alcance,1,ATQ,-1,-1,-1,-1,
+Lobo,8-9,Aullido,Apoyo,Lobos a 4 casillas o menos (él incluido) se mueven 2 casillas hacia él,4,-,0,0,0,0,"+1 DA durante 2 rondas (no se acumula). Si está solo, aparece un Lobo R1 (1 vez por lobo y combate; el invocado no da XP de combate)."
+Lobo,10,Desgarro,Físico,Héroe más cercano,1,ATQ,2,2,2,2,El golpe más fuerte
+Limo,1-4,Placaje,Físico,Se mueve hasta el héroe más cercano,1,ATQ,1,1,1,1,
+Limo,5-7,Ácido,Mágico,Se mueve hasta tener a alcance al héroe más cercano,3,MAG,0,0,0,0,Con 1 éxito neto o más: Veneno (máx. 2 rondas)
+Limo,8-9,Viscosidad,Mágico,Todos los héroes adyacentes,1,MAG,-2,-2,-2,-2,Con 1 éxito neto o más: Freno (máx. 2 rondas)
+Limo,10,Regenerar,Cura,Sí mismo,0,-,1,2,3,3,"Recupera PS (el número del rango, ver fichas.md)"
+Goblin,1-4,Tajo,Físico,Se mueve hasta el héroe más cercano,1,ATQ,1,1,1,1,
+Goblin,5-7,Ataque en grupo,Físico,"Héroe con otro goblin adyacente (si no hay, actúa como Tajo)",1,ATQ,0,0,0,0,+1 dado por cada otro goblin adyacente al objetivo (máx. +2)
+Goblin,8-9,Trampa,Trampa,"8 casillas que rodean al goblin (con 2 grupos ya en el tablero, actúa como Tajo)",1,Fijos,3,4,5,6,"Éxitos = trampas reales (máx. 8). Se mezclan 8 fichas boca abajo. Quien entra revela y retira la ficha; si es real, 2/3/4/5 PS según rango. Máx. 2 grupos (16 fichas)."
+Goblin,10,Golpe sucio,Físico,Héroe con menos PS que alcance,1,ATQ,2,2,2,2,Después del ataque se aleja 2 casillas

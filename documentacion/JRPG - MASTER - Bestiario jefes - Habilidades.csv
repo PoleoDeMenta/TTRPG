@@ -1,0 +1,5 @@
+﻿Familia,d10,Ataque,Tipo,Objetivo y movimiento,Alcance,Dados base,Extra R1,Extra R2,Extra R3,Extra R4,Efecto
+Fénix ancestral,1-4,Garra ardiente,Físico,Se mueve hasta el héroe más cercano y ataca,1,ATQ,1,1,1,1,
+Fénix ancestral,5-7,Lluvia de plumas,Mágico,"Ataca al héroe con menos PS. Con 1 éxito neto o más, Causa quemadura = nº éxitos",4,MAG,-1,-1,-1,-1,
+Fénix ancestral,8-9,Remolino de llamas,Mágico,Mágico a todos los héroes a 2 casillas o menos,2,MAG,-2,-2,-2,-2,
+Fénix ancestral,10,Llama vital,Mágico,"Ataca al héroe más cercano y después, se aleja hasta 3 casillas. Recupera 2 PS por éxito neto + 2/4/6/8",2,MAG,1,1,1,1,

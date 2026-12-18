@@ -1,0 +1,161 @@
+import json,csv,os,re,shutil,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+CSV=ROOT/'CSV'; OUT=ROOT/'SALIDA'; BACK=ROOT/'COPIAS_SEGURIDAD'
+CSV.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True); BACK.mkdir(exist_ok=True)
+DB=json.loads((ROOT/'db.json').read_text(encoding='utf-8')) if (ROOT/'db.json').exists() else None
+# CSV human-facing schemas; nested structures use JSON in one cell, explained in guide.
+SCHEMAS={
+'Clases.csv':('classes',['ID','Clase','Nivel','Rama','Viene de','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Fase','Pasiva'],['id','name','lvl','rama','frm','hp','atq','def','mag','res','dA','dD','dM','dR','phase','passive']),
+'Habilidades.csv':('skills',['ID','Habilidad','Clase','Rama','Nivel','Elemento','Tipo','Objetivo','Recarga','D.A/D.M','D.D/D.R','Alcance','Notas'],['id','name','cls','rama','lvl','elem','tipo','obj','cd','dax','ddx','alc','note']),
+'Equipamiento.csv':('items',['ID','Nombre','Tipo','Mod. ATQ','Mod. DEF','Mod. MAG','Mod. RES','Mod. D.ATQ','Mod. D.DEF','Mod. D.MAG','Mod. D.RES','Notas'],['id','name','slot','atq','def','mag','res','dA','dD','dM','dR','note']),
+'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
+'Configuracion.csv':('config',['ID','Valor JSON','Descripción'],['id','value','description']),
+'Familias.csv':('familias',['Familia','Máximo','Rango de XP'],['id','max','xpRango']),
+'Enemigos.csv':('enemigos',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
+'Jefes.csv':('jefes',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
+'Ataques enemigos.csv':('ataques_enemigos',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
+'Ataques jefes.csv':('ataques_jefes',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
+'Terrenos.csv':('terrenos',['ID','Terreno','Tipo de encuentro','Familias y rangos (JSON)'],['id','nombre','encuentro','familias']),
+'Misiones.csv':('misiones',['ID','Misión','Límite','Etapas (JSON)','Grupos fijos (JSON)'],['id','nombre','limite','etapas','fijos'])}
+
+def val(v):
+ if v is None:return ''
+ if isinstance(v,(dict,list)):return json.dumps(v,ensure_ascii=False,separators=(',',':'))
+ return str(v)
+def write_csv(filename,rows,keys,headers):
+ with (CSV/filename).open('w',encoding='utf-8-sig',newline='') as f:
+  w=csv.writer(f);w.writerow(headers)
+  for o in rows:w.writerow([val(o.get(k)) for k in keys])
+def seed():
+ if not DB: return
+ for fn,(key,heads,keys) in SCHEMAS.items():
+  if (CSV/fn).exists(): continue
+  if key=='config': rows=[{'id':k,'value':v,'description':''} for k,v in DB['config'].items()]
+  elif key=='classes':
+   rows=[dict(x,phase={1:'Muy rápida',2:'Rápida',3:'Normal',4:'Lenta'}.get(x.get('phase'),x.get('phase'))) for x in DB['classes']]
+  elif key=='items':
+   rows=[dict(x,slot={'arma':'Arma','armadura':'Armadura','accesorio':'Accesorio','gema':'Gema','invocacion':'Invocación'}.get(x.get('slot'),x.get('slot'))) for x in DB['items']]
+  elif key=='jefes': rows=[x for x in DB['enemigos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
+  elif key=='enemigos': rows=[x for x in DB['enemigos'] if not next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
+  elif key=='ataques_jefes': rows=[x for x in DB['mazos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
+  elif key=='ataques_enemigos': rows=[x for x in DB['mazos'] if not next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
+  else: rows=DB.get(key,[])
+  if key in ('enemigos','jefes'):
+   for row in rows:
+    if row.get('ps') is None:
+     row['ps']='null'
+     for field in ['fase','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']:
+      row[field]='null'
+  # flatten attack extra[] into four friendly columns
+  if key.startswith('ataques_'):
+   converted=[]
+   for original in rows:
+    o=dict(original); ex=o.pop('extra',[0,0,0,0]); o.update({f'extra{i}':ex[i] for i in range(4)}); converted.append(o)
+   rows=converted
+  write_csv(fn,rows,keys,heads)
+
+def parse_cell(s,kind):
+ s=s.strip()
+ if s=='null': return None
+ if s=='': return '' if kind=='str' else None
+ if kind=='json': return json.loads(s)
+ if kind=='str': return s
+ if kind=='bool': return s.lower() in ('1','true','sí','si','yes')
+ if kind=='num':
+  try:return int(s)
+  except ValueError:return float(s)
+ return s
+
+def load_table(fn):
+ with (CSV/fn).open(encoding='utf-8-sig',newline='') as f:
+  r=csv.DictReader(f); return list(r)
+def rows(fn,key,keys,types=None):
+ data=load_table(fn);out=[]
+ for n,row in enumerate(data,2):
+  if not any((v or '').strip() for v in row.values()):continue
+  o={}
+  for h,k in zip(SCHEMAS[fn][1],keys):
+   raw=(row.get(h) or '').strip(); typ=(types or {}).get(k,'str')
+   v=parse_cell(raw,typ)
+   if v is not None or raw.lower()=='null':o[k]=v
+  if fn in ('Enemigos.csv','Jefes.csv') and o.get('ps') is None and 'nombre' in o:
+   o={k:v for k,v in o.items() if k in ('familia','nombre','rango','ps')}
+  out.append(o)
+ return out
+
+def js(v):return json.dumps(v,ensure_ascii=False,indent=2)
+def emit(name,props):
+ s='// Generado automáticamente por ACTUALIZAR_DATOS.bat. No editar a mano.\nwindow.DB = window.DB || {};\n'
+ for p,v in props.items():s+=f'DB.{p} = {js(v)};\n\n'
+ (OUT/name).write_text(s,encoding='utf-8')
+
+def convert():
+ required=list(SCHEMAS)
+ missing=[x for x in required if not (CSV/x).exists()]
+ if missing: raise ValueError('Faltan CSV: '+', '.join(missing))
+ # Build and validate every table before writing any output.
+ types={}
+ for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','extra0','extra1','extra2','extra3'] : types[k]='num'
+ types.update({'dax':'str','ddx':'str','familias':'json','etapas':'json','fijos':'json','value':'json'})
+ classes=rows('Clases.csv','classes',SCHEMAS['Clases.csv'][2],types)
+ phase_map={'Muy rápida':1,'Rápida':2,'Normal':3,'Lenta':4}
+ for c in classes:
+  if c.get('phase') not in phase_map: raise ValueError(f"Fase de clase no válida: {c.get('phase')}")
+  c['phase']=phase_map[c['phase']]
+ skills=rows('Habilidades.csv','skills',SCHEMAS['Habilidades.csv'][2],types)
+ items=rows('Equipamiento.csv','items',SCHEMAS['Equipamiento.csv'][2],types)
+ for item in items:
+  item['slot']={'arma':'arma','armadura':'armadura','accesorio':'accesorio','gema':'gema','invocacion':'invocacion','invocación':'invocacion'}.get(item.get('slot','').strip().lower(),item.get('slot'))
+ states=rows('Estados.csv','states',SCHEMAS['Estados.csv'][2],types)
+ cfgrows=rows('Configuracion.csv','config',SCHEMAS['Configuracion.csv'][2],types); config={x['id']:x.get('value') for x in cfgrows}
+ families=rows('Familias.csv','familias',SCHEMAS['Familias.csv'][2],types)
+ enemies=rows('Enemigos.csv','enemigos',SCHEMAS['Enemigos.csv'][2],types)+rows('Jefes.csv','jefes',SCHEMAS['Jefes.csv'][2],types)
+ def attacks(fn):
+  a=rows(fn,'ataques',SCHEMAS[fn][2],types)
+  for x in a:x['extra']=[x.pop(f'extra{i}',0) for i in range(4)]
+  return a
+ mazos=attacks('Ataques enemigos.csv')+attacks('Ataques jefes.csv')
+ terrenos=rows('Terrenos.csv','terrenos',SCHEMAS['Terrenos.csv'][2],types)
+ misiones=rows('Misiones.csv','misiones',SCHEMAS['Misiones.csv'][2],types)
+ # Basic integrity checks
+ for label,arr in [('Clases',classes),('Habilidades',skills),('Equipamiento',items),('Familias',families),('Terrenos',terrenos),('Misiones',misiones)]:
+  ids=[x.get('id') for x in arr if x.get('id')]
+  if len(ids)!=len(set(ids)): raise ValueError(f'{label}: hay IDs duplicados.')
+ family_names={x['id'] for x in families}
+ for x in enemies+mazos:
+  if x.get('familia') not in family_names: raise ValueError(f"Familia desconocida: {x.get('familia')}")
+ for x in enemies:
+  if x.get('fase') not in (None,'','Muy rápida','Rápida','Normal','Lenta'): raise ValueError(f"Fase de enemigo no válida: {x.get('fase')}")
+ class_names={x.get('name') for x in classes}
+ for x in skills:
+  if x.get('cls') not in class_names: raise ValueError(f"La habilidad {x.get('name')} referencia una clase inexistente: {x.get('cls')}")
+ rangos_por_familia={}
+ for x in mazos:
+  if not re.fullmatch(r'(?:[1-9]|10)(?:-(?:[1-9]|10))?',str(x.get('d10',''))): raise ValueError(f"Rango d10 no válido: {x.get('d10')}")
+  partes=[int(v) for v in x['d10'].split('-')]
+  inicio,fin=(partes[0],partes[-1])
+  if inicio>fin: raise ValueError('Rango d10 invertido.')
+  rangos_por_familia.setdefault(x['familia'],[]).append((inicio,fin))
+ for familia,intervalos in rangos_por_familia.items():
+  intervalos.sort()
+  esperado=1
+  for inicio,fin in intervalos:
+   if inicio<esperado: raise ValueError(f"{familia}: los rangos d10 se solapan.")
+   if inicio>esperado: raise ValueError(f"{familia}: falta cubrir el resultado {esperado} del d10.")
+   esperado=fin+1
+  if esperado!=11: raise ValueError(f"{familia}: los ataques deben cubrir del 1 al 10 (falta desde {esperado}).")
+ for x in items:
+  if x.get('slot') not in ('arma','armadura','accesorio','gema','invocacion'):raise ValueError(f"Tipo de equipo no válido: {x.get('slot')}")
+ # Backup current generated files, then replace outputs atomically-ish.
+ for f in OUT.glob('*.js'): shutil.copy2(f,BACK/(f.stem+'_anterior.js'))
+ emit('clases.js',{'classes':classes});emit('habilidades.js',{'skills':skills});emit('equipamiento.js',{'items':items});emit('estados.js',{'states':states});emit('bestiario.js',{'familias':families,'enemigos':enemies,'mazos':mazos});emit('mundo.js',{'config':config,'terrenos':terrenos,'misiones':misiones})
+ print('Conversión correcta. Archivos generados en SALIDA.')
+
+if __name__=='__main__':
+ try:
+  seed()
+  if '--convertir' in sys.argv:convert()
+  else:print('Plantillas y CSV iniciales preparados en CSV.')
+ except Exception as e:
+  print('ERROR:',e);sys.exit(1)

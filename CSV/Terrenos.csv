@@ -1,0 +1,8 @@
+﻿ID,Terreno,Tipo de encuentro,Familias y rangos (JSON)
+camino,Camino,4,"[[""Lobo"",""1-5""],[""Goblin"",""6-10""]]"
+llanura,Llanura,5,"[[""Lobo"",""1-4""],[""Limo"",""5-7""],[""Goblin"",""8-10""]]"
+bosque,Bosque,5,"[[""Lobo"",""1-4""],[""Limo"",""5-7""],[""Goblin"",""8-10""]]"
+lago,Lago,5,"[[""Limo"",""1-6""],[""Acuática"",""7-10""]]"
+montana,Montaña,7,"[[""Murciélago"",""1-4""],[""Lobo"",""5-7""],[""Goblin"",""8-10""]]"
+ciudad,Ciudad,0,[]
+aldea,Aldea,0,[]

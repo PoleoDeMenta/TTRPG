@@ -1,0 +1,41 @@
+Nivel,Rama,Clase,Viene de,PS,ATQ,DEF,MAG,RES,dATQ,dDEF,dMAG,dRES,Fase,Pasiva
+1,Guerrero,Guerrero,—,10,8,9,4,5,3,2,1,1,Lenta,"Contraataque: al Contraatacar, tira todos sus dados de ataque en lugar de la mitad."
+1,Mago,Mago,—,6,4,5,10,7,1,1,3,2,Normal,"Reserva arcana: al Defender, reduce la recarga de una habilidad en 2 en vez de 1."
+1,Pícaro,Pícaro,—,7,10,5,4,5,3,1,1,2,Muy rápida,Golpe oportunista: obtiene +1 dado de ataque si es el primero en actuar en la ronda.
+1,Monje,Monje,—,8,8,7,6,5,2,2,1,2,Rápida,"Disciplina: una vez por ronda, puede repetir un dado fallido de ataque o defensa."
+2,Guerrero,Acorazado,Guerrero,16,10,13,4,5,3,3,1,1,Lenta,"Protector: mientras esté adyacente a un aliado, puede recibir 1 punto del daño que iba a recibir ese aliado, una vez por ronda."
+2,Guerrero,Paladín,Guerrero,15,10,9,8,7,3,2,2,1,Lenta,"Imposición de manos: una vez por ronda, puede curar 2 PS a un aliado adyacente."
+2,Guerrero,Caballero rúnico,Guerrero,13,8,7,10,9,3,2,2,1,Lenta,Arma rúnica: sus ataques físicos pueden resolverse contra la RES en lugar de la DEF..
+2,Mago,Mago negro,Mago,10,4,5,14,9,1,1,3,3,Normal,Magia destructiva: sus ataques mágicos ignoran 1 éxito de defensa del enemigo.
+2,Mago,Mago blanco,Mago,13,4,7,10,13,1,1,3,3,Normal,"Gracia divina: cuando cura a un aliado, este recupera 1 PS adicional."
+2,Mago,Erudito,Mago,13,6,5,12,11,1,1,3,3,Normal,"Análisis: al atacar a un enemigo, descubre su debilidad y obtiene +1 dado contra él en su siguiente ataque."
+2,Pícaro,Arquero,Pícaro,11,12,7,4,7,3,2,1,2,Normal,Alcance: añade 1 al alcance máximo del arma equipada.
+2,Pícaro,Asesino,Pícaro,11,14,6,4,6,3,2,1,2,Muy rápida,"Ataque letal: cuando ataca a un enemigo que todavía no ha actuado en la ronda, uno de sus dados de ataque que obtenga éxito cuenta como crítico."
+2,Pícaro,Bardo,Pícaro,13,6,7,10,9,3,1,2,2,Rápida,"Melodía inspiradora: al inicio de su turno, un aliado a 2 casillas obtiene +1 dado en su siguiente ataque."
+2,Monje,Peleador,Monje,15,12,9,4,5,3,2,1,2,Rápida,Combate cuerpo a cuerpo: obtiene +1 dado de ataque contra enemigos adyacentes a otros aliados.
+2,Monje,Monje sanador,Monje,13,8,7,6,11,2,2,1,3,Rápida,"Manos sanadoras: una vez por ronda, cuando cura a un aliado, recupera 1 PS."
+2,Monje,Monje místico,Monje,11,8,5,12,7,2,2,2,2,Rápida,Canalización: sus ataques mágicos obtienen +1 dado si no se ha movido durante ese turno.
+3,Guerrero,Coloso,Acorazado,23,12,15,4,7,3,4,1,1,Lenta,Inamovible: no puede ser desplazado por habilidades enemigas y reduce en 1 el daño del primer ataque recibido en cada ronda.
+3,Guerrero,Campeón de guerra,Acorazado,21,16,11,4,5,4,3,1,1,Normal,Brutalidad: obtiene +1 dado de ataque contra enemigos que tengan la mitad de sus PS o menos.
+3,Guerrero,Templario,Paladín,19,14,9,10,9,4,2,2,1,Lenta,"Luz redentora: al atacar, puede sacrificar 1 éxito neto para curar 2 PS a un aliado adyacente."
+3,Guerrero,Guardián de luz,Paladín,23,10,13,10,11,3,3,2,1,Lenta,Baluarte sagrado: puede recibir voluntariamente un ataque dirigido contra un aliado adyacente.
+3,Guerrero,Espadachín arcano,Caballero rúnico,16,14,7,12,7,4,2,2,1,Lenta,"Hoja encantada: una vez por ronda, al causar al menos 1 daño con un ataque físico, aplica el estado de la gema tantas rondas como éxitos netos (máx. 3)."
+3,Guerrero,Caballero de la tormenta,Caballero rúnico,19,12,7,14,9,3,2,3,1,Lenta,"Descarga: al conseguir 3 o más éxitos netos en un ataque mágico, inflige 1 daño adicional."
+3,Mago,Archimago,Mago negro,14,4,5,16,11,1,1,4,3,Normal,Maestría arcana: el primer dado de cada ataque mágico que obtenga éxito cuenta como crítico.
+3,Mago,Brujo,Mago negro,14,6,7,14,13,1,1,3,4,Normal,"Maldición: al impactar con magia, el enemigo pierde 1 dado de ataque en su siguiente turno."
+3,Mago,Sacerdote,Mago blanco,19,6,7,12,15,1,1,3,4,Normal,Protección divina: los aliados adyacentes obtienen +1 dado de resistencia mágica.
+3,Mago,Oráculo,Mago blanco,19,6,7,12,13,1,1,4,3,Rápida,"Premonición: una vez por ronda, puede repetir un dado de defensa fallido propio o de un aliado situado a 2 casillas."
+3,Mago,Sabio,Erudito,16,6,7,14,13,1,1,4,3,Normal,"Conocimiento profundo: una vez por ataque mágico, puede repetir un dado fallido."
+3,Mago,Cronomante,Erudito,14,6,7,12,15,1,2,3,3,Normal,"Distorsión temporal: una vez por ronda, puede repetir hasta 3 dados de una tirada que le afecte."
+3,Pícaro,Francotirador,Arquero,16,16,7,6,9,4,2,1,2,Normal,Tiro preciso: añade 2 al alcance del arma a distancia equipada. El primer dado de ataque que obtenga éxito cuenta como crítico.
+3,Pícaro,Arquero rúnico,Arquero,19,12,7,12,9,3,2,2,2,Normal,Flecha encantada: sus ataques a distancia pueden ser mágicos en lugar de físicos.
+3,Pícaro,Verdugo,Asesino,14,16,6,4,7,4,2,1,2,Rápida,Ejecución: obtiene +2 dados de ataque contra enemigos que tengan un tercio de sus PS o menos.
+3,Pícaro,Ninja,Asesino,14,14,6,10,7,3,2,2,2,Muy rápida,"Evasión: una vez por ronda, puede repetir hasta 2 dados de defensa fallidos."
+3,Pícaro,Trovador,Bardo,16,8,7,12,11,3,1,2,3,Rápida,"Armonía: al inicio de su turno, puede conceder +1 dado de ataque o defensa a un aliado situado a 2 casillas."
+3,Pícaro,Juglar,Bardo,19,10,9,12,9,3,2,2,2,Normal,"Improvisación: una vez por ronda, puede repetir un dado fallido de cualquier aliado situado a 2 casillas."
+3,Monje,Maestro del puño,Peleador,21,16,9,4,7,4,2,1,2,Rápida,"Combo: si consigue 3 o más éxitos netos en un ataque, obtiene +1 dado en su siguiente ataque."
+3,Monje,Sombra,Peleador,16,14,7,4,7,4,2,1,2,Muy rápida,"Desvanecerse: si derrota a un enemigo, puede desplazarse hasta 2 casillas sin provocar efectos enemigos."
+3,Monje,Sanador marcial,Monje sanador,21,10,9,10,11,3,2,1,3,Rápida,"Pulso vital: al realizar un ataque físico, puede sacrificar 1 éxito neto para recuperar 2 PS."
+3,Monje,Asceta,Monje sanador,23,8,11,8,13,2,3,1,3,Rápida,Serenidad: reduce en 1 el daño del primer ataque recibido en cada ronda.
+3,Monje,Puño elemental,Monje místico,19,12,7,14,9,3,2,2,2,Rápida,Infusión elemental: sus ataques físicos pueden añadir 1 dado mágico a la tirada de ataque.
+3,Monje,Iluminado,Monje místico,19,10,9,14,11,2,2,2,3,Rápida,"Equilibrio espiritual: una vez por ronda, puede repetir un dado fallido de ataque y uno de defensa."

@@ -1,0 +1,9 @@
+﻿ID,Estado,Descripción
+quemado,Quemado,−1 PS y −1 DA
+veneno,Veneno,−1 PS y −1 DM
+confundido,Confundido,Puede fallar la acción
+paralizado,Paralizado,Puede perder el turno
+sangrado,Sangrado,−1 PS al acabar su turno
+silencio,Silencio,No puede lanzar hechizos
+prisa,Prisa,Sube 1 fase (más rápido)
+freno,Freno,Baja 1 fase (más lento)
