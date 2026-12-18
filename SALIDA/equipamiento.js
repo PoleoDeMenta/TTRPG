@@ -3,25 +3,25 @@ window.DB = window.DB || {};
 DB.items = [
   {
     "id": "w1",
-    "name": "ARMA 1",
+    "name": "Espada de madera",
     "slot": "arma",
-    "family": "daga",
+    "family": "espada",
     "armorClass": null,
     "atq": 1,
     "note": "Nota del arma 1."
   },
   {
     "id": "w2",
-    "name": "ARMA 2",
+    "name": "Daga de aprendiz",
     "slot": "arma",
-    "family": "espada",
+    "family": "daga",
     "armorClass": null,
     "atq": 2,
     "note": "Nota del arma 2."
   },
   {
     "id": "w3",
-    "name": "ARMA 3",
+    "name": "Grimorio de aprendiz",
     "slot": "arma",
     "family": "grimorio",
     "armorClass": null,
@@ -30,7 +30,7 @@ DB.items = [
   },
   {
     "id": "r1",
-    "name": "ARMADURA 1",
+    "name": "Chaleco antiflechas",
     "slot": "armadura",
     "family": null,
     "armorClass": "ligera",
@@ -39,7 +39,7 @@ DB.items = [
   },
   {
     "id": "r2",
-    "name": "ARMADURA 2",
+    "name": "Cota de malla",
     "slot": "armadura",
     "family": null,
     "armorClass": "pesada",
@@ -49,7 +49,7 @@ DB.items = [
   },
   {
     "id": "r3",
-    "name": "ARMADURA 3",
+    "name": "Túnica de viaje",
     "slot": "armadura",
     "family": null,
     "armorClass": "neutra",
@@ -58,7 +58,7 @@ DB.items = [
   },
   {
     "id": "c1",
-    "name": "ACCESORIO 1",
+    "name": "Anillo antimagia",
     "slot": "accesorio",
     "family": null,
     "armorClass": null,
@@ -67,7 +67,7 @@ DB.items = [
   },
   {
     "id": "c2",
-    "name": "ACCESORIO 2",
+    "name": "Rodilleras de metal",
     "slot": "accesorio",
     "family": null,
     "armorClass": null,
@@ -77,7 +77,7 @@ DB.items = [
   },
   {
     "id": "c3",
-    "name": "ACCESORIO 3",
+    "name": "Collar de sabiduría",
     "slot": "accesorio",
     "family": null,
     "armorClass": null,
@@ -86,7 +86,7 @@ DB.items = [
   },
   {
     "id": "g1",
-    "name": "GEMA 1",
+    "name": "Gema de hielo",
     "slot": "gema",
     "family": null,
     "armorClass": null,
@@ -95,7 +95,7 @@ DB.items = [
   },
   {
     "id": "g2",
-    "name": "GEMA 2",
+    "name": "Gema de fuego",
     "slot": "gema",
     "family": null,
     "armorClass": null,
@@ -104,7 +104,7 @@ DB.items = [
   },
   {
     "id": "g3",
-    "name": "GEMA 3",
+    "name": "Gema de rayo",
     "slot": "gema",
     "family": null,
     "armorClass": null,
