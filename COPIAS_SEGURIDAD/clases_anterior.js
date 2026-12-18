@@ -17,17 +17,7 @@ DB.classes = [
     "dM": 1,
     "dR": 1,
     "phase": 4,
-    "passive": "Contraataque: al Contraatacar, tira todos sus dados de ataque en lugar de la mitad.",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Contraataque: al Contraatacar, tira todos sus dados de ataque en lugar de la mitad."
   },
   {
     "id": "mago",
@@ -45,14 +35,7 @@ DB.classes = [
     "dM": 3,
     "dR": 2,
     "phase": 3,
-    "passive": "Reserva arcana: al Defender, reduce la recarga de una habilidad en 2 en vez de 1.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Reserva arcana: al Defender, reduce la recarga de una habilidad en 2 en vez de 1."
   },
   {
     "id": "picaro",
@@ -70,14 +53,7 @@ DB.classes = [
     "dM": 1,
     "dR": 2,
     "phase": 1,
-    "passive": "Golpe oportunista: obtiene +1 dado de ataque si es el primero en actuar en la ronda.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Golpe oportunista: obtiene +1 dado de ataque si es el primero en actuar en la ronda."
   },
   {
     "id": "monje",
@@ -95,15 +71,7 @@ DB.classes = [
     "dM": 1,
     "dR": 2,
     "phase": 2,
-    "passive": "Disciplina: una vez por ronda, puede repetir un dado fallido de ataque o defensa.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Disciplina: una vez por ronda, puede repetir un dado fallido de ataque o defensa."
   },
   {
     "id": "acorazado",
@@ -121,17 +89,7 @@ DB.classes = [
     "dM": 1,
     "dR": 1,
     "phase": 4,
-    "passive": "Protector: mientras esté adyacente a un aliado, puede recibir 1 punto del daño que iba a recibir ese aliado, una vez por ronda.",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Protector: mientras esté adyacente a un aliado, puede recibir 1 punto del daño que iba a recibir ese aliado, una vez por ronda."
   },
   {
     "id": "paladin",
@@ -149,17 +107,7 @@ DB.classes = [
     "dM": 2,
     "dR": 1,
     "phase": 4,
-    "passive": "Imposición de manos: una vez por ronda, puede curar 2 PS a un aliado adyacente.",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Imposición de manos: una vez por ronda, puede curar 2 PS a un aliado adyacente."
   },
   {
     "id": "caballero-runico",
@@ -177,17 +125,7 @@ DB.classes = [
     "dM": 2,
     "dR": 1,
     "phase": 4,
-    "passive": "Arma rúnica: sus ataques físicos pueden resolverse contra la RES en lugar de la DEF..",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Arma rúnica: sus ataques físicos pueden resolverse contra la RES en lugar de la DEF.."
   },
   {
     "id": "mago-negro",
@@ -205,14 +143,7 @@ DB.classes = [
     "dM": 3,
     "dR": 3,
     "phase": 3,
-    "passive": "Magia destructiva: sus ataques mágicos ignoran 1 éxito de defensa del enemigo.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Magia destructiva: sus ataques mágicos ignoran 1 éxito de defensa del enemigo."
   },
   {
     "id": "mago-blanco",
@@ -230,14 +161,7 @@ DB.classes = [
     "dM": 3,
     "dR": 3,
     "phase": 3,
-    "passive": "Gracia divina: cuando cura a un aliado, este recupera 1 PS adicional.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Gracia divina: cuando cura a un aliado, este recupera 1 PS adicional."
   },
   {
     "id": "erudito",
@@ -255,14 +179,7 @@ DB.classes = [
     "dM": 3,
     "dR": 3,
     "phase": 3,
-    "passive": "Análisis: al atacar a un enemigo, descubre su debilidad y obtiene +1 dado contra él en su siguiente ataque.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Análisis: al atacar a un enemigo, descubre su debilidad y obtiene +1 dado contra él en su siguiente ataque."
   },
   {
     "id": "arquero",
@@ -280,14 +197,7 @@ DB.classes = [
     "dM": 1,
     "dR": 2,
     "phase": 3,
-    "passive": "Alcance: añade 1 al alcance máximo del arma equipada.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Alcance: añade 1 al alcance máximo del arma equipada."
   },
   {
     "id": "asesino",
@@ -305,14 +215,7 @@ DB.classes = [
     "dM": 1,
     "dR": 2,
     "phase": 1,
-    "passive": "Ataque letal: cuando ataca a un enemigo que todavía no ha actuado en la ronda, uno de sus dados de ataque que obtenga éxito cuenta como crítico.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Ataque letal: cuando ataca a un enemigo que todavía no ha actuado en la ronda, uno de sus dados de ataque que obtenga éxito cuenta como crítico."
   },
   {
     "id": "bardo",
@@ -330,14 +233,7 @@ DB.classes = [
     "dM": 2,
     "dR": 2,
     "phase": 2,
-    "passive": "Melodía inspiradora: al inicio de su turno, un aliado a 2 casillas obtiene +1 dado en su siguiente ataque.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Melodía inspiradora: al inicio de su turno, un aliado a 2 casillas obtiene +1 dado en su siguiente ataque."
   },
   {
     "id": "peleador",
@@ -355,15 +251,7 @@ DB.classes = [
     "dM": 1,
     "dR": 2,
     "phase": 2,
-    "passive": "Combate cuerpo a cuerpo: obtiene +1 dado de ataque contra enemigos adyacentes a otros aliados.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Combate cuerpo a cuerpo: obtiene +1 dado de ataque contra enemigos adyacentes a otros aliados."
   },
   {
     "id": "monje-sanador",
@@ -381,15 +269,7 @@ DB.classes = [
     "dM": 1,
     "dR": 3,
     "phase": 2,
-    "passive": "Manos sanadoras: una vez por ronda, cuando cura a un aliado, recupera 1 PS.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Manos sanadoras: una vez por ronda, cuando cura a un aliado, recupera 1 PS."
   },
   {
     "id": "monje-mistico",
@@ -407,15 +287,7 @@ DB.classes = [
     "dM": 2,
     "dR": 2,
     "phase": 2,
-    "passive": "Canalización: sus ataques mágicos obtienen +1 dado si no se ha movido durante ese turno.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Canalización: sus ataques mágicos obtienen +1 dado si no se ha movido durante ese turno."
   },
   {
     "id": "coloso",
@@ -433,17 +305,7 @@ DB.classes = [
     "dM": 1,
     "dR": 1,
     "phase": 4,
-    "passive": "Inamovible: no puede ser desplazado por habilidades enemigas y reduce en 1 el daño del primer ataque recibido en cada ronda.",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Inamovible: no puede ser desplazado por habilidades enemigas y reduce en 1 el daño del primer ataque recibido en cada ronda."
   },
   {
     "id": "campeon-de-guerra",
@@ -461,17 +323,7 @@ DB.classes = [
     "dM": 1,
     "dR": 1,
     "phase": 3,
-    "passive": "Brutalidad: obtiene +1 dado de ataque contra enemigos que tengan la mitad de sus PS o menos.",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Brutalidad: obtiene +1 dado de ataque contra enemigos que tengan la mitad de sus PS o menos."
   },
   {
     "id": "templario",
@@ -489,17 +341,7 @@ DB.classes = [
     "dM": 2,
     "dR": 1,
     "phase": 4,
-    "passive": "Luz redentora: al atacar, puede sacrificar 1 éxito neto para curar 2 PS a un aliado adyacente.",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Luz redentora: al atacar, puede sacrificar 1 éxito neto para curar 2 PS a un aliado adyacente."
   },
   {
     "id": "guardian-de-luz",
@@ -517,17 +359,7 @@ DB.classes = [
     "dM": 2,
     "dR": 1,
     "phase": 4,
-    "passive": "Baluarte sagrado: puede recibir voluntariamente un ataque dirigido contra un aliado adyacente.",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Baluarte sagrado: puede recibir voluntariamente un ataque dirigido contra un aliado adyacente."
   },
   {
     "id": "espadachin-arcano",
@@ -545,17 +377,7 @@ DB.classes = [
     "dM": 2,
     "dR": 1,
     "phase": 4,
-    "passive": "Hoja encantada: una vez por ronda, al causar al menos 1 daño con un ataque físico, aplica el estado de la gema tantas rondas como éxitos netos (máx. 3).",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Hoja encantada: una vez por ronda, al causar al menos 1 daño con un ataque físico, aplica el estado de la gema tantas rondas como éxitos netos (máx. 3)."
   },
   {
     "id": "caballero-de-la-tormenta",
@@ -573,17 +395,7 @@ DB.classes = [
     "dM": 3,
     "dR": 1,
     "phase": 4,
-    "passive": "Descarga: al conseguir 3 o más éxitos netos en un ataque mágico, inflige 1 daño adicional.",
-    "weapons": [
-      "espada",
-      "hacha",
-      "lanza",
-      "maza",
-      "martillo"
-    ],
-    "armors": [
-      "pesada"
-    ]
+    "passive": "Descarga: al conseguir 3 o más éxitos netos en un ataque mágico, inflige 1 daño adicional."
   },
   {
     "id": "archimago",
@@ -601,14 +413,7 @@ DB.classes = [
     "dM": 4,
     "dR": 3,
     "phase": 3,
-    "passive": "Maestría arcana: el primer dado de cada ataque mágico que obtenga éxito cuenta como crítico.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Maestría arcana: el primer dado de cada ataque mágico que obtenga éxito cuenta como crítico."
   },
   {
     "id": "brujo",
@@ -626,14 +431,7 @@ DB.classes = [
     "dM": 3,
     "dR": 4,
     "phase": 3,
-    "passive": "Maldición: al impactar con magia, el enemigo pierde 1 dado de ataque en su siguiente turno.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Maldición: al impactar con magia, el enemigo pierde 1 dado de ataque en su siguiente turno."
   },
   {
     "id": "sacerdote",
@@ -651,14 +449,7 @@ DB.classes = [
     "dM": 3,
     "dR": 4,
     "phase": 3,
-    "passive": "Protección divina: los aliados adyacentes obtienen +1 dado de resistencia mágica.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Protección divina: los aliados adyacentes obtienen +1 dado de resistencia mágica."
   },
   {
     "id": "oraculo",
@@ -676,14 +467,7 @@ DB.classes = [
     "dM": 4,
     "dR": 3,
     "phase": 2,
-    "passive": "Premonición: una vez por ronda, puede repetir un dado de defensa fallido propio o de un aliado situado a 2 casillas.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Premonición: una vez por ronda, puede repetir un dado de defensa fallido propio o de un aliado situado a 2 casillas."
   },
   {
     "id": "sabio",
@@ -701,14 +485,7 @@ DB.classes = [
     "dM": 4,
     "dR": 3,
     "phase": 3,
-    "passive": "Conocimiento profundo: una vez por ataque mágico, puede repetir un dado fallido.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Conocimiento profundo: una vez por ataque mágico, puede repetir un dado fallido."
   },
   {
     "id": "cronomante",
@@ -726,14 +503,7 @@ DB.classes = [
     "dM": 3,
     "dR": 3,
     "phase": 3,
-    "passive": "Distorsión temporal: una vez por ronda, puede repetir hasta 3 dados de una tirada que le afecte.",
-    "weapons": [
-      "bastón",
-      "grimorio"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Distorsión temporal: una vez por ronda, puede repetir hasta 3 dados de una tirada que le afecte."
   },
   {
     "id": "francotirador",
@@ -751,14 +521,7 @@ DB.classes = [
     "dM": 1,
     "dR": 2,
     "phase": 3,
-    "passive": "Tiro preciso: añade 2 al alcance del arma a distancia equipada. El primer dado de ataque que obtenga éxito cuenta como crítico.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Tiro preciso: añade 2 al alcance del arma a distancia equipada. El primer dado de ataque que obtenga éxito cuenta como crítico."
   },
   {
     "id": "arquero-runico",
@@ -776,14 +539,7 @@ DB.classes = [
     "dM": 2,
     "dR": 2,
     "phase": 3,
-    "passive": "Flecha encantada: sus ataques a distancia pueden ser mágicos en lugar de físicos.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Flecha encantada: sus ataques a distancia pueden ser mágicos en lugar de físicos."
   },
   {
     "id": "verdugo",
@@ -801,14 +557,7 @@ DB.classes = [
     "dM": 1,
     "dR": 2,
     "phase": 2,
-    "passive": "Ejecución: obtiene +2 dados de ataque contra enemigos que tengan un tercio de sus PS o menos.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Ejecución: obtiene +2 dados de ataque contra enemigos que tengan un tercio de sus PS o menos."
   },
   {
     "id": "ninja",
@@ -826,14 +575,7 @@ DB.classes = [
     "dM": 2,
     "dR": 2,
     "phase": 1,
-    "passive": "Evasión: una vez por ronda, puede repetir hasta 2 dados de defensa fallidos.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Evasión: una vez por ronda, puede repetir hasta 2 dados de defensa fallidos."
   },
   {
     "id": "trovador",
@@ -851,14 +593,7 @@ DB.classes = [
     "dM": 2,
     "dR": 3,
     "phase": 2,
-    "passive": "Armonía: al inicio de su turno, puede conceder +1 dado de ataque o defensa a un aliado situado a 2 casillas.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Armonía: al inicio de su turno, puede conceder +1 dado de ataque o defensa a un aliado situado a 2 casillas."
   },
   {
     "id": "juglar",
@@ -876,14 +611,7 @@ DB.classes = [
     "dM": 2,
     "dR": 2,
     "phase": 3,
-    "passive": "Improvisación: una vez por ronda, puede repetir un dado fallido de cualquier aliado situado a 2 casillas.",
-    "weapons": [
-      "daga",
-      "arco"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Improvisación: una vez por ronda, puede repetir un dado fallido de cualquier aliado situado a 2 casillas."
   },
   {
     "id": "maestro-del-puno",
@@ -901,15 +629,7 @@ DB.classes = [
     "dM": 1,
     "dR": 2,
     "phase": 2,
-    "passive": "Combo: si consigue 3 o más éxitos netos en un ataque, obtiene +1 dado en su siguiente ataque.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Combo: si consigue 3 o más éxitos netos en un ataque, obtiene +1 dado en su siguiente ataque."
   },
   {
     "id": "sombra",
@@ -927,15 +647,7 @@ DB.classes = [
     "dM": 1,
     "dR": 2,
     "phase": 1,
-    "passive": "Desvanecerse: si derrota a un enemigo, puede desplazarse hasta 2 casillas sin provocar efectos enemigos.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Desvanecerse: si derrota a un enemigo, puede desplazarse hasta 2 casillas sin provocar efectos enemigos."
   },
   {
     "id": "sanador-marcial",
@@ -953,15 +665,7 @@ DB.classes = [
     "dM": 1,
     "dR": 3,
     "phase": 2,
-    "passive": "Pulso vital: al realizar un ataque físico, puede sacrificar 1 éxito neto para recuperar 2 PS.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Pulso vital: al realizar un ataque físico, puede sacrificar 1 éxito neto para recuperar 2 PS."
   },
   {
     "id": "asceta",
@@ -979,15 +683,7 @@ DB.classes = [
     "dM": 1,
     "dR": 3,
     "phase": 2,
-    "passive": "Serenidad: reduce en 1 el daño del primer ataque recibido en cada ronda.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Serenidad: reduce en 1 el daño del primer ataque recibido en cada ronda."
   },
   {
     "id": "puno-elemental",
@@ -1005,15 +701,7 @@ DB.classes = [
     "dM": 2,
     "dR": 2,
     "phase": 2,
-    "passive": "Infusión elemental: sus ataques físicos pueden añadir 1 dado mágico a la tirada de ataque.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Infusión elemental: sus ataques físicos pueden añadir 1 dado mágico a la tirada de ataque."
   },
   {
     "id": "iluminado",
@@ -1031,15 +719,7 @@ DB.classes = [
     "dM": 2,
     "dR": 3,
     "phase": 2,
-    "passive": "Equilibrio espiritual: una vez por ronda, puede repetir un dado fallido de ataque y uno de defensa.",
-    "weapons": [
-      "bastón",
-      "nudillos",
-      "puño desnudo"
-    ],
-    "armors": [
-      "ligera"
-    ]
+    "passive": "Equilibrio espiritual: una vez por ronda, puede repetir un dado fallido de ataque y uno de defensa."
   }
 ];
 

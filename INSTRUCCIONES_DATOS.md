@@ -28,3 +28,11 @@ No elimines los CSV que no hayas modificado: el conversor procesa el conjunto co
 ## Restricciones de armas y armaduras
 
 Consulta `GUIA_CONVERSOR.md`: las armas usan la columna `Familia` y las clases indican sus `Familias de armas`; las armaduras usan `Clase de armadura` y cada clase indica `Armaduras permitidas`. Las armaduras Neutras son universales.
+
+
+## Funciones de la aplicación
+
+- Al abrir la aplicación puedes continuar la última sesión guardada o crear una nueva.
+- Una nueva partida permite elegir la misión y la clase inicial de los cuatro héroes. Sustituye la sesión guardada en ese navegador.
+- La pestaña Bestiario registra automáticamente los enemigos que se añaden a un combate y muestra sus atributos, afinidades y ataques. El descubrimiento se conserva en ese navegador incluso al iniciar otra partida.
+- La antigua pestaña Datos se ha retirado: la edición de contenido se realiza mediante los CSV y `ACTUALIZAR_DATOS.bat`.

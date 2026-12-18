@@ -16,7 +16,7 @@
       {name:'NOMBRE 4',classId:'monje',xp:3,hp:8,equip:{arma:null,armadura:null,accesorio:null,gema:null,invocacion:null},skills:['meditacion','palma-rapida',null,null],states:[]}
     ]};
   }
-  var S=load()||initial(), picker=null, resetArmed=false;
+  var savedState=load(), S=savedState||initial(), picker=null, resetArmed=false;
 
   function load(){
     try{
@@ -69,6 +69,12 @@
   function calc(h){
     var c=cls(h.classId), b={atq:0,def:0,mag:0,res:0,dA:0,dD:0,dM:0,dR:0}, k;
     SLOTS.forEach(function(sl){var it=item(h.equip[sl.id]); if(it){for(k in b){b[k]+=it[k]||0;}}});
+    // Modificadores efectivos de estados. Se aplican sobre el equipo/clase,
+    // sin alterar los valores base ni acumular penalizaciones en cada render.
+    (h.states||[]).forEach(function(s){
+      if(s.id==='quemado' || s.id==='quemadura') b.dA-=1;
+      if(s.id==='veneno') b.dM-=1;
+    });
     var ph=c.phase;
     h.states.forEach(function(s){ if(s.id==='prisa') ph-=1; if(s.id==='freno') ph+=1; });
     ph=Math.max(1,Math.min(4,ph));
@@ -136,14 +142,14 @@
   function renderClase(){
     var h=hero(), r=calc(h), c=r.c, any=false;
     var attrs=ATTRS.map(function(a){
-      var base=c[a[1]], bn=r.b[a[1]], tot=base+bn; if(bn) any=true;
+      var base=c[a[1]], bn=r.b[a[1]], tot=Math.max(0,base+bn); if(bn) any=true;
       return '<div class="tile"><span class="k">'+a[2]+'</span><span class="v'+tone(bn)+'">'+tot+'</span>'+
         '<span class="s">'+sub(base,bn)+'</span></div>';
     }).join('');
     var phMod=r.ph!==c.phase; if(phMod) any=true;
     var phD=c.phase-r.ph, mvD=MOVE[r.ph-1]-MOVE[c.phase-1];
     var dice=DICE.map(function(d){
-      var base=c[d[0]], bn=r.b[d[0]], tot=base+bn; if(bn) any=true;
+      var base=c[d[0]], bn=r.b[d[0]], tot=Math.max(0,base+bn); if(bn) any=true;
       return '<div class="tile"><span class="k">'+d[2]+'</span><span class="v'+tone(bn)+'">'+tot+'</span>'+
         '<span class="s">'+sub(base,bn)+'</span></div>';
     }).join('');
@@ -312,8 +318,18 @@
   });
 
   window.JRPG=window.JRPG||{};
+  function nuevaPartida(classIds){
+    S={sel:0,heroes:classIds.map(function(id,i){
+      var c=cls(id)||DB.classes.filter(function(x){return x.lvl===1;})[0];
+      return {name:'HÉROE '+(i+1),classId:c.id,xp:0,hp:c.hp,equip:{arma:null,armadura:null,accesorio:null,gema:null,invocacion:null},skills:[null,null,null,null],cd:[0,0,0,0],states:[]};
+    })};
+    picker=null; resetArmed=false; save(); render();
+  }
+
   window.JRPG.heroes={
     list:function(){return S.heroes;},
+    hadSaved:!!savedState,
+    nuevaPartida:nuevaPartida,
     cls:cls, skill:skill, stDef:stDef, MAXST:MAXST,
     phase:function(h){return calc(h).ph;},
     maxHp:function(h){return cls(h.classId).hp;},

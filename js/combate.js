@@ -26,6 +26,7 @@ JRPG.combate = (function () {
       x.uid = C.next++;
       x.nombre = x.base + ' ' + (C.enemigos.filter(function (y) { return y.base === x.base; }).length + 1);
       C.enemigos.push(x);
+      if (JRPG.bestiario) JRPG.bestiario.registrar(x.fam, x.rango);
     });
   }
   function resetRecargas() { heroes().forEach(function (h) { h.cd = [0, 0, 0, 0]; }); H.save(); }
@@ -66,6 +67,15 @@ JRPG.combate = (function () {
     var d = enemyData(e), ph = d ? PHASES.indexOf(d.fase) + 1 : 3; if (ph < 1) ph = 3;
     e.states.forEach(function (s) { if (s.id === 'prisa') ph -= 1; if (s.id === 'freno') ph += 1; });
     return Math.max(1, Math.min(4, ph));
+  }
+  function enemyEffectiveData(e) {
+    var base = enemyData(e) || {}, d = {}, k;
+    for (k in base) d[k] = base[k];
+    (e.states || []).forEach(function (s) {
+      if (s.id === 'quemado' || s.id === 'quemadura') d.dA = Math.max(0, (d.dA || 0) - 1);
+      if (s.id === 'veneno') d.dM = Math.max(0, (d.dM || 0) - 1);
+    });
+    return d;
   }
   function xpTotal() {
     var l = C.enemigos.filter(function (e) { return !e.sinXp; });
@@ -129,7 +139,7 @@ JRPG.combate = (function () {
       }).join('');
   }
   function enemyCard(e) {
-    var o = 'e:' + e.uid, d = enemyData(e) || {}, dead = e.hp <= 0, open = !!C.abierto[e.uid];
+    var o = 'e:' + e.uid, d = enemyEffectiveData(e), dead = e.hp <= 0, open = !!C.abierto[e.uid];
     var res = [d.debil && 'Débil: ' + d.debil, d.resiste && 'Resiste: ' + d.resiste, d.absorbe && 'Absorbe: ' + d.absorbe, d.inmune && 'Inmune: ' + d.inmune].filter(Boolean);
     return '<div class="unit' + (dead ? ' dead' : '') + '"><div class="row" style="align-items:center"><div><div class="u-name">' + ui.esc(e.nombre) + '</div>' +
       '<div class="muted small">Rango ' + e.rango + ' · ' + PHASES[enemyPhase(e) - 1] + (dead ? ' · Derrotado' : '') + (e.sinXp ? ' · sin XP' : '') + '</div></div>' +
@@ -222,7 +232,13 @@ JRPG.combate = (function () {
     heroes().forEach(function (h) { if (h.hp > 0 && (h.states || []).some(function (s) { return s.id === 'sangrado'; })) h.hp = Math.max(0, h.hp - 1); });
     C.enemigos.forEach(function (e) { if (e.hp > 0 && (e.states || []).some(function (s) { return s.id === 'sangrado'; })) e.hp = Math.max(0, e.hp - 1); });
     function pasa(nombre, list) {
-      for (var i = list.length - 1; i >= 0; i--) { list[i].r -= 1; if (list[i].r < 1) { av.push('Termina ' + stName(list[i].id) + ' · ' + nombre); list.splice(i, 1); } }
+      for (var i = list.length - 1; i >= 0; i--) {
+        // Un estado aplicado durante la ronda actual no consume duración
+        // al cerrar esa misma ronda: empieza a contar en la siguiente.
+        if (list[i].appliedRound === C.ronda) { delete list[i].appliedRound; continue; }
+        list[i].r -= 1;
+        if (list[i].r < 1) { av.push('Termina ' + stName(list[i].id) + ' · ' + nombre); list.splice(i, 1); }
+      }
     }
     heroes().forEach(function (h) {
       pasa(h.name || 'Héroe', h.states);
@@ -245,7 +261,7 @@ JRPG.combate = (function () {
       case 'stAdd':
         var have = u.states.map(function (x) { return x.id; });
         ui.openSheet({title: 'Añadir estado', opts: DB.states.filter(function (x) { return have.indexOf(x.id) < 0; }).map(function (x) { return {id: x.id, t: x.name, s: x.note}; }),
-          onPick: function (id) { var w = owner(o); if (w.u && w.u.states.length < MAXST) { w.u.states.push({id: id, r: 2}); if (w.t === 'h') H.save(); } save(); render(); }});
+          onPick: function (id) { var w = owner(o); if (w.u && w.u.states.length < MAXST) { w.u.states.push({id: id, r: 2, appliedRound: C.ronda}); if (w.t === 'h') H.save(); } save(); render(); }});
         return;
       case 'use': var sk = H.skill(u.skills[+ar]); if (sk) { u.cd[+ar] = sk.cd; u.xp = (u.xp || 0) + 2; H.save(); } break;
       case 'ready': u.cd[+ar] = 0; H.save(); break;
@@ -286,5 +302,6 @@ JRPG.combate = (function () {
     save(); render();
   });
 
-  return {render: render, iniciar: iniciar, resumen: function () { return C.activo ? 'R' + C.ronda : ''; }};
+  function nuevaPartida(){ C=nuevo(); pendiente=null; startPromptOpen=false; save(); render(); }
+  return {render: render, iniciar: iniciar, nuevaPartida:nuevaPartida, resumen: function () { return C.activo ? 'R' + C.ronda : ''; }};
 })();

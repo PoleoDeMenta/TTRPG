@@ -1,16 +1,16 @@
 ﻿ID,Nombre,Tipo,Familia,Clase de armadura,Mod. ATQ,Mod. DEF,Mod. MAG,Mod. RES,Mod. D.ATQ,Mod. D.DEF,Mod. D.MAG,Mod. D.RES,Notas
-w1,Espada de madera,Arma,Espada,,1,,,,,,,,Nota del arma 1.
-w2,Daga de aprendiz,Arma,Daga,,2,,,,,,,,Nota del arma 2.
-w3,Grimorio de aprendiz,Arma,Grimorio,,,,2,,,,,,Nota del arma 3.
-r1,Chaleco antiflechas,Armadura,,Ligera,,1,,,,,,,Nota de la armadura 1.
-r2,Cota de malla,Armadura,,Pesada,,2,,1,,,,,Nota de la armadura 2.
-r3,Túnica de viaje,Armadura,,Neutra,,,,2,,,,,Nota de la armadura 3.
-c1,Anillo antimagia,Accesorio,,,,,1,,,,,,Nota del accesorio 1.
-c2,Rodilleras de metal,Accesorio,,,,1,,,1,,,,Nota del accesorio 2.
-c3,Collar de sabiduría,Accesorio,,,,,,1,,,,,Nota del accesorio 3.
-g1,Gema de hielo,Gema,,,,,,1,,,,,Nota de la gema 1.
-g2,Gema de fuego,Gema,,,,1,,,,,,,Nota de la gema 2.
-g3,Gema de rayo,Gema,,,,,1,,,,,,Nota de la gema 3.
+w1,ARMA 1,Arma,Daga,,1,,,,,,,,Nota del arma 1.
+w2,ARMA 2,Arma,Espada,,2,,,,,,,,Nota del arma 2.
+w3,ARMA 3,Arma,Grimorio,,,,2,,,,,,Nota del arma 3.
+r1,ARMADURA 1,Armadura,,Ligera,,1,,,,,,,Nota de la armadura 1.
+r2,ARMADURA 2,Armadura,,Pesada,,2,,1,,,,,Nota de la armadura 2.
+r3,ARMADURA 3,Armadura,,Neutra,,,,2,,,,,Nota de la armadura 3.
+c1,ACCESORIO 1,Accesorio,,,,,1,,,,,,Nota del accesorio 1.
+c2,ACCESORIO 2,Accesorio,,,,1,,,1,,,,Nota del accesorio 2.
+c3,ACCESORIO 3,Accesorio,,,,,,1,,,,,Nota del accesorio 3.
+g1,GEMA 1,Gema,,,,,,1,,,,,Nota de la gema 1.
+g2,GEMA 2,Gema,,,,1,,,,,,,Nota de la gema 2.
+g3,GEMA 3,Gema,,,,,1,,,,,,Nota de la gema 3.
 i1,INVOCACIÓN 1,Invocación,,,,,,,,,,,Efecto de un solo uso de la invocación 1.
 i2,INVOCACIÓN 2,Invocación,,,,,,,,,,,Efecto de un solo uso de la invocación 2.
 i3,INVOCACIÓN 3,Invocación,,,,,,,,,,,Efecto de un solo uso de la invocación 3.

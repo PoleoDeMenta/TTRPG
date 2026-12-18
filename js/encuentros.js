@@ -8,6 +8,11 @@ JRPG.encuentros = (function () {
   if (!M.terreno(G.terreno)) G.terreno = DB.terrenos[0].id;
   if (!G.fr) G.fr = {};
   function save() { JRPG.store.set(KEY, G); }
+  function nuevaPartida(misionId) {
+    G={mision:misionId,terreno:DB.terrenos[0]?DB.terrenos[0].id:'bosque',casilla:1,etapa:1,manual:false,res:null,fr:{}};
+    var mm=M.get(misionId); var et=M.etapaPorCasilla(mm,1); if(et) G.etapa=et;
+    save(); render();
+  }
 
   // ---- lógica ----
   function valores(str) { // '1-4, 6' -> [1,2,3,4,6]
@@ -173,5 +178,5 @@ JRPG.encuentros = (function () {
     var b = e.target.closest('[data-g]');
     if (b && !b.disabled) act(b.getAttribute('data-g'), b.getAttribute('data-a'), b.getAttribute('data-b'));
   });
-  return {render: render, valores: valores};
+  return {render: render, valores: valores, nuevaPartida:nuevaPartida};
 })();

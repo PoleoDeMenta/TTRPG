@@ -127,3 +127,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 button[aria-pressed="true"][data-b="sinxp"]{border-color:var(--mod);color:var(--mod)}
 
 .filebtn{display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* Inicio de sesión y bestiario */
+.welcome{max-width:680px;width:100%;margin:clamp(24px,8vh,80px) auto 0;padding:clamp(18px,4vw,30px);gap:14px}
+.welcome-brand{text-align:center;padding:10px 0 16px}
+.welcome-brand h1{font-size:clamp(25px,5vw,34px);margin:8px 0}
+.welcome-brand p{margin:0}
+.welcome-choice{display:flex;flex-direction:column;gap:5px;text-align:left;padding:18px;border:1px solid var(--line2);border-radius:14px;background:var(--panel2);min-height:76px}
+.welcome-choice b{font-family:var(--display);font-size:18px;color:var(--gold)}
+.setup-heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field select{min-height:44px;width:100%;border-radius:10px;border:1px solid var(--line2);background:var(--bg);padding:0 10px;color:var(--text)}
+.best-entry{gap:10px}
+.best-entry .grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.best-entry .tile .v{font-size:21px}
+.best-entry .tile .k{font-size:10px}
+@media(max-width:520px){.setup-heroes{grid-template-columns:1fr}.best-entry .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
