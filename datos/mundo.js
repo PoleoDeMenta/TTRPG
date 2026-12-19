@@ -167,11 +167,11 @@ DB.misiones = [
       },
       {
         "nombre": "Jefe: Ancestro marchito (nodo 4)",
-        "nota": "Rango inicial pendiente; sube en la casilla 17. Faltan los datos del Árbol marchito.",
+        "nota": "Sube de rango en la casilla 17.",
         "enemigos": [
           {
             "familia": "Árbol marchito",
-            "rango": null,
+            "rango": 1,
             "n": 1
           }
         ]
