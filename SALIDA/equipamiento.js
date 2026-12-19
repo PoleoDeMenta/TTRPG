@@ -3,113 +3,119 @@ window.DB = window.DB || {};
 DB.items = [
   {
     "id": "w1",
-    "name": "ARMA 1",
+    "name": "Daga de cobre",
     "slot": "arma",
     "family": "daga",
     "armorClass": null,
     "atq": 1,
-    "note": "Nota del arma 1."
+    "note": "Daga básica para caza menor."
   },
   {
     "id": "w2",
-    "name": "ARMA 2",
+    "name": "Espada de cobre",
     "slot": "arma",
     "family": "espada",
     "armorClass": null,
     "atq": 2,
-    "note": "Nota del arma 2."
+    "note": "Espada de aprendiz de guerrero."
   },
   {
     "id": "w3",
-    "name": "ARMA 3",
+    "name": "Grimorio de iniciado",
     "slot": "arma",
     "family": "grimorio",
     "armorClass": null,
     "mag": 2,
-    "note": "Nota del arma 3."
+    "note": "Grimorio de magia básica."
   },
   {
     "id": "r1",
-    "name": "ARMADURA 1",
+    "name": "Túnica de aprendiz",
     "slot": "armadura",
     "family": null,
     "armorClass": "ligera",
-    "def": 1,
-    "note": "Nota de la armadura 1."
+    "res": 1,
+    "note": "Túnica idonea para iniciados en magia."
   },
   {
     "id": "r2",
-    "name": "ARMADURA 2",
+    "name": "Chaleco pesado",
     "slot": "armadura",
     "family": null,
     "armorClass": "pesada",
     "def": 2,
-    "res": 1,
-    "note": "Nota de la armadura 2."
+    "note": "Resistente a golpes pesados menores."
   },
   {
     "id": "r3",
-    "name": "ARMADURA 3",
+    "name": "Ropa de viaje",
     "slot": "armadura",
     "family": null,
     "armorClass": "neutra",
-    "res": 2,
-    "note": "Nota de la armadura 3."
+    "def": 1,
+    "note": "Ropa básica de aventurero."
+  },
+  {
+    "id": "r4",
+    "name": "Ropa de peleador",
+    "slot": "armadura",
+    "family": null,
+    "armorClass": "ligera",
+    "def": 1,
+    "note": "Ropajes idóneos para luchadores marciales."
   },
   {
     "id": "c1",
-    "name": "ACCESORIO 1",
+    "name": "Brazalete del guerrero",
     "slot": "accesorio",
     "family": null,
     "armorClass": null,
-    "mag": 1,
-    "note": "Nota del accesorio 1."
+    "atq": 2,
+    "note": "Brazalete que aumenta la fuerza del portador."
   },
   {
     "id": "c2",
-    "name": "ACCESORIO 2",
+    "name": "Anillo de las hadas",
     "slot": "accesorio",
     "family": null,
     "armorClass": null,
     "def": 1,
-    "dA": 1,
-    "note": "Nota del accesorio 2."
+    "res": 2,
+    "note": "Anillo mágico que otorga protección a su portador."
   },
   {
     "id": "c3",
-    "name": "ACCESORIO 3",
+    "name": "Visor certero",
     "slot": "accesorio",
     "family": null,
     "armorClass": null,
-    "res": 1,
-    "note": "Nota del accesorio 3."
+    "atq": 4,
+    "dA": -1,
+    "note": "Aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado."
   },
   {
     "id": "g1",
-    "name": "GEMA 1",
+    "name": "Gema de fuego",
     "slot": "gema",
     "family": null,
     "armorClass": null,
-    "res": 1,
-    "note": "Nota de la gema 1."
+    "note": "Gema elemental de fuego."
   },
   {
     "id": "g2",
-    "name": "GEMA 2",
+    "name": "Gema de hielo",
     "slot": "gema",
     "family": null,
     "armorClass": null,
-    "def": 1,
-    "note": "Nota de la gema 2."
+    "note": "Gema elemental de hielo."
   },
   {
     "id": "g3",
-    "name": "GEMA 3",
+    "name": "Gema de rayo",
     "slot": "gema",
     "family": null,
     "armorClass": null,
-    "mag": 1,
-    "note": "Nota de la gema 3."
+    "note": "Gema elemental de rayo."
   },
   {
     "id": "i1",
