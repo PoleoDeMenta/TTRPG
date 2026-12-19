@@ -504,7 +504,20 @@ DB.enemigos = [
     "familia": "Árbol marchito",
     "nombre": "Árbol marchito I",
     "rango": 1,
-    "ps": null
+    "fase": "Lenta",
+    "ps": 55,
+    "atq": 12,
+    "def": 14,
+    "mag": 10,
+    "res": 12,
+    "dA": 3,
+    "dD": 3,
+    "dM": 4,
+    "dR": 3,
+    "debil": "Fuego",
+    "resiste": "Rayo",
+    "absorbe": "Tierra",
+    "inmune": ""
   }
 ];
 
