@@ -1,117 +1,117 @@
-﻿ID,Habilidad,Clase,Rama,Nivel,Elemento,Tipo,Objetivo,Recarga,D.A/D.M,D.D/D.R,Alcance,Notas
-guarda,Guarda,Guerrero,Guerrero,1,—,Apoyo,Un aliado,3,0,1,1,"Hasta el inicio de su próximo turno, los ataques físicos contra el aliado se resuelven contra la DEF del Guerrero (con 1DD extra). El aliado debe estar adyacente al Guerrero al declararla."
-doble-espadazo,Doble espadazo,Guerrero,Guerrero,1,—,Daño,Un enemigo,3,1,0,1,"Dos golpes, cada uno con 1DA extra (tiradas separadas)."
-acometida,Acometida,Guerrero,Guerrero,1,—,Daño,Un enemigo,2,0,0,2,"Se desplaza hasta quedar adyacente (el objetivo está a 2) y ataca; empuja al objetivo 1 casilla. Si el empuje choca con un enemigo u obstáculo, el empujado recibe 1 daño adicional."
-postura-firme,Postura firme,Guerrero,Guerrero,1,—,Apoyo,Sí mismo,3,0,2,2,Hasta el inicio de su próximo turno obtiene 2DD y los enemigos a 2 casillas deben atacarle si pueden (provocación). No puede moverse hasta entonces.
-barrido,Barrido,Guerrero,Guerrero,1,—,Daño,Varios enemigos,3,0,0,1,Una sola tirada de ataque; cada enemigo adyacente defiende por separado.
-concentracion,Concentración,Mago,Mago,1,—,Apoyo,Sí mismo,3,2,0,0,Su siguiente ataque mágico obtiene 2DM extra (se pierde si no lo usa en 2 rondas).
-golpe-elemental,Golpe elemental,Mago,Mago,1,Varios,Daño,Un enemigo,2,0,0,2,"Daño elemental. Si acierta, aplica el estado de la gema (quemar/congelar/paralizar) tantas rondas como éxitos netos (máx. 3). Sin gema: daño mágico neutro, sin efectos."
-curacion,Curación,Mago,Mago,1,Luz,Curación,Un aliado,2,0,0,2,Tira RES; cura 1 PS fijo + 1 PS por éxito.
-explosion-elemental,Explosión elemental,Mago,Mago,1,Varios,Daño,Varios enemigos,4,-1,0,3,Cruz de 5 casillas centrada en una casilla dentro del alcance. Una sola tirada; cada enemigo defiende por separado. No daña a aliados. El estado de la gema se aplica a quien reciba 1 éxito neto o más.
-escudo-arcano,Escudo arcano,Mago,Mago,1,—,Apoyo,Un aliado,3,0,1+1,2,"Hasta el inicio del próximo turno del Mago, el aliado obtiene 1DD y 1DR extra."
-meditacion,Meditación,Monje,Monje,1,—,Apoyo,Sí mismo,3,1,0,0,Recupera 2 PS. Su siguiente ataque obtiene 1DA extra (se pierde si no lo usa en 2 rondas).
-puno-cargado,Puño cargado,Monje,Monje,1,—,Daño,Un enemigo,4,3,0,1,"Cargada: se resuelve al inicio de su siguiente turno contra la figura objetivo. Si acierta, la aturde 1 ronda; los enemigos situados detrás reciben 1 daño. Si el objetivo sale de alcance, se pierde."
-palma-rapida,Palma rápida,Monje,Monje,1,—,Daño,Un enemigo,2,1,0,1,Golpe ligero.
-salto-de-la-grulla,Salto de la grulla,Monje,Monje,1,—,Daño,Un enemigo,3,1,0,1,Antes de atacar salta hasta 3 casillas (puede cruzar figuras y cobertura parcial).
-onda-de-ki,Onda de ki,Monje,Monje,1,—,Daño,Un enemigo,2,1,0,3,Ataque a distancia con MAG.
-manos-rapidas,Manos rápidas,Pícaro,Pícaro,1,—,Daño,Un enemigo,2,0,0,1,"Si causa al menos 1 daño neto, causa 1 daño adicional."
-punalada-venenosa,Puñalada venenosa,Pícaro,Pícaro,1,—,Daño,Un enemigo,3,1,0,1,"Si acierta, envenena tantas rondas como éxitos netos (máx. 3)."
-disparo-certero,Disparo certero,Pícaro,Pícaro,1,—,Daño,Un enemigo,3,1,0,3,Ignora 2DD del objetivo.
-ataque-furtivo,Ataque furtivo,Pícaro,Pícaro,1,—,Daño,Un enemigo,3,0,0,2,"Si hay un aliado adyacente al enemigo, ataca con +2DA"
-bomba-de-humo,Bomba de humo,Pícaro,Pícaro,1,—,Apoyo,Sí mismo,4,0,2,2,"Hasta el inicio de su próximo turno, él y los aliados a su alcance obtienen 2DD."
-muro-de-acero,Muro de acero,Acorazado,Guerrero,2,—,Apoyo,Sí mismo,4,0,2,0,Durante 2 rondas obtiene 2DD y los ataques físicos contra aliados adyacentes se resuelven contra su DEF. No puede moverse mientras dure.
-provocar,Provocar,Acorazado,Guerrero,2,—,Apoyo,Varios enemigos,4,0,0,3,Durante 2 rondas los enemigos dentro del alcance deben atacarle si pueden (jefes: 1 ronda).
-tajo-runico,Tajo rúnico,Caballero rúnico,Guerrero,2,Varios,Daño,Un enemigo,3,1,0,1,Ataca con MAG en lugar de ATQ. Elemento y estado de la gema equipada.
-runa-de-poder,Runa de poder,Caballero rúnico,Guerrero,2,—,Apoyo,Un aliado,4,2,0,2,"El siguiente ataque del aliado (puede ser él mismo) obtiene 2 dados extra (DA o DM, según el que use). Se pierde si no lo usa en 2 rondas."
-golpe-sagrado,Golpe sagrado,Paladín,Guerrero,2,Luz,Daño,Un enemigo,3,1,0,1,"Ataque físico de Luz. Si causa 2 o más éxitos netos, un aliado adyacente al Paladín recupera 1 PS."
-plegaria,Plegaria,Paladín,Guerrero,2,Luz,Curación,Un aliado,4,0,0,1,Cura 3 PS fijos (sin tirada) y retira un estado alterado.
-marca-de-estudio,Marca de estudio,Erudito,Mago,2,—,Apoyo,Un enemigo,4,0,0,3,"Hasta el inicio de su próximo turno, los ataques de los aliados contra el objetivo obtienen 1 dado extra."
-disipar,Disipar,Erudito,Mago,2,—,Apoyo,Un objetivo,3,0,0,3,Elimina los estados y efectos temporales del objetivo (potenciadores de un enemigo o estados alterados de un aliado).
-cura-avanzada,Cura avanzada,Mago blanco,Mago,2,Luz,Curación,Un aliado,3,0,2,3,Tira RES + 2DR; cura 2 PS fijos + 1 PS por éxito.
-purificar,Purificar,Mago blanco,Mago,2,Luz,Apoyo,Un aliado,3,0,1,3,Elimina todos los estados alterados del aliado y le da 1DR hasta el inicio del próximo turno del Mago blanco.
-tormenta-elemental,Tormenta elemental,Mago negro,Mago,2,Varios,Daño,Un enemigo,3,2,0,3,Daño elemental. Aplica el estado de la gema (máx. 3 rondas).
-quebrantar,Quebrantar,Mago negro,Mago,2,—,Daño,Un enemigo,4,0,0,2,"Si acierta, el objetivo pierde 1DD y 1DR tantas rondas como éxitos netos (máx. 3)."
-torbellino-de-ki,Torbellino de ki,Monje místico,Monje,2,—,Daño,Varios enemigos,3,0,0,1,Ataca con MAG a todos los enemigos adyacentes (una sola tirada).
-aura-elemental,Aura elemental,Monje místico,Monje,2,Varios,Apoyo,Sí mismo,4,0,0,0,Durante 2 rondas sus ataques físicos son elementales (gema) y aplican su estado.
-chi-del-reposo,Chi del reposo,Monje sanador,Monje,2,Luz,Curación,Un aliado,4,0,1,1,Tira RES + 1DR; cura 1 PS fijo + 1 PS por éxito.
-respiracion-curativa,Respiración curativa,Monje sanador,Monje,2,Luz,Curación,Varios aliados,4,0,0,1,Él y los aliados adyacentes recuperan 2 PS.
-combo-de-golpes,Combo de golpes,Peleador,Monje,2,—,Daño,Un enemigo,3,1,0,1,"Si causa 2 o más éxitos netos, realiza de inmediato un ataque básico adicional contra el mismo objetivo."
-golpe-y-guardia,Golpe y guardia,Peleador,Monje,2,—,Daño,Un enemigo,3,0,2,1,Ataca y obtiene 2DD hasta el inicio de su próximo turno.
-lluvia-de-flechas,Lluvia de flechas,Arquero,Pícaro,2,—,Daño,Varios enemigos,4,-1,0,3,Hasta 3 enemigos distintos dentro del alcance. Una sola tirada; cada uno defiende por separado.
-tiro-y-retirada,Tiro y retirada,Arquero,Pícaro,2,—,Daño,Un enemigo,3,0,0,3,Dispara y después se desplaza hasta 2 casillas.
-paso-sombrio,Paso sombrío,Asesino,Pícaro,2,—,Daño,Un enemigo,3,1,0,4,"Se coloca en una casilla adyacente al objetivo (hasta 4 casillas, ignora figuras) y ataca."
-golpe-desarmante,Golpe desarmante,Asesino,Pícaro,2,—,Daño,Un enemigo,4,1,0,1,"Si acierta, el objetivo tiene 2 dados de ataque menos en su próximo turno."
-disonancia,Disonancia,Bardo,Pícaro,2,—,Daño,Varios enemigos,3,0,0,3,"Cruz de 5 casillas, una sola tirada con MAG. Los enemigos que reciban 1 éxito neto o más tienen 1DA menos en su próximo turno."
-balada-de-descanso,Balada de descanso,Bardo,Pícaro,2,—,Curación,Grupo,4,0,0,2,Cada aliado a 2 casillas del Bardo (incluido él) recupera 2 PS.
-tajo-brutal,Tajo brutal,Campeón de guerra,Guerrero,3,—,Daño,Un enemigo,3,2,0,1,"Si el objetivo tiene la mitad de sus PS o menos, causa 1 daño adicional."
-grito-de-guerra,Grito de guerra,Campeón de guerra,Guerrero,3,—,Apoyo,Grupo,5,1,0,3,Los aliados dentro del alcance obtienen 1DA extra en su siguiente ataque (se pierde si no lo usan en 2 rondas).
-puno-de-piedra,Puño de piedra,Coloso,Guerrero,3,—,Daño,Un enemigo,4,3,0,1,"Cargada. Ataque con 3DA extra; empuja al objetivo 2 casillas. Si el objetivo sale de alcance, se pierde."
-formacion-cerrada,Formación cerrada,Coloso,Guerrero,3,—,Apoyo,Varios aliados,4,0,1,1,"Hasta el inicio de su próximo turno, él y los aliados adyacentes obtienen 1DD."
-rayo-errante,Rayo errante,Caballero de la tormenta,Guerrero,3,Rayo,Daño,Varios enemigos,3,1,0,3,Golpea al objetivo y a un segundo enemigo hasta a dos casillas de él (una tirada con MAG; cada uno defiende por separado).
-ciclon-de-acero,Ciclón de acero,Caballero de la tormenta,Guerrero,3,—,Daño,Varios enemigos,4,1,0,1,Ataca con MAG a todos los enemigos adyacentes (una sola tirada).
-estocada-elemental,Estocada elemental,Espadachín arcano,Guerrero,3,Varios,Daño,Un enemigo,3,2,0,1,Ataque físico elemental: elemento y estado de la gema.
-tajo-dual,Tajo dual,Espadachín arcano,Guerrero,3,—,Daño,Un enemigo,4,1,0,1,Dos golpes con 1DA extra cada uno: el primero contra la DEF y el segundo contra la RES del objetivo.
-escudo-de-luz,Escudo de luz,Guardián de luz,Guerrero,3,Luz,Apoyo,Un aliado,4,0,2+2,2,"Hasta el inicio de su próximo turno, el aliado obtiene 2DD y 2DR extra."
-luz-protectora,Luz protectora,Guardián de luz,Guerrero,3,Luz,Curación,Varios aliados,4,0,0,1,Los aliados adyacentes recuperan 3 PS.
-sentencia-sagrada,Sentencia sagrada,Templario,Guerrero,3,Luz,Daño,Un enemigo,4,2,0,1,Ataque físico de Luz.
-desafio-sagrado,Desafío sagrado,Templario,Guerrero,3,Luz,Apoyo,Un enemigo,4,0,0,2,"Hasta el inicio de su próximo turno el objetivo debe atacar al Templario si puede. Si lo hace, recibe 1 daño de Luz sin defensa."
-tormenta-electrica,Tormenta eléctrica,Caballero de la tormenta,Guerrero,3,Rayo,Daño,Varios enemigos,5,1,0,3,"Ataque mágico contra todos los enemigos a 3 casillas. Con 3 o más éxitos netos, paraliza 1 ronda."
-ejecucion-total,Ejecución total,Campeón de guerra,Guerrero,3,—,Daño,Un enemigo,5,2,0,1,Cargada. Ignora 2DD.
-muralla-final,Muralla final,Coloso,Guerrero,3,—,Apoyo,Grupo,5,0,2,2,"Tira 2DD. Los aliados a 2 casillas obtienen tantos DD y DR como éxitos, hasta un máximo de 2, durante 1 ronda."
-doble-filo-del-abismo,Doble filo del abismo,Espadachín arcano,Guerrero,3,—,Daño,Un enemigo,5,2,0,1,Dos golpes: el primero contra la DEF y el segundo contra la RES del objetivo.
-juramento-de-luz,Juramento de luz,Guardián de luz,Guerrero,3,Luz,Apoyo,Grupo,5,0,0,2,"Durante 1 ronda, los aliados a 2 casillas no pueden quedar KO: se quedan con 1 PS. Al terminar, el Guardián pierde 2 PS."
-juicio-final,Juicio final,Templario,Guerrero,3,Luz,Daño,Varios enemigos,5,1,0,2,"Ataque de Luz contra todos los enemigos a 2 casillas, con +1DA. Si impacta a alguno, los aliados adyacentes recuperan 1 PS."
-freno-temporal,Freno temporal,Cronomante,Mago,3,—,Apoyo,Un enemigo,4,0,0,3,El objetivo baja 1 fase de velocidad durante 2 rondas.
-acelerar,Acelerar,Cronomante,Mago,3,—,Apoyo,Un aliado,4,0,0,3,El aliado sube 1 fase de velocidad y gana 1 casilla de movimiento durante 2 rondas.
-analisis-elemental,Análisis elemental,Sabio,Mago,3,Varios,Daño,Un enemigo,3,1,0,3,"Revela las debilidades elementales de un objetivo y ataca con una de las gemas equipadas, si se tiene la gema de su debilidad, ataca con +2DM adicionales."
-sello-de-silencio,Sello de silencio,Sabio,Mago,3,—,Daño,Un enemigo,4,1,0,3,"Si acierta, aplica Silencio tantas rondas como éxitos netos (máx. 3)."
-presagio,Presagio,Oráculo,Mago,3,—,Apoyo,Un aliado,4,0,0,3,"Hasta el inicio de su próximo turno, el aliado puede repetir hasta 2 dados de defensa fallidos por cada ataque recibido."
-revelacion,Revelación,Oráculo,Mago,3,—,Apoyo,Un enemigo,4,0,0,4,"Tira ya el dado de comportamiento del objetivo y revela su próxima acción. Puede repetir la tirada una vez, pero debe aceptar el segundo resultado."
-sanacion-mayor,Sanación mayor,Sacerdote,Mago,3,Luz,Curación,Un aliado,3,0,3,3,Tira RES + 3DR; cura 3 PS fijos + 1 PS por éxito.
-alzar,Alzar,Sacerdote,Mago,3,Luz,Curación,Un aliado,5,0,0,1,Revive a un aliado KO con 2 PS.
-rayo-arcano,Rayo arcano,Archimago,Mago,3,Varios,Daño,Un enemigo,3,2,0,3,Daño elemental con el estado de la gema (máx. 3 rondas).
-tormenta-arcana,Tormenta arcana,Archimago,Mago,3,Varios,Daño,Varios enemigos,5,2,0,3,Cargada. Cruz de 5 casillas centrada en una casilla dentro del alcance; una sola tirada. El estado de la gema se aplica a quien reciba 1 éxito neto o más. No daña a aliados.
-maleficio,Maleficio,Brujo,Mago,3,—,Daño,Un enemigo,4,1,0,3,"Si acierta, el objetivo pierde 2DD y 2DR tantas rondas como éxitos netos (máx. 3)."
-drenar-vida,Drenar vida,Brujo,Mago,3,Oscuridad,Daño,Un enemigo,3,1,0,2,Recupera tantos PS como la mitad de los éxitos netos causados (redondeo arriba).
-explosion-arcana,Explosión arcana,Archimago,Mago,3,—,Daño,Varios enemigos,5,1,0,3,Área 3x3 con un ataque mágico no elemental. Una sola tirada; cada enemigo defiende por separado.
-maldicion-total,Maldición total,Brujo,Mago,3,Oscuridad,Daño,Un enemigo,5,0,0,3,"Si acierta, el objetivo pierde 1DA, 1DD y 1DR durante 2 rondas."
-reversion-temporal,Reversión temporal,Cronomante,Mago,3,—,Apoyo,Grupo,5,0,0,3,Cada aliado dentro del alcance recibe una ficha de reversión durante 2 rondas. Puede descartarla para reducir en 2 el daño de un ataque recibido.
-profecia,Profecía,Oráculo,Mago,3,—,Apoyo,Grupo,5,0,0,4,"Hasta el inicio de su próximo turno, los aliados dentro del alcance pueden repetir hasta 2 dados de defensa fallidos por ataque recibido."
-conocimiento-prohibido,Conocimiento prohibido,Sabio,Mago,3,Varios,Daño,Un enemigo,5,2,0,3,Ataque mágico elemental con +2DM que ignora 1 éxito de RES del objetivo.
-intervencion-divina,Intervención divina,Sacerdote,Mago,3,Luz,Curación,Grupo,5,0,2,3,Una sola tirada de RES + 2DR. Cura 3 PS fijos + 1 PS por éxito y elimina los estados alterados de los aliados dentro del alcance.
-vision-iluminada,Visión iluminada,Iluminado,Monje,3,—,Apoyo,Sí mismo,4,0,1,0,Durante 2 rondas sus ataques ignoran 1 éxito de defensa y obtiene 1DD.
-resplandor,Resplandor,Iluminado,Monje,3,Luz,Daño,Varios enemigos,4,1,0,2,"Cruz de 5 casillas, una sola tirada con MAG. Los enemigos que reciban 1 éxito neto o más tienen 1DA menos en su próximo turno."
-impacto-elemental,Impacto elemental,Puño elemental,Monje,3,Varios,Daño,Un enemigo,3,1,0,1,"Ataque físico con +1 DA, más 1 DM que ignora hasta 2 dados de RES. Elemento y estado de la gema."
-estallido-elemental,Estallido elemental,Puño elemental,Monje,3,Varios,Daño,Varios enemigos,4,1,0,1,Ataca a todos los enemigos adyacentes (una sola tirada) y los empuja 1 casilla. Elemento y estado de la gema.
-meditacion-profunda,Meditación profunda,Asceta,Monje,3,—,Apoyo,Sí mismo,4,0,2,0,Recupera 3 PS y elimina sus estados alterados. Hasta el inicio de su próximo turno obtiene 2DD y 2DR. No puede moverse.
-contragolpe-pacifico,Contragolpe pacífico,Asceta,Monje,3,—,Apoyo,Sí mismo,4,0,1,0,"Hasta el inicio de su próximo turno, cada enemigo que le ataque cuerpo a cuerpo sin causarle daño recibe 1 daño."
-puno-sanador,Puño sanador,Sanador marcial,Monje,3,Luz,Daño,Un enemigo,3,1,0,1,"Tras atacar, un aliado adyacente al Monje recupera 2 PS."
-transferencia-vital,Transferencia vital,Sanador marcial,Monje,3,Luz,Curación,Un aliado,3,0,0,1,Pierde hasta 4 PS (no puede dejarse KO) y el aliado recupera el doble.
-rafaga-de-punos,Ráfaga de puños,Maestro del puño,Monje,3,—,Daño,Un enemigo,4,-1,0,1,Tres golpes con 1DA menos cada uno (tiradas separadas).
-palma-explosiva,Palma explosiva,Maestro del puño,Monje,3,—,Daño,Varios enemigos,4,1,0,1,Ataca al objetivo y a los enemigos adyacentes a él (una sola tirada).
-desaparecer,Desaparecer,Sombra,Monje,3,—,Apoyo,Sí mismo,4,0,2,0,Hasta el inicio de su próximo turno obtiene 2DD y los enemigos no pueden elegirlo como objetivo si hay otro dentro del alcance.
-danza-de-sombras,Danza de sombras,Sombra,Monje,3,—,Daño,Varios enemigos,3,0,0,2,Ataca a hasta 2 enemigos distintos y puede desplazarse hasta 2 casillas entre ambos ataques.
-nirvana,Nirvana,Asceta,Monje,3,—,Apoyo,Sí mismo,5,0,0,0,Durante 2 rondas ningún ataque le causa más de 2 daños y los ataques físicos contra aliados adyacentes se resuelven contra su DEF. No puede moverse.
-iluminacion,Iluminación,Iluminado,Monje,3,Luz,Apoyo,Grupo,5,0,0,3,"Los aliados dentro del alcance eliminan sus estados alterados, recuperan 1 PS y obtienen +1 dado de ataque o defensa durante 1 ronda."
-lluvia-de-punos,Lluvia de puños,Maestro del puño,Monje,3,—,Daño,Un enemigo,5,0,0,1,Tres golpes (tiradas separadas).
-avatar-elemental,Avatar elemental,Puño elemental,Monje,3,Varios,Apoyo,Sí mismo,5,1+1,0,0,"Durante 2 rondas obtiene 1DA y 1DM extra en sus ataques, que son elementales y aplican el estado de la gema. Al terminar pierde 1 PS."
-ola-de-vida,Ola de vida,Sanador marcial,Monje,3,Luz,Curación,Grupo,5,0,0,2,Los aliados dentro del alcance recuperan 2 PS. El Sanador pierde 2 PS.
-ninjutsu,Ninjutsu,Sombra,Monje,3,Oscuridad,Apoyo,Sí mismo,5,0,0,0,Crea 2 réplicas de 1 PS. Cada una puede realizar un ataque básico con 1DA durante el turno del Sombra.
-flecha-elemental,Flecha elemental,Arquero rúnico,Pícaro,3,Varios,Daño,Un enemigo,3,1,0,3,Ataque a distancia con MAG. Elemento y estado de la gema.
-flecha-en-cadena,Flecha en cadena,Arquero rúnico,Pícaro,3,—,Daño,Varios enemigos,4,0,0,3,"Golpea hasta 3 enemigos, cada uno adyacente al anterior (una sola tirada; cada uno defiende por separado)."
-tiro-a-la-cabeza,Tiro a la cabeza,Francotirador,Pícaro,3,—,Daño,Un enemigo,4,2,0,4,"Cargada. Ignora 2DD del objetivo y crítico 1 o 2. Si el objetivo sale de alcance, se pierde."
-disparo-inmovilizador,Disparo inmovilizador,Francotirador,Pícaro,3,—,Daño,Un enemigo,4,1,0,4,"Si acierta, el objetivo no puede moverse tantas rondas como éxitos netos (máx. 2)."
-lluvia-de-shuriken,Lluvia de shuriken,Ninja,Pícaro,3,—,Daño,Varios enemigos,3,0,0,3,"Hasta 2 enemigos distintos dentro del alcance; una sola tirada, cada uno defiende por separado."
-sustitucion,Sustitución,Ninja,Pícaro,3,—,Apoyo,Sí mismo,4,0,0,3,Hasta el inicio de su próximo turno anula por completo el primer ataque que reciba y se coloca en una casilla libre a 3 de distancia.
-sangria,Sangría,Verdugo,Pícaro,3,—,Daño,Un enemigo,3,1,0,1,"Si acierta, el objetivo sangra: pierde 1 PS al final de cada turno tantas rondas como éxitos netos (máx. 3)."
-rematar,Rematar,Verdugo,Pícaro,3,—,Daño,Un enemigo,4,2,0,1,"Si el objetivo cae, la recarga de esta habilidad se reduce en 2 rondas."
-distraccion,Distracción,Juglar,Pícaro,3,—,Apoyo,Un enemigo,4,0,0,3,Hasta el inicio de su próximo turno el objetivo debe atacar al Juglar si puede y tiene 1DA menos.
-bis,Bis,Juglar,Pícaro,3,—,Apoyo,Un aliado,4,0,0,2,Reduce en 2 rondas la recarga de una habilidad del aliado.
-himno-de-batalla,Himno de batalla,Trovador,Pícaro,3,—,Apoyo,Grupo,5,1,1,2,Los aliados dentro del alcance obtienen 1DA en su siguiente ataque y 1DD hasta el inicio de su próximo turno.
-nana,Nana,Trovador,Pícaro,3,—,Daño,Un enemigo,4,1,0,3,"Ataque mágico. Si acierta, el objetivo duerme (no actúa) tantas rondas como éxitos netos (máx. 2). Recibir daño lo despierta."
-lluvia-runica,Lluvia rúnica,Arquero rúnico,Pícaro,3,Varios,Daño,Varios enemigos,5,1,0,4,Área 3x3 centrada en una casilla dentro del alcance. Una sola tirada; cada enemigo defiende por separado. Elemento y estado de la gema. No daña a aliados.
-tiro-del-siglo,Tiro del siglo,Francotirador,Pícaro,3,—,Daño,Un enemigo,5,2,0,6,"Cargada. Ignora 1DD del objetivo y crítico con 1-3. Si el objetivo sale de alcance, se pierde."
-gran-final,Gran final,Juglar,Pícaro,3,—,Apoyo,Grupo,5,0,0,3,"Cada aliado dentro del alcance realiza inmediatamente un ataque básico con 1 dado menos, sin gastar su acción. El Juglar pierde su acción en su siguiente turno."
-cadena-de-cortes,Cadena de cortes,Ninja,Pícaro,3,—,Daño,Varios enemigos,5,0,0,5,Ataca hasta a 3 enemigos distintos (una tirada por ataque) y puede desplazarse hasta 1 casilla entre ataques.
-himno-final,Himno final,Trovador,Pícaro,3,—,Apoyo,Grupo,5,0,0,3,Los aliados dentro del alcance recuperan 2 PS y reducen en 1 ronda la recarga de una de sus habilidades.
-guillotina,Guillotina,Verdugo,Pícaro,3,—,Daño,Un enemigo,5,0,0,1,"Si tras el golpe el objetivo queda con un tercio de sus PS o menos, inflige 2 daños adicionales. Contra jefes inflige 3 daños adicionales."
+﻿ID,Habilidad,Clase,Rama,Nivel,Elemento,Tipo,Objetivo,Recarga,Cargada,D.A/D.M,D.D/D.R,Alcance,Notas
+guarda,Guarda,Guerrero,Guerrero,1,—,Apoyo,Un aliado,3,NO,0,1,1,"Hasta el inicio de su próximo turno, los ataques físicos contra el aliado se resuelven contra la DEF del Guerrero (con 1DD extra). El aliado debe estar adyacente al Guerrero al declararla."
+doble-espadazo,Doble espadazo,Guerrero,Guerrero,1,—,Daño,Un enemigo,3,NO,1,0,1,"Dos golpes, cada uno con 1DA extra (tiradas separadas)."
+acometida,Acometida,Guerrero,Guerrero,1,—,Daño,Un enemigo,2,NO,0,0,2,"Se desplaza hasta quedar adyacente (el objetivo está a 2) y ataca; empuja al objetivo 1 casilla. Si el empuje choca con un enemigo u obstáculo, el empujado recibe 1 daño adicional."
+postura-firme,Postura firme,Guerrero,Guerrero,1,—,Apoyo,Sí mismo,3,NO,0,2,2,Hasta el inicio de su próximo turno obtiene 2DD y los enemigos a 2 casillas deben atacarle si pueden (provocación). No puede moverse hasta entonces.
+barrido,Barrido,Guerrero,Guerrero,1,—,Daño,Varios enemigos,3,NO,0,0,1,Una sola tirada de ataque; cada enemigo adyacente defiende por separado.
+concentracion,Concentración,Mago,Mago,1,—,Apoyo,Sí mismo,3,NO,2,0,0,Su siguiente ataque mágico obtiene 2DM extra (se pierde si no lo usa en 2 rondas).
+golpe-elemental,Golpe elemental,Mago,Mago,1,Varios,Daño,Un enemigo,2,NO,0,0,2,"Daño elemental. Si acierta, aplica el estado de la gema (quemar/congelar/paralizar) tantas rondas como éxitos netos (máx. 3). Sin gema: daño mágico neutro, sin efectos."
+curacion,Curación,Mago,Mago,1,Luz,Curación,Un aliado,2,NO,0,0,2,Tira RES; cura 1 PS fijo + 1 PS por éxito.
+explosion-elemental,Explosión elemental,Mago,Mago,1,Varios,Daño,Varios enemigos,4,NO,-1,0,3,Cruz de 5 casillas centrada en una casilla dentro del alcance. Una sola tirada; cada enemigo defiende por separado. No daña a aliados. El estado de la gema se aplica a quien reciba 1 éxito neto o más.
+escudo-arcano,Escudo arcano,Mago,Mago,1,—,Apoyo,Un aliado,3,NO,0,1+1,2,"Hasta el inicio del próximo turno del Mago, el aliado obtiene 1DD y 1DR extra."
+meditacion,Meditación,Monje,Monje,1,—,Apoyo,Sí mismo,3,NO,1,0,0,Recupera 2 PS. Su siguiente ataque obtiene 1DA extra (se pierde si no lo usa en 2 rondas).
+puno-cargado,Puño cargado,Monje,Monje,1,—,Daño,Un enemigo,4,SI,3,0,1,"Cargada: se resuelve al inicio de su siguiente turno contra la figura objetivo. Si acierta, la aturde 1 ronda; los enemigos situados detrás reciben 1 daño. Si el objetivo sale de alcance, se pierde."
+palma-rapida,Palma rápida,Monje,Monje,1,—,Daño,Un enemigo,2,NO,1,0,1,Golpe ligero.
+salto-de-la-grulla,Salto de la grulla,Monje,Monje,1,—,Daño,Un enemigo,3,NO,1,0,1,Antes de atacar salta hasta 3 casillas (puede cruzar figuras y cobertura parcial).
+onda-de-ki,Onda de ki,Monje,Monje,1,—,Daño,Un enemigo,2,NO,1,0,3,Ataque a distancia con MAG.
+manos-rapidas,Manos rápidas,Pícaro,Pícaro,1,—,Daño,Un enemigo,2,NO,0,0,1,"Si causa al menos 1 daño neto, causa 1 daño adicional."
+punalada-venenosa,Puñalada venenosa,Pícaro,Pícaro,1,—,Daño,Un enemigo,3,NO,1,0,1,"Si acierta, envenena tantas rondas como éxitos netos (máx. 3)."
+disparo-certero,Disparo certero,Pícaro,Pícaro,1,—,Daño,Un enemigo,3,NO,1,0,3,Ignora 2DD del objetivo.
+ataque-furtivo,Ataque furtivo,Pícaro,Pícaro,1,—,Daño,Un enemigo,3,NO,0,0,2,"Si hay un aliado adyacente al enemigo, ataca con +2DA"
+bomba-de-humo,Bomba de humo,Pícaro,Pícaro,1,—,Apoyo,Sí mismo,4,NO,0,2,2,"Hasta el inicio de su próximo turno, él y los aliados a su alcance obtienen 2DD."
+muro-de-acero,Muro de acero,Acorazado,Guerrero,2,—,Apoyo,Sí mismo,4,NO,0,2,0,Durante 2 rondas obtiene 2DD y los ataques físicos contra aliados adyacentes se resuelven contra su DEF. No puede moverse mientras dure.
+provocar,Provocar,Acorazado,Guerrero,2,—,Apoyo,Varios enemigos,4,NO,0,0,3,Durante 2 rondas los enemigos dentro del alcance deben atacarle si pueden (jefes: 1 ronda).
+tajo-runico,Tajo rúnico,Caballero rúnico,Guerrero,2,Varios,Daño,Un enemigo,3,NO,1,0,1,Ataca con MAG en lugar de ATQ. Elemento y estado de la gema equipada.
+runa-de-poder,Runa de poder,Caballero rúnico,Guerrero,2,—,Apoyo,Un aliado,4,NO,2,0,2,"El siguiente ataque del aliado (puede ser él mismo) obtiene 2 dados extra (DA o DM, según el que use). Se pierde si no lo usa en 2 rondas."
+golpe-sagrado,Golpe sagrado,Paladín,Guerrero,2,Luz,Daño,Un enemigo,3,NO,1,0,1,"Ataque físico de Luz. Si causa 2 o más éxitos netos, un aliado adyacente al Paladín recupera 1 PS."
+plegaria,Plegaria,Paladín,Guerrero,2,Luz,Curación,Un aliado,4,NO,0,0,1,Cura 3 PS fijos (sin tirada) y retira un estado alterado.
+marca-de-estudio,Marca de estudio,Erudito,Mago,2,—,Apoyo,Un enemigo,4,NO,0,0,3,"Hasta el inicio de su próximo turno, los ataques de los aliados contra el objetivo obtienen 1 dado extra."
+disipar,Disipar,Erudito,Mago,2,—,Apoyo,Un objetivo,3,NO,0,0,3,Elimina los estados y efectos temporales del objetivo (potenciadores de un enemigo o estados alterados de un aliado).
+cura-avanzada,Cura avanzada,Mago blanco,Mago,2,Luz,Curación,Un aliado,3,NO,0,2,3,Tira RES + 2DR; cura 2 PS fijos + 1 PS por éxito.
+purificar,Purificar,Mago blanco,Mago,2,Luz,Apoyo,Un aliado,3,NO,0,1,3,Elimina todos los estados alterados del aliado y le da 1DR hasta el inicio del próximo turno del Mago blanco.
+tormenta-elemental,Tormenta elemental,Mago negro,Mago,2,Varios,Daño,Un enemigo,3,NO,2,0,3,Daño elemental. Aplica el estado de la gema (máx. 3 rondas).
+quebrantar,Quebrantar,Mago negro,Mago,2,—,Daño,Un enemigo,4,NO,0,0,2,"Si acierta, el objetivo pierde 1DD y 1DR tantas rondas como éxitos netos (máx. 3)."
+torbellino-de-ki,Torbellino de ki,Monje místico,Monje,2,—,Daño,Varios enemigos,3,NO,0,0,1,Ataca con MAG a todos los enemigos adyacentes (una sola tirada).
+aura-elemental,Aura elemental,Monje místico,Monje,2,Varios,Apoyo,Sí mismo,4,NO,0,0,0,Durante 2 rondas sus ataques físicos son elementales (gema) y aplican su estado.
+chi-del-reposo,Chi del reposo,Monje sanador,Monje,2,Luz,Curación,Un aliado,4,NO,0,1,1,Tira RES + 1DR; cura 1 PS fijo + 1 PS por éxito.
+respiracion-curativa,Respiración curativa,Monje sanador,Monje,2,Luz,Curación,Varios aliados,4,NO,0,0,1,Él y los aliados adyacentes recuperan 2 PS.
+combo-de-golpes,Combo de golpes,Peleador,Monje,2,—,Daño,Un enemigo,3,NO,1,0,1,"Si causa 2 o más éxitos netos, realiza de inmediato un ataque básico adicional contra el mismo objetivo."
+golpe-y-guardia,Golpe y guardia,Peleador,Monje,2,—,Daño,Un enemigo,3,NO,0,2,1,Ataca y obtiene 2DD hasta el inicio de su próximo turno.
+lluvia-de-flechas,Lluvia de flechas,Arquero,Pícaro,2,—,Daño,Varios enemigos,4,NO,-1,0,3,Hasta 3 enemigos distintos dentro del alcance. Una sola tirada; cada uno defiende por separado.
+tiro-y-retirada,Tiro y retirada,Arquero,Pícaro,2,—,Daño,Un enemigo,3,NO,0,0,3,Dispara y después se desplaza hasta 2 casillas.
+paso-sombrio,Paso sombrío,Asesino,Pícaro,2,—,Daño,Un enemigo,3,NO,1,0,4,"Se coloca en una casilla adyacente al objetivo (hasta 4 casillas, ignora figuras) y ataca."
+golpe-desarmante,Golpe desarmante,Asesino,Pícaro,2,—,Daño,Un enemigo,4,NO,1,0,1,"Si acierta, el objetivo tiene 2 dados de ataque menos en su próximo turno."
+disonancia,Disonancia,Bardo,Pícaro,2,—,Daño,Varios enemigos,3,NO,0,0,3,"Cruz de 5 casillas, una sola tirada con MAG. Los enemigos que reciban 1 éxito neto o más tienen 1DA menos en su próximo turno."
+balada-de-descanso,Balada de descanso,Bardo,Pícaro,2,—,Curación,Grupo,4,NO,0,0,2,Cada aliado a 2 casillas del Bardo (incluido él) recupera 2 PS.
+tajo-brutal,Tajo brutal,Campeón de guerra,Guerrero,3,—,Daño,Un enemigo,3,NO,2,0,1,"Si el objetivo tiene la mitad de sus PS o menos, causa 1 daño adicional."
+grito-de-guerra,Grito de guerra,Campeón de guerra,Guerrero,3,—,Apoyo,Grupo,5,NO,1,0,3,Los aliados dentro del alcance obtienen 1DA extra en su siguiente ataque (se pierde si no lo usan en 2 rondas).
+puno-de-piedra,Puño de piedra,Coloso,Guerrero,3,—,Daño,Un enemigo,4,SI,3,0,1,"Cargada. Ataque con 3DA extra; empuja al objetivo 2 casillas. Si el objetivo sale de alcance, se pierde."
+formacion-cerrada,Formación cerrada,Coloso,Guerrero,3,—,Apoyo,Varios aliados,4,NO,0,1,1,"Hasta el inicio de su próximo turno, él y los aliados adyacentes obtienen 1DD."
+rayo-errante,Rayo errante,Caballero de la tormenta,Guerrero,3,Rayo,Daño,Varios enemigos,3,NO,1,0,3,Golpea al objetivo y a un segundo enemigo hasta a dos casillas de él (una tirada con MAG; cada uno defiende por separado).
+ciclon-de-acero,Ciclón de acero,Caballero de la tormenta,Guerrero,3,—,Daño,Varios enemigos,4,NO,1,0,1,Ataca con MAG a todos los enemigos adyacentes (una sola tirada).
+estocada-elemental,Estocada elemental,Espadachín arcano,Guerrero,3,Varios,Daño,Un enemigo,3,NO,2,0,1,Ataque físico elemental: elemento y estado de la gema.
+tajo-dual,Tajo dual,Espadachín arcano,Guerrero,3,—,Daño,Un enemigo,4,NO,1,0,1,Dos golpes con 1DA extra cada uno: el primero contra la DEF y el segundo contra la RES del objetivo.
+escudo-de-luz,Escudo de luz,Guardián de luz,Guerrero,3,Luz,Apoyo,Un aliado,4,NO,0,2+2,2,"Hasta el inicio de su próximo turno, el aliado obtiene 2DD y 2DR extra."
+luz-protectora,Luz protectora,Guardián de luz,Guerrero,3,Luz,Curación,Varios aliados,4,NO,0,0,1,Los aliados adyacentes recuperan 3 PS.
+sentencia-sagrada,Sentencia sagrada,Templario,Guerrero,3,Luz,Daño,Un enemigo,4,NO,2,0,1,Ataque físico de Luz.
+desafio-sagrado,Desafío sagrado,Templario,Guerrero,3,Luz,Apoyo,Un enemigo,4,NO,0,0,2,"Hasta el inicio de su próximo turno el objetivo debe atacar al Templario si puede. Si lo hace, recibe 1 daño de Luz sin defensa."
+tormenta-electrica,Tormenta eléctrica,Caballero de la tormenta,Guerrero,3,Rayo,Daño,Varios enemigos,5,NO,1,0,3,"Ataque mágico contra todos los enemigos a 3 casillas. Con 3 o más éxitos netos, paraliza 1 ronda."
+ejecucion-total,Ejecución total,Campeón de guerra,Guerrero,3,—,Daño,Un enemigo,5,SI,2,0,1,Cargada. Ignora 2DD.
+muralla-final,Muralla final,Coloso,Guerrero,3,—,Apoyo,Grupo,5,NO,0,2,2,"Tira 2DD. Los aliados a 2 casillas obtienen tantos DD y DR como éxitos, hasta un máximo de 2, durante 1 ronda."
+doble-filo-del-abismo,Doble filo del abismo,Espadachín arcano,Guerrero,3,—,Daño,Un enemigo,5,NO,2,0,1,Dos golpes: el primero contra la DEF y el segundo contra la RES del objetivo.
+juramento-de-luz,Juramento de luz,Guardián de luz,Guerrero,3,Luz,Apoyo,Grupo,5,NO,0,0,2,"Durante 1 ronda, los aliados a 2 casillas no pueden quedar KO: se quedan con 1 PS. Al terminar, el Guardián pierde 2 PS."
+juicio-final,Juicio final,Templario,Guerrero,3,Luz,Daño,Varios enemigos,5,NO,1,0,2,"Ataque de Luz contra todos los enemigos a 2 casillas, con +1DA. Si impacta a alguno, los aliados adyacentes recuperan 1 PS."
+freno-temporal,Freno temporal,Cronomante,Mago,3,—,Apoyo,Un enemigo,4,NO,0,0,3,El objetivo baja 1 fase de velocidad durante 2 rondas.
+acelerar,Acelerar,Cronomante,Mago,3,—,Apoyo,Un aliado,4,NO,0,0,3,El aliado sube 1 fase de velocidad y gana 1 casilla de movimiento durante 2 rondas.
+analisis-elemental,Análisis elemental,Sabio,Mago,3,Varios,Daño,Un enemigo,3,NO,1,0,3,"Revela las debilidades elementales de un objetivo y ataca con una de las gemas equipadas, si se tiene la gema de su debilidad, ataca con +2DM adicionales."
+sello-de-silencio,Sello de silencio,Sabio,Mago,3,—,Daño,Un enemigo,4,NO,1,0,3,"Si acierta, aplica Silencio tantas rondas como éxitos netos (máx. 3)."
+presagio,Presagio,Oráculo,Mago,3,—,Apoyo,Un aliado,4,NO,0,0,3,"Hasta el inicio de su próximo turno, el aliado puede repetir hasta 2 dados de defensa fallidos por cada ataque recibido."
+revelacion,Revelación,Oráculo,Mago,3,—,Apoyo,Un enemigo,4,NO,0,0,4,"Tira ya el dado de comportamiento del objetivo y revela su próxima acción. Puede repetir la tirada una vez, pero debe aceptar el segundo resultado."
+sanacion-mayor,Sanación mayor,Sacerdote,Mago,3,Luz,Curación,Un aliado,3,NO,0,3,3,Tira RES + 3DR; cura 3 PS fijos + 1 PS por éxito.
+alzar,Alzar,Sacerdote,Mago,3,Luz,Curación,Un aliado,5,NO,0,0,1,Revive a un aliado KO con 2 PS.
+rayo-arcano,Rayo arcano,Archimago,Mago,3,Varios,Daño,Un enemigo,3,NO,2,0,3,Daño elemental con el estado de la gema (máx. 3 rondas).
+tormenta-arcana,Tormenta arcana,Archimago,Mago,3,Varios,Daño,Varios enemigos,5,SI,2,0,3,Cargada. Cruz de 5 casillas centrada en una casilla dentro del alcance; una sola tirada. El estado de la gema se aplica a quien reciba 1 éxito neto o más. No daña a aliados.
+maleficio,Maleficio,Brujo,Mago,3,—,Daño,Un enemigo,4,NO,1,0,3,"Si acierta, el objetivo pierde 2DD y 2DR tantas rondas como éxitos netos (máx. 3)."
+drenar-vida,Drenar vida,Brujo,Mago,3,Oscuridad,Daño,Un enemigo,3,NO,1,0,2,Recupera tantos PS como la mitad de los éxitos netos causados (redondeo arriba).
+explosion-arcana,Explosión arcana,Archimago,Mago,3,—,Daño,Varios enemigos,5,NO,1,0,3,Área 3x3 con un ataque mágico no elemental. Una sola tirada; cada enemigo defiende por separado.
+maldicion-total,Maldición total,Brujo,Mago,3,Oscuridad,Daño,Un enemigo,5,NO,0,0,3,"Si acierta, el objetivo pierde 1DA, 1DD y 1DR durante 2 rondas."
+reversion-temporal,Reversión temporal,Cronomante,Mago,3,—,Apoyo,Grupo,5,NO,0,0,3,Cada aliado dentro del alcance recibe una ficha de reversión durante 2 rondas. Puede descartarla para reducir en 2 el daño de un ataque recibido.
+profecia,Profecía,Oráculo,Mago,3,—,Apoyo,Grupo,5,NO,0,0,4,"Hasta el inicio de su próximo turno, los aliados dentro del alcance pueden repetir hasta 2 dados de defensa fallidos por ataque recibido."
+conocimiento-prohibido,Conocimiento prohibido,Sabio,Mago,3,Varios,Daño,Un enemigo,5,NO,2,0,3,Ataque mágico elemental con +2DM que ignora 1 éxito de RES del objetivo.
+intervencion-divina,Intervención divina,Sacerdote,Mago,3,Luz,Curación,Grupo,5,NO,0,2,3,Una sola tirada de RES + 2DR. Cura 3 PS fijos + 1 PS por éxito y elimina los estados alterados de los aliados dentro del alcance.
+vision-iluminada,Visión iluminada,Iluminado,Monje,3,—,Apoyo,Sí mismo,4,NO,0,1,0,Durante 2 rondas sus ataques ignoran 1 éxito de defensa y obtiene 1DD.
+resplandor,Resplandor,Iluminado,Monje,3,Luz,Daño,Varios enemigos,4,NO,1,0,2,"Cruz de 5 casillas, una sola tirada con MAG. Los enemigos que reciban 1 éxito neto o más tienen 1DA menos en su próximo turno."
+impacto-elemental,Impacto elemental,Puño elemental,Monje,3,Varios,Daño,Un enemigo,3,NO,1,0,1,"Ataque físico con +1 DA, más 1 DM que ignora hasta 2 dados de RES. Elemento y estado de la gema."
+estallido-elemental,Estallido elemental,Puño elemental,Monje,3,Varios,Daño,Varios enemigos,4,NO,1,0,1,Ataca a todos los enemigos adyacentes (una sola tirada) y los empuja 1 casilla. Elemento y estado de la gema.
+meditacion-profunda,Meditación profunda,Asceta,Monje,3,—,Apoyo,Sí mismo,4,NO,0,2,0,Recupera 3 PS y elimina sus estados alterados. Hasta el inicio de su próximo turno obtiene 2DD y 2DR. No puede moverse.
+contragolpe-pacifico,Contragolpe pacífico,Asceta,Monje,3,—,Apoyo,Sí mismo,4,NO,0,1,0,"Hasta el inicio de su próximo turno, cada enemigo que le ataque cuerpo a cuerpo sin causarle daño recibe 1 daño."
+puno-sanador,Puño sanador,Sanador marcial,Monje,3,Luz,Daño,Un enemigo,3,NO,1,0,1,"Tras atacar, un aliado adyacente al Monje recupera 2 PS."
+transferencia-vital,Transferencia vital,Sanador marcial,Monje,3,Luz,Curación,Un aliado,3,NO,0,0,1,Pierde hasta 4 PS (no puede dejarse KO) y el aliado recupera el doble.
+rafaga-de-punos,Ráfaga de puños,Maestro del puño,Monje,3,—,Daño,Un enemigo,4,NO,-1,0,1,Tres golpes con 1DA menos cada uno (tiradas separadas).
+palma-explosiva,Palma explosiva,Maestro del puño,Monje,3,—,Daño,Varios enemigos,4,NO,1,0,1,Ataca al objetivo y a los enemigos adyacentes a él (una sola tirada).
+desaparecer,Desaparecer,Sombra,Monje,3,—,Apoyo,Sí mismo,4,NO,0,2,0,Hasta el inicio de su próximo turno obtiene 2DD y los enemigos no pueden elegirlo como objetivo si hay otro dentro del alcance.
+danza-de-sombras,Danza de sombras,Sombra,Monje,3,—,Daño,Varios enemigos,3,NO,0,0,2,Ataca a hasta 2 enemigos distintos y puede desplazarse hasta 2 casillas entre ambos ataques.
+nirvana,Nirvana,Asceta,Monje,3,—,Apoyo,Sí mismo,5,NO,0,0,0,Durante 2 rondas ningún ataque le causa más de 2 daños y los ataques físicos contra aliados adyacentes se resuelven contra su DEF. No puede moverse.
+iluminacion,Iluminación,Iluminado,Monje,3,Luz,Apoyo,Grupo,5,NO,0,0,3,"Los aliados dentro del alcance eliminan sus estados alterados, recuperan 1 PS y obtienen +1 dado de ataque o defensa durante 1 ronda."
+lluvia-de-punos,Lluvia de puños,Maestro del puño,Monje,3,—,Daño,Un enemigo,5,NO,0,0,1,Tres golpes (tiradas separadas).
+avatar-elemental,Avatar elemental,Puño elemental,Monje,3,Varios,Apoyo,Sí mismo,5,NO,1+1,0,0,"Durante 2 rondas obtiene 1DA y 1DM extra en sus ataques, que son elementales y aplican el estado de la gema. Al terminar pierde 1 PS."
+ola-de-vida,Ola de vida,Sanador marcial,Monje,3,Luz,Curación,Grupo,5,NO,0,0,2,Los aliados dentro del alcance recuperan 2 PS. El Sanador pierde 2 PS.
+ninjutsu,Ninjutsu,Sombra,Monje,3,Oscuridad,Apoyo,Sí mismo,5,NO,0,0,0,Crea 2 réplicas de 1 PS. Cada una puede realizar un ataque básico con 1DA durante el turno del Sombra.
+flecha-elemental,Flecha elemental,Arquero rúnico,Pícaro,3,Varios,Daño,Un enemigo,3,NO,1,0,3,Ataque a distancia con MAG. Elemento y estado de la gema.
+flecha-en-cadena,Flecha en cadena,Arquero rúnico,Pícaro,3,—,Daño,Varios enemigos,4,NO,0,0,3,"Golpea hasta 3 enemigos, cada uno adyacente al anterior (una sola tirada; cada uno defiende por separado)."
+tiro-a-la-cabeza,Tiro a la cabeza,Francotirador,Pícaro,3,—,Daño,Un enemigo,4,SI,2,0,4,"Cargada. Ignora 2DD del objetivo y crítico 1 o 2. Si el objetivo sale de alcance, se pierde."
+disparo-inmovilizador,Disparo inmovilizador,Francotirador,Pícaro,3,—,Daño,Un enemigo,4,NO,1,0,4,"Si acierta, el objetivo no puede moverse tantas rondas como éxitos netos (máx. 2)."
+lluvia-de-shuriken,Lluvia de shuriken,Ninja,Pícaro,3,—,Daño,Varios enemigos,3,NO,0,0,3,"Hasta 2 enemigos distintos dentro del alcance; una sola tirada, cada uno defiende por separado."
+sustitucion,Sustitución,Ninja,Pícaro,3,—,Apoyo,Sí mismo,4,NO,0,0,3,Hasta el inicio de su próximo turno anula por completo el primer ataque que reciba y se coloca en una casilla libre a 3 de distancia.
+sangria,Sangría,Verdugo,Pícaro,3,—,Daño,Un enemigo,3,NO,1,0,1,"Si acierta, el objetivo sangra: pierde 1 PS al final de cada turno tantas rondas como éxitos netos (máx. 3)."
+rematar,Rematar,Verdugo,Pícaro,3,—,Daño,Un enemigo,4,NO,2,0,1,"Si el objetivo cae, la recarga de esta habilidad se reduce en 2 rondas."
+distraccion,Distracción,Juglar,Pícaro,3,—,Apoyo,Un enemigo,4,NO,0,0,3,Hasta el inicio de su próximo turno el objetivo debe atacar al Juglar si puede y tiene 1DA menos.
+bis,Bis,Juglar,Pícaro,3,—,Apoyo,Un aliado,4,NO,0,0,2,Reduce en 2 rondas la recarga de una habilidad del aliado.
+himno-de-batalla,Himno de batalla,Trovador,Pícaro,3,—,Apoyo,Grupo,5,NO,1,1,2,Los aliados dentro del alcance obtienen 1DA en su siguiente ataque y 1DD hasta el inicio de su próximo turno.
+nana,Nana,Trovador,Pícaro,3,—,Daño,Un enemigo,4,NO,1,0,3,"Ataque mágico. Si acierta, el objetivo duerme (no actúa) tantas rondas como éxitos netos (máx. 2). Recibir daño lo despierta."
+lluvia-runica,Lluvia rúnica,Arquero rúnico,Pícaro,3,Varios,Daño,Varios enemigos,5,NO,1,0,4,Área 3x3 centrada en una casilla dentro del alcance. Una sola tirada; cada enemigo defiende por separado. Elemento y estado de la gema. No daña a aliados.
+tiro-del-siglo,Tiro del siglo,Francotirador,Pícaro,3,—,Daño,Un enemigo,5,SI,2,0,6,"Cargada. Ignora 1DD del objetivo y crítico con 1-3. Si el objetivo sale de alcance, se pierde."
+gran-final,Gran final,Juglar,Pícaro,3,—,Apoyo,Grupo,5,NO,0,0,3,"Cada aliado dentro del alcance realiza inmediatamente un ataque básico con 1 dado menos, sin gastar su acción. El Juglar pierde su acción en su siguiente turno."
+cadena-de-cortes,Cadena de cortes,Ninja,Pícaro,3,—,Daño,Varios enemigos,5,NO,0,0,5,Ataca hasta a 3 enemigos distintos (una tirada por ataque) y puede desplazarse hasta 1 casilla entre ataques.
+himno-final,Himno final,Trovador,Pícaro,3,—,Apoyo,Grupo,5,NO,0,0,3,Los aliados dentro del alcance recuperan 2 PS y reducen en 1 ronda la recarga de una de sus habilidades.
+guillotina,Guillotina,Verdugo,Pícaro,3,—,Daño,Un enemigo,5,NO,0,0,1,"Si tras el golpe el objetivo queda con un tercio de sus PS o menos, inflige 2 daños adicionales. Contra jefes inflige 3 daños adicionales."

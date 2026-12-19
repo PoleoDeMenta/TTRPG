@@ -25,12 +25,9 @@ JRPG.app = (function () {
       ui.$('vista-' + n).hidden = n !== v;
     });
 
-    Array.prototype.forEach.call(
-      document.querySelectorAll('[data-nav]'),
-      function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-nav') === v));
-      }
-    );
+    document.querySelectorAll('[data-nav]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-nav') === v));
+    });
 
     if (v === 'heroes') JRPG.heroes.render();
     if (v === 'generador') JRPG.encuentros.render();
@@ -42,8 +39,24 @@ JRPG.app = (function () {
   }
 
   function showApp() {
+    var session = JRPG.store.get(SESSION);
+
     ui.$('welcome').hidden = true;
     ui.$('app-ui').hidden = false;
+
+    document.querySelectorAll('[data-nav]').forEach(function (b) {
+      var view = b.getAttribute('data-nav');
+      b.hidden = session.role !== 'director' &&
+        view !== 'heroes' && view !== 'bestiario';
+    });
+
+    if (session.role !== 'director' &&
+        cur !== 'heroes' && cur !== 'bestiario') {
+      cur = 'heroes';
+    }
+
+    JRPG.heroes.mount(session);
+JRPG.combate.mount(session);
     go(cur);
   }
 
@@ -114,18 +127,27 @@ JRPG.app = (function () {
         '<div class="label">PARTIDA CONECTADA</div>' +
         '<h1>' + ui.esc(session.displayName) + '</h1>' +
         '<p class="muted">' +
-          (session.role === 'director' ? 'Eres el director de esta aventura.' : 'Te has unido como jugador.') +
+          (session.role === 'director'
+            ? 'Eres el director de esta aventura.'
+            : 'Te has unido como jugador.') +
         '</p>' +
       '</div>' +
       '<div class="sub">' +
         '<div class="label">Código de partida</div>' +
-        '<h2 style="text-align:center;letter-spacing:4px">' + ui.esc(session.code) + '</h2>' +
-        '<p class="muted small" style="text-align:center">Comparte este código con los demás jugadores.</p>' +
+        '<h2 style="text-align:center;letter-spacing:4px">' +
+          ui.esc(session.code) +
+        '</h2>' +
+        '<p class="muted small" style="text-align:center">' +
+          'Comparte este código con los demás jugadores.' +
+        '</p>' +
       '</div>' +
-      '<p class="muted small">La conexión con la partida está preparada. El siguiente paso será seleccionar los héroes.</p>' +
+      '<div id="selection-root"></div>' +
       '<div class="acts">' +
         '<button class="btn" data-start="home">Volver al inicio</button>' +
+        '<button class="btn gold" data-start="enter">Entrar en la aventura</button>' +
       '</div>';
+
+    JRPG.seleccion.mount(session, ui.$('selection-root'));
   }
 
   function showError(message) {
@@ -235,6 +257,7 @@ JRPG.app = (function () {
     if (action === 'create-form') showForm('create');
     else if (action === 'join-form') showForm('join');
     else if (action === 'home') welcomeHome();
+    else if (action === 'enter') showApp();
     else if (action === 'create') createGame();
     else if (action === 'join') joinGame();
   });
