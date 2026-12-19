@@ -196,6 +196,30 @@ DB.misiones = [
         ]
       }
     ]
+  },
+  {
+    "id": "T1",
+    "nombre": "Test · Prueba de misión",
+    "limite": 36,
+    "etapas": [
+      [
+        1,
+        9
+      ],
+      [
+        10,
+        16
+      ],
+      [
+        17,
+        23
+      ],
+      [
+        24,
+        36
+      ]
+    ],
+    "fijos": []
   }
 ];
 

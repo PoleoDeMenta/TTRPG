@@ -85,7 +85,10 @@ JRPG.encuentros = (function () {
     if (!el) return;
     var etapaAuto = M.etapaPorCasilla(m, G.casilla);
     if (etapaAuto && !G.manual) G.etapa = etapaAuto;
-    var nEt = Object.keys(DB.config.rangosEtapa).length;
+    var nEt = Math.max(
+  Object.keys(DB.config.rangosEtapa).length,
+  m.etapas.length
+);
     var h = '<div class="row"><h2>Generador de encuentros</h2><span class="small muted">Se guarda en este dispositivo</span></div>';
 
     h += '<div class="sub"><div class="label">Misión</div><button class="opt" data-g="mision"><span class="t">' + ui.esc(m.nombre) + '</span><span class="muted small">Límite del reloj: casilla ' + m.limite + ' · toca para cambiar</span></button>' +
