@@ -21,8 +21,14 @@ SCHEMAS={
 'Ataques jefes.csv':('ataques_jefes',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
 'Terrenos.csv':('terrenos',['ID','Terreno','Tipo de encuentro','Familias y rangos (JSON)'],['id','nombre','encuentro','familias']),
 'Misiones.csv':('misiones',['ID','Misión','Límite','Etapas'],['id','nombre','limite','etapas']),
-'Encuentros de misión.csv':('encuentros_mision',['ID misión','ID encuentro','Nombre del encuentro','Nota','Familia enemiga','Rango','Cantidad'],['mision','id','nombre','nota','familia','rango','n'])
-}
+'Encuentros de misión.csv':(
+    'encuentros_mision',
+    ['ID misión','ID encuentro','Nombre del encuentro','Nota',
+     'Familia enemiga','Rango','Cantidad',
+     'Rango 2 desde','Rango 3 desde','Rango 4 desde'],
+    ['mision','id','nombre','nota','familia','rango','n',
+     'rango2Desde','rango3Desde','rango4Desde']
+)}
 
 def val(v):
  if v is None:return ''
@@ -106,7 +112,7 @@ def convert():
 
  # Build and validate every table before writing any output.
  types={}
- for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','extra0','extra1','extra2','extra3','cantidad','n']:
+ for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','extra0','extra1','extra2','extra3','cantidad','n','rango2Desde','rango3Desde','rango4Desde']:
   types[k]='num'
  types.update({'dax':'str','ddx':'str','charged':'bool','familias':'json','value':'json'})
 
@@ -170,24 +176,65 @@ def convert():
  encuentros_por_clave={}
 
  for rownum,e in enumerate(encounter_rows,2):
-  mid=str(e.get('mision') or '').strip(); eid=str(e.get('id') or '').strip()
-  if mid not in misiones_por_id: raise ValueError(f"Encuentros de misión.csv, fila {rownum}: ID misión desconocido '{mid}'.")
-  if not eid: raise ValueError(f"Encuentros de misión.csv, fila {rownum}: falta el ID encuentro.")
-  if not str(e.get('nombre') or '').strip(): raise ValueError(f"Encuentros de misión.csv, fila {rownum}: falta el nombre del encuentro.")
+  mid=str(e.get('mision') or '').strip()
+  eid=str(e.get('id') or '').strip()
+
+  if mid not in misiones_por_id:
+   raise ValueError(f"Encuentros de misión.csv, fila {rownum}: ID misión desconocido '{mid}'.")
+
+  if not eid:
+   raise ValueError(f"Encuentros de misión.csv, fila {rownum}: falta el ID encuentro.")
+
+  if not str(e.get('nombre') or '').strip():
+   raise ValueError(f"Encuentros de misión.csv, fila {rownum}: falta el nombre del encuentro.")
+
   clave=(mid,eid)
+
   if clave not in encuentros_por_clave:
-   grupo={'nombre':str(e['nombre']).strip(),'nota':str(e.get('nota') or '').strip(),'enemigos':[]}
+   grupo={
+    'nombre':str(e['nombre']).strip(),
+    'nota':str(e.get('nota') or '').strip(),
+    'enemigos':[]
+   }
    encuentros_por_clave[clave]=grupo
    misiones_por_id[mid].setdefault('fijos',[]).append(grupo)
   else:
    grupo=encuentros_por_clave[clave]
    if grupo['nombre']!=str(e['nombre']).strip() or grupo['nota']!=str(e.get('nota') or '').strip():
     raise ValueError(f"Encuentros de misión.csv, fila {rownum}: el nombre y la nota deben repetirse igual en todas las filas del encuentro {eid}.")
+
   familia=str(e.get('familia') or '').strip()
+
   if familia:
-   if e.get('n') is None or int(e['n'])<1: raise ValueError(f"Encuentros de misión.csv, fila {rownum}: Cantidad debe ser un entero mayor que cero.")
-   if e.get('rango') is not None and int(e['rango'])<1: raise ValueError(f"Encuentros de misión.csv, fila {rownum}: Rango debe ser positivo o dejarse vacío para elegirlo al iniciar.")
-   grupo['enemigos'].append({'familia':familia,'rango':e.get('rango'),'n':int(e['n'])})
+   if e.get('n') is None or int(e['n'])<1:
+    raise ValueError(f"Encuentros de misión.csv, fila {rownum}: Cantidad debe ser un entero mayor que cero.")
+
+   if e.get('rango') is not None and int(e['rango'])<1:
+    raise ValueError(f"Encuentros de misión.csv, fila {rownum}: Rango debe ser positivo o dejarse vacío para elegirlo al iniciar.")
+
+   umbrales=[
+    e.get('rango2Desde'),
+    e.get('rango3Desde'),
+    e.get('rango4Desde')
+   ]
+
+   if any(v is not None for v in umbrales):
+    if e.get('rango') is None or int(e['rango'])!=1:
+     raise ValueError(f"Encuentros de misión.csv, fila {rownum}: la evolución automática debe comenzar en Rango 1.")
+
+    if any(v is None for v in umbrales):
+     raise ValueError(f"Encuentros de misión.csv, fila {rownum}: debes indicar los tres umbrales de evolución.")
+
+    if not (1<int(umbrales[0])<int(umbrales[1])<int(umbrales[2])):
+     raise ValueError(f"Encuentros de misión.csv, fila {rownum}: los umbrales deben estar en orden creciente.")
+
+   grupo['enemigos'].append({
+    'familia':familia,
+    'rango':e.get('rango'),
+    'n':int(e['n']),
+    'rangosDesde':umbrales if any(v is not None for v in umbrales) else None
+   })
+
   elif e.get('rango') is not None or e.get('n') is not None:
    raise ValueError(f"Encuentros de misión.csv, fila {rownum}: no indiques Rango ni Cantidad si Familia enemiga está vacía.")
 

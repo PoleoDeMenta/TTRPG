@@ -522,7 +522,7 @@ DB.enemigos = [
   {
     "familia": "Árbol marchito",
     "nombre": "Árbol marchito II",
-    "rango": 1,
+    "rango": 2,
     "fase": "Lenta",
     "ps": 65,
     "atq": 13,
@@ -541,7 +541,7 @@ DB.enemigos = [
   {
     "familia": "Árbol marchito",
     "nombre": "Árbol marchito III",
-    "rango": 1,
+    "rango": 3,
     "fase": "Lenta",
     "ps": 85,
     "atq": 14,
@@ -560,7 +560,7 @@ DB.enemigos = [
   {
     "familia": "Árbol marchito",
     "nombre": "Árbol marchito IV",
-    "rango": 1,
+    "rango": 4,
     "fase": "Lenta",
     "ps": 110,
     "atq": 15,

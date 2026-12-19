@@ -1,0 +1,219 @@
+# Guía de mantenimiento de los CSV – JRPG
+
+## 1. Crear una familia de enemigos normal
+
+Cuando quieras añadir una familia nueva de enemigos, debes modificar:
+
+1. **Familias.csv**
+   - Añadir la familia.
+   - Indicar su máximo y su rango de XP, según el sistema de progresión que tenga.
+
+2. **Enemigos.csv**
+   - Añadir las variantes de esa familia.
+   - Cada variante debe tener su nombre y su rango correcto.
+   - Completar PS, atributos, fase y debilidades, resistencias, absorciones e inmunidades.
+
+3. **Ataques enemigos.csv**
+   - Añadir el repertorio de ataques de la familia.
+   - Los resultados del dado deben cubrir del 1 al 10, sin huecos ni solapamientos.
+   - Completar los ataques, objetivos, alcances, dados, extras y efectos.
+
+4. **Terrenos.csv** (si procede)
+   - Añadir la familia a los terrenos donde pueda aparecer.
+   - Indicar los rangos disponibles según el formato JSON que ya utiliza el archivo.
+
+5. **Encuentros de misión.csv** (si procede)
+   - Añadirla a los encuentros fijos de las misiones donde deba aparecer.
+
+## 2. Crear una familia de jefes
+
+Para crear un jefe nuevo:
+
+1. **Familias.csv**
+   - Añadir la familia y configurar sus datos de progresión.
+   - El valor `Rango de XP` determina si el conversor clasifica la familia como jefe.
+
+2. **Jefes.csv**
+   - Añadir todas las variantes del jefe.
+   - Es imprescindible que cada variante tenga su rango correcto: 1, 2, 3 o 4, según corresponda.
+
+3. **Ataques jefes.csv**
+   - Añadir los ataques de esa familia.
+   - Cubrir todos los resultados del dado del 1 al 10.
+
+4. **Encuentros de misión.csv** (si aparece en una misión)
+   - Añadir el jefe al encuentro correspondiente.
+   - Indicar su rango inicial y cantidad.
+
+5. **Terrenos.csv** (si puede aparecer en encuentros de terreno)
+   - Añadirlo únicamente si quieres que pueda aparecer en esos encuentros.
+
+## 3. Crear variantes o rangos de un enemigo o jefe existente
+
+Si añades una variante nueva a una familia existente:
+
+- **Enemigos.csv:** si es un enemigo normal.
+- **Jefes.csv:** si es un jefe.
+
+Comprueba que:
+- La familia esté escrita exactamente igual que en Familias.csv.
+- El rango numérico sea correcto.
+- Los datos de combate estén completos.
+
+Si la familia ya existe, no necesitas volver a crearla en Familias.csv ni duplicar sus ataques.
+
+## 4. Hacer que un jefe evolucione durante una misión
+
+Para que un jefe cambie de rango según avance el reloj:
+
+**Jefes.csv**
+- Debe tener sus cuatro variantes.
+- Cada variante debe tener su rango correcto: 1, 2, 3 y 4.
+
+**Encuentros de misión.csv**
+- En la fila del jefe, indicar:
+  - Familia enemiga.
+  - Rango inicial: 1.
+  - Cantidad.
+  - Rango 2 desde: casilla en la que empieza el rango 2.
+  - Rango 3 desde: casilla en la que empieza el rango 3.
+  - Rango 4 desde: casilla en la que empieza el rango 4.
+
+Los tres umbrales deben estar completos y en orden creciente.
+
+Ejemplo:
+- Rango 2 desde: 6.
+- Rango 3 desde: 13.
+- Rango 4 desde: 17.
+
+El jefe será rango 1 antes de la casilla 6, rango 2 desde la 6, rango 3 desde la 13 y rango 4 desde la 17.
+
+**Importante:** si retrocedes el reloj, el jefe también retrocede de rango. No se guarda una evolución permanente.
+
+## 5. Crear una misión nueva
+
+Modificar:
+
+1. **Misiones.csv**
+   - Añadir ID, nombre, límite y etapas.
+
+2. **Encuentros de misión.csv**
+   - Añadir los encuentros fijos de la misión.
+   - Cada encuentro necesita un ID de misión y un ID de encuentro.
+   - Si un encuentro contiene varios tipos de enemigos, utiliza varias filas con el mismo ID de encuentro.
+   - Repite el nombre y la nota del encuentro en todas sus filas.
+
+Las etapas se indican como intervalos separados por punto y coma. Ejemplo: `1-9;10-16;17-23`.
+
+## 6. Modificar terrenos y encuentros aleatorios
+
+**Terrenos.csv**
+- Añadir o modificar terrenos.
+- Configurar el tipo de encuentro.
+- Indicar las familias y rangos que pueden aparecer en cada terreno mediante el JSON correspondiente.
+
+Si añades una familia nueva y quieres que aparezca aleatoriamente, recuerda incluirla también en los terrenos adecuados.
+
+## 7. Crear una clase nueva
+
+Modificar:
+
+1. **Clases.csv**
+   - Añadir la clase, sus atributos, fase, pasiva, familias de armas y armaduras permitidas.
+
+2. **Habilidades.csv**
+   - Añadir las habilidades de esa clase.
+   - La clase indicada debe coincidir exactamente con el nombre de Clases.csv.
+
+Comprueba también que las familias de armas y armaduras estén escritas con los nombres admitidos por el conversor.
+
+## 8. Crear una habilidad nueva
+
+Modificar únicamente **Habilidades.csv**.
+
+Completar:
+- ID.
+- Nombre.
+- Clase.
+- Rama y nivel.
+- Elemento.
+- Tipo y objetivo.
+- Recarga.
+- Si es cargada.
+- Dados de ataque o defensa.
+- Alcance y notas.
+
+La clase debe existir previamente en Clases.csv.
+
+## 9. Crear equipamiento nuevo
+
+Modificar **Equipamiento.csv**.
+
+Añadir:
+- ID y nombre.
+- Tipo de equipo.
+- Familia, cuando corresponda.
+- Clase de armadura, si es una armadura.
+- Modificadores de atributos.
+- Notas.
+
+Las familias de armas y clases de armadura deben utilizar los nombres admitidos por el conversor.
+
+## 10. Añadir o modificar estados
+
+Modificar **Estados.csv**.
+
+Añadir el ID, nombre y descripción del estado.
+
+Si el cambio requiere modificar cómo funciona el estado en combate, también habrá que modificar el código de la aplicación: cambiar el CSV por sí solo no implementa nuevos efectos.
+
+## 11. Modificar la configuración general
+
+Modificar **Configuracion.csv**.
+
+Los valores se introducen como JSON en la columna correspondiente. Hay que respetar el formato y el tipo de dato que espera la aplicación.
+
+---
+
+## 12. Archivos que no debes editar manualmente
+
+Los archivos de la carpeta `SALIDA` son generados automáticamente:
+
+- `clases.js`
+- `habilidades.js`
+- `equipamiento.js`
+- `estados.js`
+- `bestiario.js`
+- `mundo.js`
+
+Tampoco debes editar a mano los archivos equivalentes de la carpeta `datos` de la aplicación: se actualizan con los resultados del conversor.
+
+## 13. Procedimiento después de modificar los CSV
+
+1. Guarda todos los CSV modificados.
+2. Ejecuta `ACTUALIZAR_DATOS.bat`.
+3. Comprueba que aparezca el mensaje **«Conversión correcta»**.
+4. Si aparece un error, corrige el CSV indicado antes de continuar.
+5. Comprueba la aplicación en local.
+6. Copia los archivos generados desde `SALIDA` a la carpeta `datos` correspondiente.
+7. Sube los archivos modificados a GitHub.
+8. Comprueba la versión publicada.
+
+## 14. Regla general: qué archivos modificar
+
+| Quiero… | Archivos principales |
+|---|---|
+| Crear familia normal | Familias, Enemigos, Ataques enemigos |
+| Crear familia de jefe | Familias, Jefes, Ataques jefes |
+| Añadir variante de enemigo | Enemigos |
+| Añadir variante de jefe | Jefes |
+| Crear jefe evolutivo | Jefes, Encuentros de misión |
+| Crear misión | Misiones, Encuentros de misión |
+| Añadir enemigo a terreno | Terrenos |
+| Crear clase | Clases, Habilidades |
+| Crear habilidad | Habilidades |
+| Crear equipo | Equipamiento |
+| Crear estado | Estados |
+| Cambiar configuración | Configuracion |
+
+**Consejo:** cuando crees una familia nueva, piensa siempre en tres cosas: dónde se definen sus datos, qué ataques utiliza y dónde puede aparecer. Así evitarás familias que existen en el bestiario pero nunca aparecen en el juego, o enemigos que aparecen sin tener sus ataques configurados.

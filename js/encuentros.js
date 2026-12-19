@@ -1,3 +1,4 @@
+
 // Generador de encuentros: misión + terreno + avance del reloj -> qué enemigos pueden aparecer.
 // Las reglas (tablas, probabilidades, cantidades) están en datos/datos.js; aquí solo hay lógica.
 window.JRPG = window.JRPG || {};
@@ -7,7 +8,9 @@ JRPG.encuentros = (function () {
   if (!M.lista().some(function (m) { return m.id === G.mision; })) G.mision = M.lista()[0].id;
   if (!M.terreno(G.terreno)) G.terreno = DB.terrenos[0].id;
   if (!G.fr) G.fr = {};
+
   function save() { JRPG.store.set(KEY, G); }
+
   function nuevaPartida(misionId) {
     G={mision:misionId,terreno:DB.terrenos[0]?DB.terrenos[0].id:'bosque',casilla:1,etapa:1,manual:false,res:null,fr:{}};
     var mm=M.get(misionId); var et=M.etapaPorCasilla(mm,1); if(et) G.etapa=et;
@@ -15,50 +18,79 @@ JRPG.encuentros = (function () {
   }
 
   // ---- lógica ----
-  function valores(str) { // '1-4, 6' -> [1,2,3,4,6]
+  function valores(str) {
     var out = [];
     String(str).split(',').forEach(function (p) {
       var m = p.trim().match(/^(\d+)(?:-(\d+))?$/); if (!m) return;
-      var a = +m[1], b = m[2] ? +m[2] : a; for (var i = a; i <= b; i++) out.push(i);
+      var a = +m[1], b = m[2] ? +m[2] : a;
+      for (var i = a; i <= b; i++) out.push(i);
     });
     return out;
   }
+
   function cantidad(fam, rango) {
     var c = DB.config.cantidad[rango];
     if (c === 'max') { var f = M.familia(fam); return f ? f.max : 1; }
     return c || 1;
   }
+
   function tablaFamilias() {
-    return M.terreno(G.terreno).familias.map(function (x) { return {familia: x[0], rango: x[1], p: valores(x[1]).length / 10}; });
+    return M.terreno(G.terreno).familias.map(function (x) {
+      return {familia: x[0], rango: x[1], p: valores(x[1]).length / 10};
+    });
   }
+
   function tablaRangos() {
     var t = DB.config.rangosEtapa[G.etapa] || {};
-    return Object.keys(t).map(function (r) { return {rango: +r, rangoD10: t[r], p: valores(t[r]).length / 10}; });
+    return Object.keys(t).map(function (r) {
+      return {rango: +r, rangoD10: t[r], p: valores(t[r]).length / 10};
+    });
   }
+
   function posibles() {
     var out = [];
     tablaFamilias().forEach(function (f) {
       tablaRangos().forEach(function (r) {
         var e = M.enemigo(f.familia, r.rango);
-        out.push({familia: f.familia, rango: r.rango, n: cantidad(f.familia, r.rango), p: f.p * r.p, completo: M.completo(e), nombre: e ? e.nombre : f.familia + ' (sin datos)'});
+        out.push({
+          familia: f.familia,
+          rango: r.rango,
+          n: cantidad(f.familia, r.rango),
+          p: f.p * r.p,
+          completo: M.completo(e),
+          nombre: e ? e.nombre : f.familia + ' (sin datos)'
+        });
       });
     });
     return out;
   }
+
   function elegirPorDado(tabla, d, claveRango) {
-    for (var i = 0; i < tabla.length; i++) if (valores(tabla[i][claveRango]).indexOf(d) >= 0) return tabla[i];
+    for (var i = 0; i < tabla.length; i++) {
+      if (valores(tabla[i][claveRango]).indexOf(d) >= 0) return tabla[i];
+    }
     return null;
   }
+
   function generar() {
     var tf = M.terreno(G.terreno).familias.map(function (x) { return {familia: x[0], r: x[1]}; });
     var tr = tablaRangos();
     if (!tf.length) return {sinEncuentros: true};
+
     var d1 = ui.d10(), f = elegirPorDado(tf, d1, 'r');
     var d2 = ui.d10(), r = elegirPorDado(tr, d2, 'rangoD10');
     if (!f || !r) return {error: 'Las tablas no cubren todo el d10 (revisa datos/datos.js).'};
+
     var e = M.enemigo(f.familia, r.rango);
-    return {dF: d1, dR: d2, familia: f.familia, rango: r.rango, n: cantidad(f.familia, r.rango), completo: M.completo(e), nombre: e ? e.nombre : f.familia + ' (sin datos)', e: e};
+    return {
+      dF: d1, dR: d2, familia: f.familia, rango: r.rango,
+      n: cantidad(f.familia, r.rango),
+      completo: M.completo(e),
+      nombre: e ? e.nombre : f.familia + ' (sin datos)',
+      e: e
+    };
   }
+
   function trayecto() {
     var t = M.terreno(G.terreno), d = ui.d10();
     if (!t.encuentro) return {trayecto: {d: d, umbral: 0, hay: false}, sinEncuentros: true};
@@ -66,13 +98,30 @@ JRPG.encuentros = (function () {
     if (hay) { var g = generar(); for (var k in g) res[k] = g[k]; }
     return res;
   }
-  function pct(p) { var v = Math.round(p * 1000) / 10; return (v % 1 === 0 ? v : v.toFixed(1)).toString().replace('.', ',') + ' %'; }
+
+  function pct(p) {
+    var v = Math.round(p * 1000) / 10;
+    return (v % 1 === 0 ? v : v.toFixed(1)).toString().replace('.', ',') + ' %';
+  }
+
+  // Devuelve el rango del enemigo fijo según la casilla actual.
+  // rangosDesde contiene los inicios de los rangos 2, 3 y 4.
+  function rangoFijo(en) {
+    if (!en.rangosDesde) return en.rango;
+
+    var rango = Number(en.rango) || 1;
+    en.rangosDesde.forEach(function (desde, i) {
+      if (desde != null && G.casilla >= Number(desde)) rango = i + 2;
+    });
+    return rango;
+  }
 
   // ---- pantalla ----
   function resumenEnemigo(e) {
     if (!e) return '';
     return 'PS ' + e.ps + ' · ' + e.fase + ' · ATQ ' + e.atq + ' DEF ' + e.def + ' MAG ' + e.mag + ' RES ' + e.res;
   }
+
   function encHtml(r) {
     if (r.sinEncuentros) return '<div class="muted">En este terreno no hay encuentros aleatorios.</div>';
     if (r.error) return '<div class="warn">' + ui.esc(r.error) + '</div>';
@@ -80,15 +129,15 @@ JRPG.encuentros = (function () {
     if (!r.completo) h += '<div class="warn">Faltan los datos de este enemigo en datos/datos.js. Puedes tirar otra vez.</div>';
     return h;
   }
+
   function render() {
     var m = M.get(G.mision), t = M.terreno(G.terreno), el = ui.$('gen');
     if (!el) return;
+
     var etapaAuto = M.etapaPorCasilla(m, G.casilla);
     if (etapaAuto && !G.manual) G.etapa = etapaAuto;
-    var nEt = Math.max(
-  Object.keys(DB.config.rangosEtapa).length,
-  m.etapas.length
-);
+
+    var nEt = Math.max(Object.keys(DB.config.rangosEtapa).length, m.etapas.length);
     var h = '<div class="row"><h2>Generador de encuentros</h2><span class="small muted">Se guarda en este dispositivo</span></div>';
 
     h += '<div class="sub"><div class="label">Misión</div><button class="opt" data-g="mision"><span class="t">' + ui.esc(m.nombre) + '</span><span class="muted small">Límite del reloj: casilla ' + m.limite + ' · toca para cambiar</span></button>' +
@@ -132,54 +181,100 @@ JRPG.encuentros = (function () {
     if (m.fijos && m.fijos.length) {
       h += '<div class="sub"><div class="label">Combates fijos de la misión</div>' + m.fijos.map(function (f, i) {
         var key = m.id + ':' + i, listo = f.enemigos.length > 0, rk = '';
+
         f.enemigos.forEach(function (en, j) {
-          var disp = DB.enemigos.filter(function (x) { return x.familia === en.familia && M.completo(x); }).map(function (x) { return x.rango; });
-          if (!disp.length) listo = false;
-          else if (en.rango == null) {
-            rk += '<div class="chipgrid">' + disp.map(function (rg) { return '<button class="hbtn" data-g="frango" data-a="' + key + '" data-b="' + rg + '" aria-pressed="' + (G.fr[key] === rg) + '"><span class="nm">Rango ' + rg + '</span></button>'; }).join('') + '</div>';
+          var disp = DB.enemigos.filter(function (x) {
+            return x.familia === en.familia && M.completo(x);
+          }).map(function (x) { return x.rango; });
+
+          if (!disp.length) {
+            listo = false;
+          } else if (en.rango == null) {
+            rk += '<div class="chipgrid">' + disp.map(function (rg) {
+              return '<button class="hbtn" data-g="frango" data-a="' + key + '" data-b="' + rg + '" aria-pressed="' + (G.fr[key] === rg) + '"><span class="nm">Rango ' + rg + '</span></button>';
+            }).join('') + '</div>';
             if (!G.fr[key]) listo = false;
-          } else if (disp.indexOf(en.rango) < 0) listo = false;
+          } else {
+            var rangoActual = rangoFijo(en);
+            if (disp.indexOf(rangoActual) < 0) listo = false;
+            rk += '<div class="muted small">Rango actual: ' + rangoActual + (en.rangosDesde ? ' (según casilla ' + G.casilla + ')' : '') + '</div>';
+          }
         });
+
         return '<div class="item"><div class="body"><span class="t">' + ui.esc(f.nombre) + '</span>' + (f.nota ? '<span class="muted small">' + ui.esc(f.nota) + '</span>' : '') + rk + '</div>' +
           '<div class="acts"><button class="btn gold" data-g="fijo" data-a="' + i + '"' + (listo ? '' : ' disabled') + '>' + (listo ? 'Iniciar combate' : 'Datos pendientes') + '</button></div></div>';
       }).join('') + '</div>';
     }
+
     el.innerHTML = h;
     save();
   }
 
-  function etiqueta() { return M.get(G.mision).nombre + ' · ' + M.terreno(G.terreno).nombre; }
+  function etiqueta() {
+    return M.get(G.mision).nombre + ' · ' + M.terreno(G.terreno).nombre;
+  }
+
   function act(a, x, y) {
     var m = M.get(G.mision), L = M.lista();
+
     switch (a) {
       case 'mision':
-        ui.openSheet({title: 'Elegir misión', hint: 'Las misiones salen de datos/datos.js.', opts: L.map(function (mm) { return {id: mm.id, t: mm.nombre, s: 'Límite: casilla ' + mm.limite + (mm.etapas.length ? '' : ' · etapa a mano'), cur: mm.id === G.mision}; }),
-          onPick: function (id) { G.mision = id; G.manual = false; G.res = null; var mm = M.get(id); G.casilla = Math.min(G.casilla, mm.limite); render(); }});
+        ui.openSheet({
+          title: 'Elegir misión',
+          hint: 'Las misiones salen de datos/datos.js.',
+          opts: L.map(function (mm) {
+            return {id: mm.id, t: mm.nombre, s: 'Límite: casilla ' + mm.limite + (mm.etapas.length ? '' : ' · etapa a mano'), cur: mm.id === G.mision};
+          }),
+          onPick: function (id) {
+            G.mision = id;
+            G.manual = false;
+            G.res = null;
+            var mm = M.get(id);
+            G.casilla = Math.min(G.casilla, mm.limite);
+            render();
+          }
+        });
         return;
+
       case 'terreno': G.terreno = x; G.res = null; break;
       case 'cas': G.casilla = Math.max(1, Math.min(m.limite, G.casilla + (+x))); G.manual = false; break;
       case 'etapa': G.etapa = +x; G.manual = true; break;
       case 'auto': G.manual = false; break;
       case 'trayecto': G.res = trayecto(); break;
       case 'azar': G.res = generar(); break;
+
       case 'elegir':
         var p = G._ps[+x];
         if (p) JRPG.combate.iniciar([{familia: p.familia, rango: p.rango, n: p.n}], etiqueta());
         return;
+
       case 'iniciar':
-        if (G.res && G.res.completo) JRPG.combate.iniciar([{familia: G.res.familia, rango: G.res.rango, n: G.res.n}], etiqueta());
+        if (G.res && G.res.completo) {
+          JRPG.combate.iniciar([{familia: G.res.familia, rango: G.res.rango, n: G.res.n}], etiqueta());
+        }
         return;
+
       case 'frango': G.fr[x] = +y; break;
+
       case 'fijo':
-        var f = m.fijos[+x], key = m.id + ':' + x;
-        JRPG.combate.iniciar(f.enemigos.map(function (en) { return {familia: en.familia, rango: en.rango == null ? G.fr[key] : en.rango, n: en.n}; }), f.nombre);
+        var f = m.fijos[+x];
+        JRPG.combate.iniciar(f.enemigos.map(function (en) {
+          return {
+            familia: en.familia,
+            rango: en.rango == null ? G.fr[m.id + ':' + x] : rangoFijo(en),
+            n: en.n
+          };
+        }), f.nombre);
         return;
     }
+
     render();
   }
+
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-g]');
     if (b && !b.disabled) act(b.getAttribute('data-g'), b.getAttribute('data-a'), b.getAttribute('data-b'));
   });
-  return {render: render, valores: valores, nuevaPartida:nuevaPartida};
+
+  return {render: render, valores: valores, nuevaPartida: nuevaPartida};
 })();

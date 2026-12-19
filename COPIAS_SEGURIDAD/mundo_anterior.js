@@ -172,7 +172,12 @@ DB.misiones = [
           {
             "familia": "Árbol marchito",
             "rango": 1,
-            "n": 1
+            "n": 1,
+            "rangosDesde": [
+              6,
+              12,
+              17
+            ]
           }
         ]
       }
@@ -196,7 +201,8 @@ DB.misiones = [
           {
             "familia": "Fénix ancestral",
             "rango": null,
-            "n": 1
+            "n": 1,
+            "rangosDesde": null
           }
         ]
       }
