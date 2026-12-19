@@ -86,25 +86,39 @@
   function itemAllowed(c,it){
     if(!it) return true;
     if(!c) return false;
-    if(it.slot==='arma'){
-      var allowed=c.weapons||[];
-      return !allowed.length||allowed.indexOf(normFamily(it.family))>=0;
+
+    // Nivel mínimo del objeto (vacío equivale a nivel 1).
+    var minLevel=Number(it.minLevel)||1;
+    if((Number(c.lvl)||1)<minLevel) return false;
+
+    // Clases permitidas. Si está vacío, cualquiera puede usarlo.
+    var allowed=it.allowedClasses||[];
+    if(typeof allowed==='string'){
+      allowed=allowed.split(';');
     }
-    if(it.slot==='armadura'){
-      var kind=normFamily(it.armorClass);
-      if(kind==='neutra') return true;
-      var allowedArmor=c.armors||[];
-      return !allowedArmor.length||allowedArmor.indexOf(kind)>=0;
-    }
-    return true;
+    allowed=allowed.map(function(name){
+      return normFamily(name);
+    }).filter(Boolean);
+
+    if(!allowed.length) return true;
+
+    // La clase actual y todas sus clases antecesoras.
+    var ancestry=chain(c).map(function(name){
+      return normFamily(name);
+    });
+
+    return allowed.some(function(name){
+      return ancestry.indexOf(name)>=0;
+    });
   }
 
   function cleanEquipment(h){
     var c=cls(h.classId);
     if(!c) return;
-    ['arma','armadura'].forEach(function(slot){
-      var it=item(h.equip[slot]);
-      if(it&&!itemAllowed(c,it)) h.equip[slot]=null;
+
+    SLOTS.forEach(function(slot){
+      var it=item(h.equip[slot.id]);
+      if(it&&!itemAllowed(c,it)) h.equip[slot.id]=null;
     });
   }
 

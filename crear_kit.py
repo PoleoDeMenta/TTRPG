@@ -11,8 +11,12 @@ DB=json.loads((ROOT/'db.json').read_text(encoding='utf-8')) if (ROOT/'db.json').
 SCHEMAS={
 'Clases.csv':('classes',['ID','Clase','Nivel','Rama','Viene de','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Fase','Pasiva','Familias de armas','Armaduras permitidas'],['id','name','lvl','rama','frm','hp','atq','def','mag','res','dA','dD','dM','dR','phase','passive','weapons','armors']),
 'Habilidades.csv':('skills',['ID','Habilidad','Clase','Rama','Nivel','Elemento','Tipo','Objetivo','Recarga','Cargada','D.A/D.M','D.D/D.R','Alcance','Notas'],['id','name','cls','rama','lvl','elem','tipo','obj','cd','charged','dax','ddx','alc','note']),
-'Equipamiento.csv':('items',['ID','Nombre','Tipo','Familia','Clase de armadura','Mod. ATQ','Mod. DEF','Mod. MAG','Mod. RES','Mod. D.ATQ','Mod. D.DEF','Mod. D.MAG','Mod. D.RES','Notas'],['id','name','slot','family','armorClass','atq','def','mag','res','dA','dD','dM','dR','note']),
-'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
+'Equipamiento.csv':('items',
+ ['ID','Nombre','Tipo','Clases permitidas','Nivel mínimo',
+  'Mod. ATQ','Mod. DEF','Mod. MAG','Mod. RES',
+  'Mod. D.ATQ','Mod. D.DEF','Mod. D.MAG','Mod. D.RES','Notas'],
+ ['id','name','slot','allowedClasses','minLevel',
+  'atq','def','mag','res','dA','dD','dM','dR','note']),'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
 'Configuracion.csv':('config',['ID','Valor JSON','Descripción'],['id','value','description']),
 'Familias.csv':('familias',['Familia','Máximo','Rango de XP'],['id','max','xpRango']),
 'Enemigos.csv':('enemigos',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
@@ -134,8 +138,18 @@ def convert():
  items=rows('Equipamiento.csv','items',SCHEMAS['Equipamiento.csv'][2],types)
 
  for item in items:
-  item['family']=str(item.get('family') or '').strip().casefold() or None
-  item['armorClass']=str(item.get('armorClass') or '').strip().casefold() or None
+  item['allowedClasses'] = [
+   v.strip().casefold()
+   for v in str(item.get('allowedClasses') or '').split(';')
+   if v.strip()
+  ]
+
+  nivel = str(item.get('minLevel') or '').strip()
+  if nivel and (not nivel.isdigit() or int(nivel) not in (1, 2, 3)):
+   raise ValueError(
+    f"El objeto {item.get('name')}: el Nivel mínimo debe ser 1, 2 o 3."
+   )
+  item['minLevel'] = int(nivel) if nivel else 1
 
  for item in items:
   item['slot']={'arma':'arma','armadura':'armadura','accesorio':'accesorio','gema':'gema','invocacion':'invocacion','invocación':'invocacion'}.get(item.get('slot','').strip().lower(),item.get('slot'))
@@ -278,18 +292,6 @@ def convert():
  for x in items:
   if x.get('slot') not in ('arma','armadura','accesorio','gema','invocacion'):raise ValueError(f"Tipo de equipo no válido: {x.get('slot')}")
 
- weapon_families={'espada','lanza','hacha','maza','martillo','bastón','daga','arco','grimorio','nudillos','puño desnudo'}
- armor_classes={'pesada','ligera','neutra'}
-
- for x in items:
-  if x.get('slot')=='arma' and x.get('family') not in weapon_families: raise ValueError(f"El arma {x.get('name')} debe tener una Familia válida: {', '.join(sorted(weapon_families))}.")
-  if x.get('slot')=='armadura' and x.get('armorClass') not in armor_classes: raise ValueError(f"La armadura {x.get('name')} debe tener una Clase de armadura: Pesada, Ligera o Neutra.")
-
- for c in classes:
-  invalid=set(c.get('weapons',[]))-weapon_families
-  if invalid: raise ValueError(f"{c.get('name')}: familias de armas no reconocidas: {', '.join(sorted(invalid))}")
-  invalid=set(c.get('armors',[]))-({'pesada','ligera'})
-  if invalid: raise ValueError(f"{c.get('name')}: armaduras permitidas no reconocidas: {', '.join(sorted(invalid))}")
 
  # Backup current generated files, then replace outputs atomically-ish.
  for f in OUT.glob('*.js'): shutil.copy2(f,BACK/(f.stem+'_anterior.js'))

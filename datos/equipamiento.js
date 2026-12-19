@@ -5,8 +5,11 @@ DB.items = [
     "id": "w1",
     "name": "Daga de cobre",
     "slot": "arma",
-    "family": "daga",
-    "armorClass": null,
+    "allowedClasses": [
+      "pícaro",
+      "mago"
+    ],
+    "minLevel": 1,
     "atq": 1,
     "note": "Daga básica para caza menor."
   },
@@ -14,8 +17,10 @@ DB.items = [
     "id": "w2",
     "name": "Espada de cobre",
     "slot": "arma",
-    "family": "espada",
-    "armorClass": null,
+    "allowedClasses": [
+      "guerrero"
+    ],
+    "minLevel": 1,
     "atq": 2,
     "note": "Espada de aprendiz de guerrero."
   },
@@ -23,8 +28,10 @@ DB.items = [
     "id": "w3",
     "name": "Grimorio de iniciado",
     "slot": "arma",
-    "family": "grimorio",
-    "armorClass": null,
+    "allowedClasses": [
+      "mago"
+    ],
+    "minLevel": 1,
     "mag": 2,
     "note": "Grimorio de magia básica."
   },
@@ -32,8 +39,10 @@ DB.items = [
     "id": "r1",
     "name": "Túnica de aprendiz",
     "slot": "armadura",
-    "family": null,
-    "armorClass": "ligera",
+    "allowedClasses": [
+      "mago"
+    ],
+    "minLevel": 1,
     "res": 1,
     "note": "Túnica idonea para iniciados en magia."
   },
@@ -41,8 +50,10 @@ DB.items = [
     "id": "r2",
     "name": "Chaleco pesado",
     "slot": "armadura",
-    "family": null,
-    "armorClass": "pesada",
+    "allowedClasses": [
+      "guerrero"
+    ],
+    "minLevel": 1,
     "def": 2,
     "note": "Resistente a golpes pesados menores."
   },
@@ -50,8 +61,13 @@ DB.items = [
     "id": "r3",
     "name": "Ropa de viaje",
     "slot": "armadura",
-    "family": null,
-    "armorClass": "neutra",
+    "allowedClasses": [
+      "guerrero",
+      "mago",
+      "pícaro",
+      "monje"
+    ],
+    "minLevel": 1,
     "def": 1,
     "note": "Ropa básica de aventurero."
   },
@@ -59,8 +75,10 @@ DB.items = [
     "id": "r4",
     "name": "Ropa de peleador",
     "slot": "armadura",
-    "family": null,
-    "armorClass": "ligera",
+    "allowedClasses": [
+      "monje"
+    ],
+    "minLevel": 1,
     "def": 1,
     "note": "Ropajes idóneos para luchadores marciales."
   },
@@ -68,8 +86,8 @@ DB.items = [
     "id": "c1",
     "name": "Brazalete del guerrero",
     "slot": "accesorio",
-    "family": null,
-    "armorClass": null,
+    "allowedClasses": [],
+    "minLevel": 1,
     "atq": 2,
     "note": "Brazalete que aumenta la fuerza del portador."
   },
@@ -77,8 +95,8 @@ DB.items = [
     "id": "c2",
     "name": "Anillo de las hadas",
     "slot": "accesorio",
-    "family": null,
-    "armorClass": null,
+    "allowedClasses": [],
+    "minLevel": 1,
     "def": 1,
     "res": 2,
     "note": "Anillo mágico que otorga protección a su portador."
@@ -87,8 +105,8 @@ DB.items = [
     "id": "c3",
     "name": "Visor certero",
     "slot": "accesorio",
-    "family": null,
-    "armorClass": null,
+    "allowedClasses": [],
+    "minLevel": 1,
     "atq": 4,
     "dA": -1,
     "note": "Aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado."
@@ -97,48 +115,48 @@ DB.items = [
     "id": "g1",
     "name": "Gema de fuego",
     "slot": "gema",
-    "family": null,
-    "armorClass": null,
+    "allowedClasses": [],
+    "minLevel": 1,
     "note": "Gema elemental de fuego."
   },
   {
     "id": "g2",
     "name": "Gema de hielo",
     "slot": "gema",
-    "family": null,
-    "armorClass": null,
+    "allowedClasses": [],
+    "minLevel": 1,
     "note": "Gema elemental de hielo."
   },
   {
     "id": "g3",
     "name": "Gema de rayo",
     "slot": "gema",
-    "family": null,
-    "armorClass": null,
+    "allowedClasses": [],
+    "minLevel": 1,
     "note": "Gema elemental de rayo."
   },
   {
     "id": "i1",
     "name": "INVOCACIÓN 1",
     "slot": "invocacion",
-    "family": null,
-    "armorClass": null,
+    "allowedClasses": [],
+    "minLevel": 1,
     "note": "Efecto de un solo uso de la invocación 1."
   },
   {
     "id": "i2",
     "name": "INVOCACIÓN 2",
     "slot": "invocacion",
-    "family": null,
-    "armorClass": null,
+    "allowedClasses": [],
+    "minLevel": 1,
     "note": "Efecto de un solo uso de la invocación 2."
   },
   {
     "id": "i3",
     "name": "INVOCACIÓN 3",
     "slot": "invocacion",
-    "family": null,
-    "armorClass": null,
+    "allowedClasses": [],
+    "minLevel": 1,
     "note": "Efecto de un solo uso de la invocación 3."
   }
 ];

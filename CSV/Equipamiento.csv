@@ -1,17 +1,17 @@
-﻿ID,Nombre,Tipo,Familia,Clase de armadura,Mod. ATQ,Mod. DEF,Mod. MAG,Mod. RES,Mod. D.ATQ,Mod. D.DEF,Mod. D.MAG,Mod. D.RES,Notas
-w1,Daga de cobre,Arma,Daga,,1,,,,,,,,Daga básica para caza menor.
-w2,Espada de cobre,Arma,Espada,,2,,,,,,,,Espada de aprendiz de guerrero.
-w3,Grimorio de iniciado,Arma,Grimorio,,,,2,,,,,,Grimorio de magia básica.
-r1,Túnica de aprendiz,Armadura,,Ligera,,,,1,,,,,Túnica idonea para iniciados en magia.
-r2,Chaleco pesado,Armadura,,Pesada,,2,,,,,,,Resistente a golpes pesados menores.
-r3,Ropa de viaje,Armadura,,Neutra,,1,,,,,,,Ropa básica de aventurero.
-r4,Ropa de peleador,Armadura,,Ligera,,1,,,,,,,Ropajes idóneos para luchadores marciales.
-c1,Brazalete del guerrero,Accesorio,,,2,,,,,,,,Brazalete que aumenta la fuerza del portador.
-c2,Anillo de las hadas,Accesorio,,,,1,,2,,,,,Anillo mágico que otorga protección a su portador.
-c3,Visor certero,Accesorio,,,4,,,,-1,,,,Aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado.
-g1,Gema de fuego,Gema,,,,,,,,,,,Gema elemental de fuego.
-g2,Gema de hielo,Gema,,,,,,,,,,,Gema elemental de hielo.
-g3,Gema de rayo,Gema,,,,,,,,,,,Gema elemental de rayo.
-i1,INVOCACIÓN 1,Invocación,,,,,,,,,,,Efecto de un solo uso de la invocación 1.
-i2,INVOCACIÓN 2,Invocación,,,,,,,,,,,Efecto de un solo uso de la invocación 2.
-i3,INVOCACIÓN 3,Invocación,,,,,,,,,,,Efecto de un solo uso de la invocación 3.
+﻿ID,Nombre,Tipo,Clases permitidas,Nivel mínimo,Mod. ATQ,Mod. DEF,Mod. MAG,Mod. RES,Mod. D.ATQ,Mod. D.DEF,Mod. D.MAG,Mod. D.RES,Notas
+w1,Daga de cobre,Arma,Pícaro; Mago,1,1,,,,,,,,Daga básica para caza menor.
+w2,Espada de cobre,Arma,Guerrero,1,2,,,,,,,,Espada de aprendiz de guerrero.
+w3,Grimorio de iniciado,Arma,Mago,1,,,2,,,,,,Grimorio de magia básica.
+r1,Túnica de aprendiz,Armadura,Mago,1,,,,1,,,,,Túnica idonea para iniciados en magia.
+r2,Chaleco pesado,Armadura,Guerrero,1,,2,,,,,,,Resistente a golpes pesados menores.
+r3,Ropa de viaje,Armadura,Guerrero; Mago; Pícaro; Monje,1,,1,,,,,,,Ropa básica de aventurero.
+r4,Ropa de peleador,Armadura,Monje,1,,1,,,,,,,Ropajes idóneos para luchadores marciales.
+c1,Brazalete del guerrero,Accesorio,,1,2,,,,,,,,Brazalete que aumenta la fuerza del portador.
+c2,Anillo de las hadas,Accesorio,,1,,1,,2,,,,,Anillo mágico que otorga protección a su portador.
+c3,Visor certero,Accesorio,,1,4,,,,-1,,,,Aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado.
+g1,Gema de fuego,Gema,,1,,,,,,,,,Gema elemental de fuego.
+g2,Gema de hielo,Gema,,1,,,,,,,,,Gema elemental de hielo.
+g3,Gema de rayo,Gema,,1,,,,,,,,,Gema elemental de rayo.
+i1,INVOCACIÓN 1,Invocación,,1,,,,,,,,,Efecto de un solo uso de la invocación 1.
+i2,INVOCACIÓN 2,Invocación,,1,,,,,,,,,Efecto de un solo uso de la invocación 2.
+i3,INVOCACIÓN 3,Invocación,,1,,,,,,,,,Efecto de un solo uso de la invocación 3.
