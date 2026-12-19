@@ -56,6 +56,7 @@ JRPG.app = (function () {
     }
 
     JRPG.heroes.mount(session);
+    JRPG.bestiario.mount(session);
 JRPG.combate.mount(session);
     go(cur);
   }
