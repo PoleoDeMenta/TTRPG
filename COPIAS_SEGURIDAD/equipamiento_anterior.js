@@ -5,7 +5,10 @@ DB.items = [
     "id": "w1",
     "name": "Daga de cobre",
     "slot": "arma",
-    "allowedClasses": [],
+    "allowedClasses": [
+      "pícaro",
+      "mago"
+    ],
     "minLevel": 1,
     "atq": 1,
     "note": "Daga básica para caza menor."
@@ -14,7 +17,9 @@ DB.items = [
     "id": "w2",
     "name": "Espada de cobre",
     "slot": "arma",
-    "allowedClasses": [],
+    "allowedClasses": [
+      "guerrero"
+    ],
     "minLevel": 1,
     "atq": 2,
     "note": "Espada de aprendiz de guerrero."
@@ -23,16 +28,54 @@ DB.items = [
     "id": "w3",
     "name": "Grimorio de iniciado",
     "slot": "arma",
-    "allowedClasses": [],
+    "allowedClasses": [
+      "mago"
+    ],
     "minLevel": 1,
     "mag": 2,
     "note": "Grimorio de magia básica."
   },
   {
+    "id": "w4",
+    "name": "Arco de madera",
+    "slot": "arma",
+    "allowedClasses": [
+      "pícaro"
+    ],
+    "minLevel": 1,
+    "atq": 1,
+    "note": "Arco común de madera."
+  },
+  {
+    "id": "w5",
+    "name": "Hacha de hierro",
+    "slot": "arma",
+    "allowedClasses": [
+      "guerrero"
+    ],
+    "minLevel": 2,
+    "atq": 5,
+    "phaseMod": -1,
+    "note": "Hacha pesada que golpea con fuerza"
+  },
+  {
+    "id": "w6",
+    "name": "Lanza de madera",
+    "slot": "arma",
+    "allowedClasses": [
+      "guerrero"
+    ],
+    "minLevel": 1,
+    "atq": 2,
+    "note": "Lanza de practica que permite golpear a enemigos alejados."
+  },
+  {
     "id": "r1",
     "name": "Túnica de aprendiz",
     "slot": "armadura",
-    "allowedClasses": [],
+    "allowedClasses": [
+      "mago"
+    ],
     "minLevel": 1,
     "res": 1,
     "note": "Túnica idonea para iniciados en magia."
@@ -41,7 +84,9 @@ DB.items = [
     "id": "r2",
     "name": "Chaleco pesado",
     "slot": "armadura",
-    "allowedClasses": [],
+    "allowedClasses": [
+      "guerrero"
+    ],
     "minLevel": 1,
     "def": 2,
     "note": "Resistente a golpes pesados menores."
@@ -50,7 +95,12 @@ DB.items = [
     "id": "r3",
     "name": "Ropa de viaje",
     "slot": "armadura",
-    "allowedClasses": [],
+    "allowedClasses": [
+      "guerrero",
+      "mago",
+      "pícaro",
+      "monje"
+    ],
     "minLevel": 1,
     "def": 1,
     "note": "Ropa básica de aventurero."
@@ -59,7 +109,9 @@ DB.items = [
     "id": "r4",
     "name": "Ropa de peleador",
     "slot": "armadura",
-    "allowedClasses": [],
+    "allowedClasses": [
+      "monje"
+    ],
     "minLevel": 1,
     "def": 1,
     "note": "Ropajes idóneos para luchadores marciales."

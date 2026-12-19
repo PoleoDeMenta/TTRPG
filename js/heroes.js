@@ -19,6 +19,12 @@
   var actionNotice='';
   var remoteActions = [];
   var actionChannel = null;
+  var combatModifiers = {
+  J1: [],
+  J2: [],
+  J3: [],
+  J4: []
+};
 
   function initial(){
     return {
@@ -122,7 +128,7 @@
     });
   }
 
-  function calc(h){
+    function calc(h){
     var c=cls(h.classId), b={atq:0,def:0,mag:0,res:0,dA:0,dD:0,dM:0,dR:0}, k;
     SLOTS.forEach(function(sl){
       var it=item(h.equip[sl.id]);
@@ -132,7 +138,23 @@
       if(s.id==='quemado'||s.id==='quemadura') b.dA-=1;
       if(s.id==='veneno') b.dM-=1;
     });
+
+    var heroIndex=S.heroes.indexOf(h);
+    var heroKey=heroIndex>=0?'J'+(heroIndex+1):null;
+
+    (heroKey&&combatModifiers[heroKey]?combatModifiers[heroKey]:[]).forEach(function(m){
+      if(Object.prototype.hasOwnProperty.call(b,m.stat)){
+        b[m.stat]+=Number(m.amount)||0;
+      }
+    });
+
     var ph=c.phase;
+
+// Modificadores de fase del equipo.
+SLOTS.forEach(function(sl){
+  var it=item(h.equip[sl.id]);
+  if(it) ph-=Number(it.phaseMod)||0;
+});
     (h.states||[]).forEach(function(s){
       if(s.id==='prisa') ph-=1;
       if(s.id==='freno') ph+=1;
@@ -244,6 +266,55 @@
     };
   }
 
+  async function loadCombatModifiers(){
+    if(!SESSION||!supabase) return;
+
+    try{
+      var result=await supabase.from('jrpg_games')
+        .select('combat_data')
+        .eq('id',SESSION.gameId)
+        .single();
+
+      if(result.error) throw result.error;
+
+      var data=result.data.combat_data||{};
+      var mods=data.modifiers||{};
+
+      ['J1','J2','J3','J4'].forEach(function(key){
+        combatModifiers[key]=Array.isArray(mods[key])?mods[key]:[];
+      });
+
+      render();
+      if(JRPG.combate) JRPG.combate.render();
+    }catch(error){
+      console.error('Error cargando modificadores:',error.message||error);
+    }
+  }
+
+  async function saveCombatModifiers(h){
+    if(!SESSION||!supabase) return;
+
+    var heroIndex=S.heroes.indexOf(h);
+    if(heroIndex<0) return;
+
+    var heroKey='J'+(heroIndex+1);
+
+    try{
+      var result=await supabase.rpc('jrpg_set_combat_modifiers',{
+        p_game_id:SESSION.gameId,
+        p_hero_key:heroKey,
+        p_modifiers:combatModifiers[heroKey]
+      });
+
+      if(result.error) throw result.error;
+
+      render();
+    }catch(error){
+      console.error('Error guardando modificadores:',error.message||error);
+      alert('No se pudieron guardar los modificadores: '+(error.message||error));
+    }
+  }
+
   async function saveRemote(h){
     if(!SESSION||!remoteReady||!supabase||!h) return;
 
@@ -338,6 +409,7 @@
   }
 
   loadRemote();
+  loadCombatModifiers();
 
   channel=supabase
     .channel('jrpg-heroes-'+session.gameId)
@@ -356,6 +428,14 @@
       filter:'game_id=eq.'+session.gameId
     },function(){
       loadRemote();
+    })
+    .on('postgres_changes',{
+      event:'UPDATE',
+      schema:'public',
+      table:'jrpg_games',
+      filter:'id=eq.'+session.gameId
+    },function(){
+      loadCombatModifiers();
     })
     .subscribe(function(status,error){
       console.log('Realtime héroes:',status,error||'');
@@ -440,6 +520,8 @@
       '</div></div>';
   }
 
+
+
   function renderClase(){
     var h=hero(), c=cls(h.classId);
 
@@ -451,23 +533,46 @@
       return;
     }
 
-    var r=calc(h), any=false;
+    var r=calc(h);
+    var heroIndex=S.heroes.indexOf(h);
+    var heroKey=heroIndex>=0?'J'+(heroIndex+1):null;
+    var mods=heroKey?combatModifiers[heroKey]||[]:[];
+
+    function totalMod(stat){
+      return mods.reduce(function(total,m){
+        return total+(m.stat===stat?(Number(m.amount)||0):0);
+      },0);
+    }
+
+    function modButton(stat,amount){
+      var active=totalMod(stat);
+      var selected=(amount>0&&active>0)||(amount<0&&active<0);
+      return '<button class="btn '+(selected?'gold':'ghost')+'" '+
+        'data-act="adjustMod" data-stat="'+stat+'" data-amount="'+amount+'" '+
+        'style="min-width:30px;padding:3px 9px">'+
+        (amount>0?'+':'−')+'</button>';
+    }
+
     var attrs=ATTRS.map(function(a){
       var base=c[a[1]], bn=r.b[a[1]], tot=Math.max(0,base+bn);
-      if(bn) any=true;
-      return '<div class="tile"><span class="k">'+a[2]+'</span><span class="v'+tone(bn)+'">'+tot+'</span>'+
-        '<span class="s">'+sub(base,bn)+'</span></div>';
+      return '<div class="tile"><span class="k">'+a[2]+'</span>'+
+        '<div style="display:flex;align-items:center;justify-content:center;gap:7px">'+
+        modButton(a[1],-1)+
+        '<span class="v'+tone(bn)+'">'+tot+'</span>'+
+        modButton(a[1],1)+
+        '</div><span class="s">'+sub(base,bn)+'</span></div>';
     }).join('');
 
-    var phMod=r.ph!==c.phase;
-    if(phMod) any=true;
     var phD=c.phase-r.ph, mvD=MOVE[r.ph-1]-MOVE[c.phase-1];
 
     var dice=DICE.map(function(d){
       var base=c[d[0]], bn=r.b[d[0]], tot=Math.max(0,base+bn);
-      if(bn) any=true;
-      return '<div class="tile"><span class="k">'+d[2]+'</span><span class="v'+tone(bn)+'">'+tot+'</span>'+
-        '<span class="s">'+sub(base,bn)+'</span></div>';
+      return '<div class="tile"><span class="k">'+d[2]+'</span>'+
+        '<span class="v'+tone(bn)+'">'+tot+'</span>'+
+        '<span class="s">'+sub(base,bn)+'</span>'+
+        '<div style="display:flex;justify-content:center;gap:8px;margin-top:6px">'+
+        modButton(d[0],-1)+modButton(d[0],1)+
+        '</div></div>';
     }).join('');
 
     $('clase').innerHTML=
@@ -477,11 +582,13 @@
       '<div class="label">Habilidad pasiva</div><div class="sub">'+passiveHtml(c.passive)+'</div>'+
       '<div class="label">Atributos</div><div class="grid2">'+attrs+'</div>'+
       '<div class="label">Fase y movimiento</div><div class="grid2">'+
-      '<div class="tile"><span class="k">FASE</span><span class="v txt'+tone(phD)+'">'+PHASES[r.ph-1]+'</span><span class="s">base '+PHASES[c.phase-1]+' <span'+spanCls(phD)+'>'+sgz(phD)+'</span></span></div>'+
+      '<div class="tile"><span class="k">FASE</span><span class="v txt'+tone(c.phase-r.ph)+'">'+PHASES[r.ph-1]+'</span><span class="s">base '+PHASES[c.phase-1]+'</span></div>'+
       '<div class="tile"><span class="k">MOVIMIENTO</span><span class="v'+tone(mvD)+'">'+MOVE[r.ph-1]+'</span><span class="s">'+sub(MOVE[c.phase-1],mvD)+'</span></div></div>'+
       '<div class="label">Dados por tirada</div><div class="grid4">'+dice+'</div>'+
       '<div class="legend"><span><i class="up"></i>Valor incrementado</span><span><i class="down"></i>Valor disminuido</span></div>';
   }
+
+
 
   function renderEstados(){
     var h=hero(), full=h.states.length>=MAXST;
@@ -814,12 +921,53 @@ async function prepareSkill(slot){
     if(changed) saveRemote(h);
   }
 
-  document.addEventListener('click',function(e){
+    document.addEventListener('click',function(e){
     var b=e.target.closest('[data-act]');
     if(b&&!b.disabled){
-      act(b.getAttribute('data-act'),b.getAttribute('data-a'),b.getAttribute('data-b'));
+      var action=b.getAttribute('data-act');
+
+      if(action==='adjustMod'){
+        var h=hero();
+        var heroIndex=S.heroes.indexOf(h);
+        var heroKey=heroIndex>=0?'J'+(heroIndex+1):null;
+        var stat=b.getAttribute('data-stat');
+        var amount=Number(b.getAttribute('data-amount'));
+
+        if(!heroKey) return;
+
+        combatModifiers[heroKey]=combatModifiers[heroKey]||[];
+
+        var mods=combatModifiers[heroKey];
+        var existing=mods.filter(function(m){
+          return m.stat===stat;
+        })[0];
+
+        if(existing){
+          existing.amount=(Number(existing.amount)||0)+amount;
+          if(existing.amount===0){
+            mods=mods.filter(function(m){
+              return m.stat!==stat;
+            });
+            combatModifiers[heroKey]=mods;
+          }
+        }else{
+          mods.push({
+            id:String(Date.now()),
+            name:'Ajuste manual',
+            stat:stat,
+            amount:amount
+          });
+        }
+
+        render();
+        saveCombatModifiers(h);
+        return;
+      }
+
+      act(action,b.getAttribute('data-a'),b.getAttribute('data-b'));
       return;
     }
+
     if(e.target===$('sheet')){
       picker=null;
       render();
@@ -883,9 +1031,25 @@ async function prepareSkill(slot){
     stDef:stDef,
     MAXST:MAXST,
     phase:function(h){return h&&h.classId?calc(h).ph:null;},
+    stats:function(h){
+      if(!h||!h.classId) return null;
+      var c=cls(h.classId);
+      var r=calc(h);
+      if(!c) return null;
+      return {
+        atq:Math.max(0,c.atq+r.b.atq),
+        def:Math.max(0,c.def+r.b.def),
+        mag:Math.max(0,c.mag+r.b.mag),
+        res:Math.max(0,c.res+r.b.res),
+        dA:Math.max(0,c.dA+r.b.dA),
+        dD:Math.max(0,c.dD+r.b.dD),
+        dM:Math.max(0,c.dM+r.b.dM),
+        dR:Math.max(0,c.dR+r.b.dR)
+      };
+    },
     maxHp:function(h){var c=h&&cls(h.classId);return c?c.hp:0;},
     save:save,
-saveRemote:function(h){return saveRemote(h);},
+    saveRemote:function(h){return saveRemote(h);},
     render:render,
     mount:mount
   };

@@ -547,6 +547,24 @@ async function startChargedSkill(h, slot) {
   var cl = H.cls(h.classId);
   var dead = h.hp <= 0;
   var heroKey = 'J' + (i + 1);
+  var stats = H.stats ? H.stats(h) : null;
+
+    var statsHtml = '';
+  if (stats) {
+    statsHtml =
+      '<div class="sub"><span class="label">Atributos</span><div class="chips">'+
+      '<span class="chip">ATQ '+stats.atq+'</span>'+
+      '<span class="chip">DEF '+stats.def+'</span>'+
+      '<span class="chip">MAG '+stats.mag+'</span>'+
+      '<span class="chip">RES '+stats.res+'</span>'+
+      '</div></div>'+
+      '<div class="sub"><span class="label">Dados por tirada</span><div class="chips">'+
+      '<span class="chip">dA '+stats.dA+'</span>'+
+      '<span class="chip">dD '+stats.dD+'</span>'+
+      '<span class="chip">dM '+stats.dM+'</span>'+
+      '<span class="chip">dR '+stats.dR+'</span>'+
+      '</div></div>';
+  }
 
   var sk = (h.skills || []).map(function (id, k) {
     var s = id && H.skill(id);
@@ -586,6 +604,7 @@ async function startChargedSkill(h, slot) {
     ui.esc(cl ? cl.name : 'Sin clase') + ' · ' + PHASES[H.phase(h) - 1] +
     (dead ? ' · Caído' : '') + '</div></div></div>' +
     '<div class="sub">' + psBlock(o, h.hp, H.maxHp(h), 'var(--hp)') + '</div>' +
+    statsHtml +
     '<div class="sub">' + statesBlock(o, h.states) + '</div>' +
     (sk ? '<div class="sub"><span class="label">Habilidades</span>' +
     sk + '</div>' : '') + '</div>';

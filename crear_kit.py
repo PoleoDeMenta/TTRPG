@@ -14,9 +14,11 @@ SCHEMAS={
 'Equipamiento.csv':('items',
  ['ID','Nombre','Tipo','Clases permitidas','Nivel mínimo',
   'Mod. ATQ','Mod. DEF','Mod. MAG','Mod. RES',
-  'Mod. D.ATQ','Mod. D.DEF','Mod. D.MAG','Mod. D.RES','Notas'],
+  'Mod. D.ATQ','Mod. D.DEF','Mod. D.MAG','Mod. D.RES',
+  'Mod. fase','Notas'],
  ['id','name','slot','allowedClasses','minLevel',
-  'atq','def','mag','res','dA','dD','dM','dR','note']),'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
+  'atq','def','mag','res','dA','dD','dM','dR',
+  'phaseMod','note']),'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
 'Configuracion.csv':('config',['ID','Valor JSON','Descripción'],['id','value','description']),
 'Familias.csv':('familias',['Familia','Máximo','Rango de XP'],['id','max','xpRango']),
 'Enemigos.csv':('enemigos',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
@@ -116,9 +118,10 @@ def convert():
 
  # Build and validate every table before writing any output.
  types={}
- for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','extra0','extra1','extra2','extra3','cantidad','n','rango2Desde','rango3Desde','rango4Desde']:
+ for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','phaseMod','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','extra0','extra1','extra2','extra3','cantidad','n','rango2Desde','rango3Desde','rango4Desde']:
   types[k]='num'
  types.update({'dax':'str','ddx':'str','charged':'bool','familias':'json','value':'json'})
+ types['phaseMod'] = 'num'
 
  classes=rows('Clases.csv','classes',SCHEMAS['Clases.csv'][2],types)
 
