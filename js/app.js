@@ -61,6 +61,12 @@ JRPG.combate.mount(session);
     go(cur);
   }
 
+  function leaveGame() {
+    JRPG.store.set(SESSION, null);
+    JRPG.store.set('jrpg-bestiario-descubierto-v1', {});
+    window.location.reload();
+  }
+
   function welcomeHome() {
     var session = JRPG.store.get(SESSION);
 
@@ -144,7 +150,7 @@ JRPG.combate.mount(session);
       '</div>' +
       '<div id="selection-root"></div>' +
       '<div class="acts">' +
-        '<button class="btn" data-start="home">Volver al inicio</button>' +
+        '<button class="btn" data-start="leave">Salir de la partida</button>' +
         '<button class="btn gold" data-start="enter">Entrar en la aventura</button>' +
       '</div>';
 
@@ -258,6 +264,7 @@ JRPG.combate.mount(session);
     if (action === 'create-form') showForm('create');
     else if (action === 'join-form') showForm('join');
     else if (action === 'home') welcomeHome();
+    else if (action === 'leave') leaveGame();
     else if (action === 'enter') showApp();
     else if (action === 'create') createGame();
     else if (action === 'join') joinGame();
