@@ -1,6 +1,8 @@
 ﻿Estos CSV contienen los datos actuales del juego y sirven como punto de partida para tus hojas de Google Sheets.
 No elimines pestañas/archivos: el conversor necesita el conjunto completo.
-Las columnas con (JSON) contienen estructuras anidadas; conserva el formato JSON.
+Las columnas con (JSON) contienen estructuras anidadas; conserva el formato JSON. Las misiones ya no usan JSON: se editan en Misiones.csv y Encuentros de misión.csv.
 Exporta cada pestaña por separado y guarda el CSV con el mismo nombre en esta carpeta.
+
+Misiones: una fila por misión en Misiones.csv y una fila por tipo de enemigo de cada encuentro en Encuentros de misión.csv. Consulta GUIA_CONVERSOR.md para ejemplos.
 
 Equipamiento y clases: en Equipamiento.csv, las armas deben indicar Familia y las armaduras Clase de armadura. En Clases.csv, Familias de armas y Armaduras permitidas se separan con punto y coma. Las armaduras Neutras son universales.

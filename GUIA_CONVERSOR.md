@@ -47,8 +47,38 @@ La aplicación mantiene sus nombres internos (`DB.classes`, `DB.skills`, etc.). 
 - En habilidades, `D.A/D.M` y `D.D/D.R` admiten expresiones como `1+1`; se conservan como texto.
 - En equipo, `Tipo` debe ser `Arma`, `Armadura`, `Accesorio`, `Gema` o `Invocación` (también se admiten los valores internos en minúscula).
 - El equipo actual aplica automáticamente modificadores de atributos y dados. Las columnas de PS o fase no se ofrecen todavía porque la lógica del juego aún no las aplica.
-- En `Terrenos.csv`, la columna `Familias y rangos (JSON)` contiene una lista JSON. En `Misiones.csv`, `Etapas (JSON)` y `Grupos fijos (JSON)` también contienen JSON. Para esos campos, conserva la estructura y edita con cuidado.
+- En `Terrenos.csv`, la columna `Familias y rangos (JSON)` sigue usando JSON. Las misiones ya no requieren JSON: consulta el apartado «Misiones y encuentros» más abajo.
 - En `Configuracion.csv`, `Valor JSON` debe contener un valor JSON válido (por ejemplo `{"1":"max","2":2}` o `{"1":{"1":"1-7","2":"8-10"}}`).
+
+## Misiones y encuentros (sin JSON)
+
+Las misiones se editan en dos archivos para que no tengas que escribir estructuras JSON dentro de una celda.
+
+### `Misiones.csv`
+
+Una fila por misión, con estas columnas:
+
+- `ID`: identificador único y estable (por ejemplo `A`, `B`, `C`).
+- `Misión`: nombre que aparece en la aplicación.
+- `Límite`: última casilla de la misión.
+- `Etapas`: intervalos separados por punto y coma. Ejemplo: `1-9;10-16;17-23`. Déjalo vacío si la misión no utiliza etapas.
+
+### `Encuentros de misión.csv`
+
+Una fila por cada tipo de enemigo que aparece en un encuentro fijo. Columnas:
+
+- `ID misión`: debe coincidir con el ID de `Misiones.csv`.
+- `ID encuentro`: identificador del encuentro dentro de esa misión (por ejemplo `A01`, `A02`). Repite el mismo ID para todos los enemigos que formen parte del mismo encuentro.
+- `Nombre del encuentro` y `Nota`: repite exactamente ambos textos en todas las filas del mismo encuentro.
+- `Familia enemiga`: nombre exacto de una familia de `Familias.csv`.
+- `Rango`: número de rango. Déjalo vacío si el rango debe elegirse al iniciar el encuentro.
+- `Cantidad`: número de enemigos de esa familia y rango.
+
+Si un encuentro todavía no tiene enemigos definidos, crea una fila con sus datos de encuentro y deja `Familia enemiga`, `Rango` y `Cantidad` vacíos. Para incluir varios tipos de enemigos en un encuentro, añade una fila por cada tipo y repite el ID, nombre y nota del encuentro.
+
+Ejemplo: un jefe acompañado por dos lobos requiere dos filas con el mismo ID de encuentro: una para el jefe y otra para los lobos. Los grupos se guardan automáticamente dentro de la misión al convertir los CSV.
+
+No reutilices un ID de encuentro para otro encuentro de la misma misión. Los IDs de encuentro pueden repetirse en misiones distintas.
 
 ## Ataques d10
 

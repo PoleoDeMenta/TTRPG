@@ -1,4 +1,4 @@
-﻿ID,Misión,Límite,Etapas (JSON),Grupos fijos (JSON)
-libre,Libre (sin misión),50,[],[]
-A,A · El bosque que se apaga,23,"[[1,9],[10,16],[17,23]]","[{""nombre"":""Semijefe: Nessa, serpiente del Lago Espejo (nodo 7)"",""nota"":""DATOS PENDIENTES: faltan los atributos de Nessa."",""enemigos"":[]},{""nombre"":""Jefe: Ancestro marchito (nodo 4)"",""nota"":""Rango inicial pendiente; sube en la casilla 17. Faltan los datos del Árbol marchito."",""enemigos"":[{""familia"":""Árbol marchito"",""rango"":null,""n"":1}]}]"
-B,B · La cueva (esbozo),50,[],"[{""nombre"":""Gólem de cristal (nodo 11)"",""nota"":""DATOS PENDIENTES: faltan los datos del Gólem de cristal."",""enemigos"":[]},{""nombre"":""Fénix (opcional, nodo 10)"",""nota"":""Jefe opcional difícil; el rango se elige al empezar."",""enemigos"":[{""familia"":""Fénix ancestral"",""rango"":null,""n"":1}]}]"
+﻿ID,Misión,Límite,Etapas
+libre,Libre (sin misión),50,
+A,A · El bosque que se apaga,23,1-9;10-16;17-23
+B,B · La cueva (esbozo),50,

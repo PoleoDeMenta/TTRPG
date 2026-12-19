@@ -25,6 +25,10 @@ No se han cambiado los nombres internos de los datos (`DB.classes`, `DB.skills`,
 
 No elimines los CSV que no hayas modificado: el conversor procesa el conjunto completo.
 
+## Edición de misiones
+
+Las misiones se mantienen en `CSV/Misiones.csv` y sus encuentros fijos en `CSV/Encuentros de misión.csv`. Ya no hace falta escribir JSON: una fila representa cada enemigo de un encuentro. Consulta `GUIA_CONVERSOR.md` para ver ejemplos y reglas.
+
 ## Restricciones de armas y armaduras
 
 Consulta `GUIA_CONVERSOR.md`: las armas usan la columna `Familia` y las clases indican sus `Familias de armas`; las armaduras usan `Clase de armadura` y cada clase indica `Armaduras permitidas`. Las armaduras Neutras son universales.

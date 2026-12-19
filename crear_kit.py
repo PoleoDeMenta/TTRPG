@@ -17,7 +17,8 @@ SCHEMAS={
 'Ataques enemigos.csv':('ataques_enemigos',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
 'Ataques jefes.csv':('ataques_jefes',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
 'Terrenos.csv':('terrenos',['ID','Terreno','Tipo de encuentro','Familias y rangos (JSON)'],['id','nombre','encuentro','familias']),
-'Misiones.csv':('misiones',['ID','Misión','Límite','Etapas (JSON)','Grupos fijos (JSON)'],['id','nombre','limite','etapas','fijos'])}
+'Misiones.csv':('misiones',['ID','Misión','Límite','Etapas'],['id','nombre','limite','etapas']),
+'Encuentros de misión.csv':('encuentros_mision',['ID misión','ID encuentro','Nombre del encuentro','Nota','Familia enemiga','Rango','Cantidad'],['mision','id','nombre','nota','familia','rango','n'])}
 
 def val(v):
  if v is None:return ''
@@ -96,8 +97,8 @@ def convert():
  if missing: raise ValueError('Faltan CSV: '+', '.join(missing))
  # Build and validate every table before writing any output.
  types={}
- for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','extra0','extra1','extra2','extra3'] : types[k]='num'
- types.update({'dax':'str','ddx':'str','familias':'json','etapas':'json','fijos':'json','value':'json'})
+ for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','extra0','extra1','extra2','extra3','cantidad','n'] : types[k]='num'
+ types.update({'dax':'str','ddx':'str','familias':'json','value':'json'})
  classes=rows('Clases.csv','classes',SCHEMAS['Clases.csv'][2],types)
  def lista_valores(valor): return [v.strip().casefold() for v in str(valor or '').split(';') if v.strip()]
  for c in classes:
@@ -125,11 +126,53 @@ def convert():
  mazos=attacks('Ataques enemigos.csv')+attacks('Ataques jefes.csv')
  terrenos=rows('Terrenos.csv','terrenos',SCHEMAS['Terrenos.csv'][2],types)
  misiones=rows('Misiones.csv','misiones',SCHEMAS['Misiones.csv'][2],types)
+ # Las etapas se editan como intervalos sencillos separados por punto y coma: 1-9;10-16;17-23.
+ for m in misiones:
+  raw=str(m.get('etapas') or '').strip()
+  etapas=[]
+  if raw:
+   for tramo in raw.split(';'):
+    tramo=tramo.strip()
+    match=re.fullmatch(r'(\d+)\s*-\s*(\d+)',tramo)
+    if not match: raise ValueError(f"Misión {m.get('id')}: etapa no válida '{tramo}'. Usa el formato 1-9;10-16.")
+    inicio,fin=map(int,match.groups())
+    if inicio<1 or fin<inicio or fin>int(m.get('limite') or 0): raise ValueError(f"Misión {m.get('id')}: intervalo de etapa fuera del límite o invertido: {tramo}.")
+    etapas.append([inicio,fin])
+  m['etapas']=etapas
+ # Los encuentros se describen en una segunda tabla: una fila por enemigo del grupo.
+ encounter_rows=rows('Encuentros de misión.csv','encuentros_mision',SCHEMAS['Encuentros de misión.csv'][2],types)
+ for m in misiones: m['fijos']=[]
+ misiones_por_id={m.get('id'):m for m in misiones}
+ encuentros_por_clave={}
+ for rownum,e in enumerate(encounter_rows,2):
+  mid=str(e.get('mision') or '').strip(); eid=str(e.get('id') or '').strip()
+  if mid not in misiones_por_id: raise ValueError(f"Encuentros de misión.csv, fila {rownum}: ID misión desconocido '{mid}'.")
+  if not eid: raise ValueError(f"Encuentros de misión.csv, fila {rownum}: falta el ID encuentro.")
+  if not str(e.get('nombre') or '').strip(): raise ValueError(f"Encuentros de misión.csv, fila {rownum}: falta el nombre del encuentro.")
+  clave=(mid,eid)
+  if clave not in encuentros_por_clave:
+   grupo={'nombre':str(e['nombre']).strip(),'nota':str(e.get('nota') or '').strip(),'enemigos':[]}
+   encuentros_por_clave[clave]=grupo
+   misiones_por_id[mid].setdefault('fijos',[]).append(grupo)
+  else:
+   grupo=encuentros_por_clave[clave]
+   if grupo['nombre']!=str(e['nombre']).strip() or grupo['nota']!=str(e.get('nota') or '').strip():
+    raise ValueError(f"Encuentros de misión.csv, fila {rownum}: el nombre y la nota deben repetirse igual en todas las filas del encuentro {eid}.")
+  familia=str(e.get('familia') or '').strip()
+  if familia:
+   if e.get('n') is None or int(e['n'])<1: raise ValueError(f"Encuentros de misión.csv, fila {rownum}: Cantidad debe ser un entero mayor que cero.")
+   if e.get('rango') is not None and int(e['rango'])<1: raise ValueError(f"Encuentros de misión.csv, fila {rownum}: Rango debe ser positivo o dejarse vacío para elegirlo al iniciar.")
+   grupo['enemigos'].append({'familia':familia,'rango':e.get('rango'),'n':int(e['n'])})
+  elif e.get('rango') is not None or e.get('n') is not None:
+   raise ValueError(f"Encuentros de misión.csv, fila {rownum}: no indiques Rango ni Cantidad si Familia enemiga está vacía.")
  # Basic integrity checks
  for label,arr in [('Clases',classes),('Habilidades',skills),('Equipamiento',items),('Familias',families),('Terrenos',terrenos),('Misiones',misiones)]:
   ids=[x.get('id') for x in arr if x.get('id')]
   if len(ids)!=len(set(ids)): raise ValueError(f'{label}: hay IDs duplicados.')
  family_names={x['id'] for x in families}
+ for (mid,eid),grupo in encuentros_por_clave.items():
+  for enemigo in grupo['enemigos']:
+   if enemigo['familia'] not in family_names: raise ValueError(f"Encuentro {eid} de misión {mid}: familia desconocida '{enemigo['familia']}'.")
  for x in enemies+mazos:
   if x.get('familia') not in family_names: raise ValueError(f"Familia desconocida: {x.get('familia')}")
  for x in enemies:
