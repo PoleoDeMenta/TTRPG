@@ -10,6 +10,10 @@ JRPG.info = (function () {
   var currentTab = 'mision';
   var saving = false;
 
+  function esJugador() {
+    return session && session.role === 'player';
+  }
+
   function defaultMissionId() {
     var gen = JRPG.store.get('jrpg-gen-v1');
     if (gen && JRPG.misiones.lista().some(function (m) {
@@ -48,7 +52,7 @@ JRPG.info = (function () {
     h += '<div class="sub"><div class="label">Límite del reloj</div>' +
       '<p>' + (m.limite ? 'Casilla ' + m.limite : 'Sin límite definido') + '</p></div>';
 
-    if (session && session.role === 'director') {
+    if (session && !esJugador()) {
       h += '<div class="acts"><button class="btn" data-info-action="cambiar">Cambiar misión</button></div>';
     }
 
@@ -79,7 +83,7 @@ JRPG.info = (function () {
   }
 
   async function saveMission(id) {
-    if (!session || session.role !== 'director' || saving) return;
+    if (!session || esJugador() || saving) return;
 
     var previous = missionState.activeMissionId;
     missionState.activeMissionId = id;
@@ -107,10 +111,10 @@ JRPG.info = (function () {
   }
 
   function chooseMission() {
-    if (!session || session.role !== 'director') return;
+    if (!session || esJugador()) return;
 
     var missions = JRPG.misiones.lista().filter(function (m) {
-      return m.tipo !== 'secundaria';
+      return m.tipo === 'principal';
     });
 
     ui.openSheet({
@@ -147,7 +151,7 @@ JRPG.info = (function () {
       if (!missionState.activeMissionId) {
         missionState.activeMissionId = defaultMissionId();
 
-        if (session.role === 'director') {
+        if (!esJugador()) {
           await saveMission(missionState.activeMissionId);
         }
       } else if (JRPG.encuentros && JRPG.encuentros.setMision) {
@@ -193,7 +197,7 @@ JRPG.info = (function () {
         }
       })
       .subscribe();
-    
+
     render();
   }
 
