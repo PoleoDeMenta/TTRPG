@@ -117,7 +117,8 @@ JRPG.combate = (function () {
   function nuevo() {
     return {
       activo: false, ronda: 1, etiqueta: '', enemigos: [],
-      next: 1, aviso: null, fin: null, abierto: {}, pendingStart: false
+      next: 1, aviso: null, fin: null, abierto: {}, pendingStart: false,
+      sideMissionId: null, sideMissionCompleted: false
     };
   }
 
@@ -143,6 +144,28 @@ JRPG.combate = (function () {
         if (versionToSave === localCombatChanges) localSavePending = false;
       }
     }, 300);
+  }
+
+  // Completa la misión secundaria vinculada cuando todos sus enemigos caen.
+  function comprobarVictoriaMision() {
+    if (!isDirector() || !C.activo || !C.sideMissionId ||
+        C.sideMissionCompleted || !C.enemigos.length) return;
+
+    var todosDerrotados = C.enemigos.every(function (e) {
+      return e.hp <= 0;
+    });
+
+    if (!todosDerrotados) return;
+
+    C.sideMissionCompleted = true;
+    save();
+
+    if (JRPG.info && JRPG.info.combateSecundarioDerrotado) {
+      JRPG.info.combateSecundarioDerrotado(C.sideMissionId)
+        .catch(function (error) {
+          console.error('No se pudo completar la misión secundaria:', error);
+        });
+    }
   }
 
   function heroes() { return H.list(); }
@@ -180,10 +203,12 @@ JRPG.combate = (function () {
     H.save();
   }
 
-  function empezar(arr, etiqueta) {
+  function empezar(arr, etiqueta, sideMissionId) {
     C = nuevo();
     C.activo = true;
     C.etiqueta = etiqueta || 'Combate';
+    C.sideMissionId = sideMissionId || null;
+    C.sideMissionCompleted = false;
     anadir(arr);
     resetRecargas();
     C.pendingStart = true;
@@ -192,7 +217,7 @@ JRPG.combate = (function () {
     refreshBadge();
   }
 
-  function iniciar(lista, etiqueta) {
+  function iniciar(lista, etiqueta, sideMissionId) {
     var r = crear(lista);
     if (!r.out.length) {
       ui.openSheet({
@@ -205,27 +230,44 @@ JRPG.combate = (function () {
     }
 
     if (C.activo && C.enemigos.length) {
-      pendiente = {arr: r.out, et: etiqueta};
+      pendiente = {
+        arr: r.out,
+        et: etiqueta,
+        sideMissionId: sideMissionId || null
+      };
+
+      var opts = sideMissionId
+        ? [
+            {id: 'replace', t: 'Sustituir el combate actual', s: 'Empieza el encuentro de la misión secundaria desde la ronda 1'}
+          ]
+        : [
+            {id: 'add', t: 'Añadirlos al combate actual', s: 'Se mantienen los enemigos, PS y la ronda'},
+            {id: 'replace', t: 'Sustituir el combate actual', s: 'Empieza uno nuevo desde la ronda 1'}
+          ];
+
       ui.openSheet({
         title: 'Ya hay un combate en curso',
-        hint: '¿Qué hago con los enemigos nuevos?',
-        opts: [
-          {id: 'add', t: 'Añadirlos al combate actual', s: 'Se mantienen los enemigos, PS y la ronda'},
-          {id: 'replace', t: 'Sustituir el combate actual', s: 'Empieza uno nuevo desde la ronda 1'}
-        ],
+        hint: sideMissionId
+          ? 'Para iniciar esta misión secundaria hay que sustituir el combate actual.'
+          : '¿Qué hago con los enemigos nuevos?',
+        opts: opts,
         onPick: function (id) {
           var p = pendiente;
           pendiente = null;
-          if (id === 'add') {
+          if (!p) return;
+
+          if (id === 'add' && !p.sideMissionId) {
             anadir(p.arr);
             save();
             JRPG.app.go('batalla');
-          } else empezar(p.arr, p.et);
+          } else if (id === 'replace') {
+            empezar(p.arr, p.et, p.sideMissionId);
+          }
         }
       });
       return;
     }
-    empezar(r.out, etiqueta);
+    empezar(r.out, etiqueta, sideMissionId);
   }
 
   function owner(o) {
@@ -505,110 +547,112 @@ JRPG.combate = (function () {
     }).join('');
     return h;
   }
-async function startChargedSkill(h, slot) {
-  if (!SESSION || !isDirector()) return;
 
-  var id = h.skills[slot];
-  var s = H.skill(id);
-  if (!s || (h.cd && h.cd[slot] > 0)) return;
+  async function startChargedSkill(h, slot) {
+    if (!SESSION || !isDirector()) return;
 
-  var key = 'J' + (heroes().indexOf(h) + 1);
+    var id = h.skills[slot];
+    var s = H.skill(id);
+    if (!s || (h.cd && h.cd[slot] > 0)) return;
 
-  try {
-    var result = await JRPG.supabase.rpc('jrpg_save_action', {
-      p_game_id: SESSION.gameId,
-      p_hero_key: key,
-      p_round: C.ronda,
-      p_action_type: 'charged',
-      p_skill_id: id,
-      p_target: ''
-    });
+    var key = 'J' + (heroes().indexOf(h) + 1);
 
-    if (result.error) throw result.error;
+    try {
+      var result = await JRPG.supabase.rpc('jrpg_save_action', {
+        p_game_id: SESSION.gameId,
+        p_hero_key: key,
+        p_round: C.ronda,
+        p_action_type: 'charged',
+        p_skill_id: id,
+        p_target: ''
+      });
 
-    await setActionStatus({
-      hero_key: key,
-      round: C.ronda
-    }, 'charging');
+      if (result.error) throw result.error;
 
-    await loadActions();
-  } catch (error) {
-    console.error('Error iniciando carga:', error);
-    ui.openSheet({
-      title: 'No se pudo iniciar la carga',
-      hint: error.message || String(error),
-      opts: [],
-      onPick: function () {}
-    });
+      await setActionStatus({
+        hero_key: key,
+        round: C.ronda
+      }, 'charging');
+
+      await loadActions();
+    } catch (error) {
+      console.error('Error iniciando carga:', error);
+      ui.openSheet({
+        title: 'No se pudo iniciar la carga',
+        hint: error.message || String(error),
+        opts: [],
+        onPick: function () {}
+      });
+    }
   }
-}
+
   function heroCard(h, i) {
-  var o = 'h:' + i;
-  var cl = H.cls(h.classId);
-  var dead = h.hp <= 0;
-  var heroKey = 'J' + (i + 1);
-  var stats = H.stats ? H.stats(h) : null;
+    var o = 'h:' + i;
+    var cl = H.cls(h.classId);
+    var dead = h.hp <= 0;
+    var heroKey = 'J' + (i + 1);
+    var stats = H.stats ? H.stats(h) : null;
 
     var statsHtml = '';
-  if (stats) {
-    statsHtml =
-      '<div class="sub"><span class="label">Atributos</span><div class="chips">'+
-      '<span class="chip">ATQ '+stats.atq+'</span>'+
-      '<span class="chip">DEF '+stats.def+'</span>'+
-      '<span class="chip">MAG '+stats.mag+'</span>'+
-      '<span class="chip">RES '+stats.res+'</span>'+
-      '</div></div>'+
-      '<div class="sub"><span class="label">Dados por tirada</span><div class="chips">'+
-      '<span class="chip">dA '+stats.dA+'</span>'+
-      '<span class="chip">dD '+stats.dD+'</span>'+
-      '<span class="chip">dM '+stats.dM+'</span>'+
-      '<span class="chip">dR '+stats.dR+'</span>'+
-      '</div></div>';
-  }
-
-  var sk = (h.skills || []).map(function (id, k) {
-    var s = id && H.skill(id);
-    if (!s) return '';
-
-    var left = (h.cd && h.cd[k]) || 0;
-    var charging = remoteActions.some(function (a) {
-      return a.hero_key === heroKey &&
-        a.skill_id === id &&
-        a.status === 'charging';
-    });
-
-    var action;
-
-    if (charging) {
-      action = '<span class="chip">En carga</span>';
-    } else if (left) {
-      action = '<span class="chip cool">Recarga ' + left +
-        '</span><button class="btn dark" data-b="ready" data-o="' +
-        o + '" data-a="' + k + '">Lista</button>';
-    } else if (s.charged && SESSION && isDirector()) {
-      action = '<button class="btn gold" data-b="startCharge" data-o="' +
-        o + '" data-a="' + k + '">Iniciar carga</button>';
-    } else {
-      action = '<button class="btn gold" data-b="use" data-o="' +
-        o + '" data-a="' + k + '">Usada</button>';
+    if (stats) {
+      statsHtml =
+        '<div class="sub"><span class="label">Atributos</span><div class="chips">' +
+        '<span class="chip">ATQ ' + stats.atq + '</span>' +
+        '<span class="chip">DEF ' + stats.def + '</span>' +
+        '<span class="chip">MAG ' + stats.mag + '</span>' +
+        '<span class="chip">RES ' + stats.res + '</span>' +
+        '</div></div>' +
+        '<div class="sub"><span class="label">Dados por tirada</span><div class="chips">' +
+        '<span class="chip">dA ' + stats.dA + '</span>' +
+        '<span class="chip">dD ' + stats.dD + '</span>' +
+        '<span class="chip">dM ' + stats.dM + '</span>' +
+        '<span class="chip">dR ' + stats.dR + '</span>' +
+        '</div></div>';
     }
 
-    return '<div class="line"><div class="body"><span class="t">' +
-      ui.esc(s.name) + '</span> <span class="muted small">recarga ' +
-      s.cd + '</span></div>' + action + '</div>';
-  }).join('');
+    var sk = (h.skills || []).map(function (id, k) {
+      var s = id && H.skill(id);
+      if (!s) return '';
 
-  return '<div class="unit' + (dead ? ' dead' : '') +
-    '"><div class="row" style="align-items:center"><div><div class="u-name">' +
-    ui.esc(h.name || 'Sin nombre') + '</div><div class="muted small">' +
-    ui.esc(cl ? cl.name : 'Sin clase') + ' · ' + PHASES[H.phase(h) - 1] +
-    (dead ? ' · Caído' : '') + '</div></div></div>' +
-    '<div class="sub">' + psBlock(o, h.hp, H.maxHp(h), 'var(--hp)') + '</div>' +
-    statsHtml +
-    '<div class="sub">' + statesBlock(o, h.states) + '</div>' +
-    (sk ? '<div class="sub"><span class="label">Habilidades</span>' +
-    sk + '</div>' : '') + '</div>';
-}
+      var left = (h.cd && h.cd[k]) || 0;
+      var charging = remoteActions.some(function (a) {
+        return a.hero_key === heroKey &&
+          a.skill_id === id &&
+          a.status === 'charging';
+      });
+
+      var action;
+
+      if (charging) {
+        action = '<span class="chip">En carga</span>';
+      } else if (left) {
+        action = '<span class="chip cool">Recarga ' + left +
+          '</span><button class="btn dark" data-b="ready" data-o="' +
+          o + '" data-a="' + k + '">Lista</button>';
+      } else if (s.charged && SESSION && isDirector()) {
+        action = '<button class="btn gold" data-b="startCharge" data-o="' +
+          o + '" data-a="' + k + '">Iniciar carga</button>';
+      } else {
+        action = '<button class="btn gold" data-b="use" data-o="' +
+          o + '" data-a="' + k + '">Usada</button>';
+      }
+
+      return '<div class="line"><div class="body"><span class="t">' +
+        ui.esc(s.name) + '</span> <span class="muted small">recarga ' +
+        s.cd + '</span></div>' + action + '</div>';
+    }).join('');
+
+    return '<div class="unit' + (dead ? ' dead' : '') +
+      '"><div class="row" style="align-items:center"><div><div class="u-name">' +
+      ui.esc(h.name || 'Sin nombre') + '</div><div class="muted small">' +
+      ui.esc(cl ? cl.name : 'Sin clase') + ' · ' + PHASES[H.phase(h) - 1] +
+      (dead ? ' · Caído' : '') + '</div></div></div>' +
+      '<div class="sub">' + psBlock(o, h.hp, H.maxHp(h), 'var(--hp)') + '</div>' +
+      statsHtml +
+      '<div class="sub">' + statesBlock(o, h.states) + '</div>' +
+      (sk ? '<div class="sub"><span class="label">Habilidades</span>' +
+      sk + '</div>' : '') + '</div>';
+  }
 
   function dadosTxt(m, e, d) {
     var ex = (m.extra && m.extra[e.rango - 1]) || 0;
@@ -720,7 +764,7 @@ async function startChargedSkill(h, slot) {
       '<button class="btn gold" data-b="avanzar" style="min-height:52px;font-size:16px">Avanzar ronda</button>' +
       '<div class="muted small">Avanzar baja 1 ronda a todos los estados y 1 a las recargas.</div>' +
       (C.aviso ? '<div class="sub aviso"><div class="label">' +
-ui.esc(C.avisoTitulo || 'En esta ronda ' + C.ronda) + '</div>' +
+        ui.esc(C.avisoTitulo || 'En esta ronda ' + C.ronda) + '</div>' +
         (C.aviso.length ? C.aviso.map(function (t) { return '<div>' + ui.esc(t) + '</div>'; }).join('') :
           '<div class="muted">No caduca nada.</div>') + '</div>' : '') + '</section>';
 
@@ -773,6 +817,7 @@ ui.esc(C.avisoTitulo || 'En esta ronda ' + C.ronda) + '</div>' +
         startPromptOpen = false;
         startDamageEntries().forEach(function (x) { x.ref.hp = Math.max(0, x.ref.hp - 1); });
         C.pendingStart = false;
+        comprobarVictoriaMision();
         H.save();
         save();
         render();
@@ -782,95 +827,92 @@ ui.esc(C.avisoTitulo || 'En esta ronda ' + C.ronda) + '</div>' +
   }
 
   async function avanzar() {
-  var av = [];
-  var hs = heroes();
+    var av = [];
+    var hs = heroes();
 
-  // Guardar los cooldowns antes de ejecutar las habilidades cargadas.
-  var cooldownsBefore = hs.map(function(h) {
-    return (h.cd || []).slice();
-  });
-
-  // Las habilidades cargadas aceptadas se ejecutan al cerrar su ronda de carga.
-  try {
-    var chargedNotices = await completeChargedActions();
-    av = av.concat(chargedNotices);
-  } catch (error) {
-    console.error('Error resolviendo habilidades cargadas:', error);
-    ui.openSheet({
-      title: 'No se pudo avanzar',
-      hint: error.message || String(error),
-      opts: [], onPick: function () {}
+    var cooldownsBefore = hs.map(function(h) {
+      return (h.cd || []).slice();
     });
-    return;
-  }
 
-  hs.forEach(function (h) {
-    if (h.hp > 0 && (h.states || []).some(function (s) { return s.id === 'sangrado'; })) {
-      h.hp = Math.max(0, h.hp - 1);
+    try {
+      var chargedNotices = await completeChargedActions();
+      av = av.concat(chargedNotices);
+    } catch (error) {
+      console.error('Error resolviendo habilidades cargadas:', error);
+      ui.openSheet({
+        title: 'No se pudo avanzar',
+        hint: error.message || String(error),
+        opts: [], onPick: function () {}
+      });
+      return;
     }
-  });
 
-  C.enemigos.forEach(function (e) {
-    if (e.hp > 0 && (e.states || []).some(function (s) { return s.id === 'sangrado'; })) {
-      e.hp = Math.max(0, e.hp - 1);
-    }
-  });
-
-  function pasa(nombre, list) {
-    for (var i = list.length - 1; i >= 0; i--) {
-      if (list[i].appliedRound === C.ronda) {
-        delete list[i].appliedRound;
-        continue;
+    hs.forEach(function (h) {
+      if (h.hp > 0 && (h.states || []).some(function (s) { return s.id === 'sangrado'; })) {
+        h.hp = Math.max(0, h.hp - 1);
       }
-      list[i].r -= 1;
-      if (list[i].r < 1) {
-        av.push('Termina ' + stName(list[i].id) + ' · ' + nombre);
-        list.splice(i, 1);
+    });
+
+    C.enemigos.forEach(function (e) {
+      if (e.hp > 0 && (e.states || []).some(function (s) { return s.id === 'sangrado'; })) {
+        e.hp = Math.max(0, e.hp - 1);
       }
-    }
-  }
+    });
 
-  hs.forEach(function (h, heroIndex) {
-    pasa(h.name || 'Héroe', h.states);
-
-    (h.skills || []).forEach(function (id, k) {
-      if (id && h.cd && h.cd[k] > 0) {
-
-        // No reducir el cooldown de una habilidad que acaba de ejecutarse.
-        var cooldownAnterior = cooldownsBefore[heroIndex][k];
-        if (h.cd[k] !== cooldownAnterior) return;
-
-        h.cd[k] -= 1;
-
-        if (h.cd[k] === 0) {
-          var skill = H.skill(id);
-          av.push('Lista ' + (skill ? skill.name : id) + ' · ' + (h.name || 'Héroe'));
+    function pasa(nombre, list) {
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (list[i].appliedRound === C.ronda) {
+          delete list[i].appliedRound;
+          continue;
+        }
+        list[i].r -= 1;
+        if (list[i].r < 1) {
+          av.push('Termina ' + stName(list[i].id) + ' · ' + nombre);
+          list.splice(i, 1);
         }
       }
+    }
+
+    hs.forEach(function (h, heroIndex) {
+      pasa(h.name || 'Héroe', h.states);
+
+      (h.skills || []).forEach(function (id, k) {
+        if (id && h.cd && h.cd[k] > 0) {
+          var cooldownAnterior = cooldownsBefore[heroIndex][k];
+          if (h.cd[k] !== cooldownAnterior) return;
+
+          h.cd[k] -= 1;
+
+          if (h.cd[k] === 0) {
+            var skill = H.skill(id);
+            av.push('Lista ' + (skill ? skill.name : id) + ' · ' + (h.name || 'Héroe'));
+          }
+        }
+      });
     });
-  });
 
-  C.enemigos.forEach(function (e) { pasa(e.nombre, e.states); });
+    C.enemigos.forEach(function (e) { pasa(e.nombre, e.states); });
 
-  C.ronda += 1;
-  C.aviso = av;
-C.avisoTitulo = 'En esta ronda ' + C.ronda;
-  C.pendingStart = true;
+    C.ronda += 1;
+    C.aviso = av;
+    C.avisoTitulo = 'En esta ronda ' + C.ronda;
+    C.pendingStart = true;
 
-  H.save();
+    comprobarVictoriaMision();
+    H.save();
 
-  try {
-    await Promise.all(hs.map(function(h) {
-      return H.saveRemote(h);
-    }));
-  } catch (error) {
-    console.error('Error sincronizando héroes:', error);
+    try {
+      await Promise.all(hs.map(function(h) {
+        return H.saveRemote(h);
+      }));
+    } catch (error) {
+      console.error('Error sincronizando héroes:', error);
+    }
+
+    save();
+    render();
+    refreshBadge();
   }
-
-  save();
-  render();
-  refreshBadge();
-}
 
   function act(a, o, ar, d, key, round) {
     var ow = o ? owner(o) : null;
@@ -905,6 +947,7 @@ C.avisoTitulo = 'En esta ronda ' + C.ronda;
       case 'ps':
         u.hp = Math.max(0, Math.min(maxHp(ow), u.hp + (+d)));
         if (ow.t === 'h') H.save();
+        comprobarVictoriaMision();
         break;
 
       case 'stR':
@@ -1060,6 +1103,7 @@ C.avisoTitulo = 'En esta ronda ' + C.ronda;
     if (isNaN(v)) v = ow.u.hp;
     ow.u.hp = Math.max(0, Math.min(maxHp(ow), v));
     if (ow.t === 'h') H.save();
+    comprobarVictoriaMision();
     save();
     render();
   });

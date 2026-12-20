@@ -139,6 +139,9 @@ DB.misiones = [
     "nombre": "Libre (sin misión)",
     "tipo": "",
     "disponibleEn": "",
+    "tipoSecundaria": "",
+    "idEncuentro": "",
+    "objeto": "",
     "descripcion": "",
     "objetivo": "",
     "limite": 50,
@@ -150,6 +153,9 @@ DB.misiones = [
     "nombre": "A · El bosque que se apaga",
     "tipo": "principal",
     "disponibleEn": "",
+    "tipoSecundaria": "",
+    "idEncuentro": "",
+    "objeto": "",
     "descripcion": "El bosque de las hadas está en peligro. Un poder oscuro está consumiendo su magia y su guardián, el árbol de las hadas, está corrompiendo el bosque.",
     "objetivo": "Salva el bosque de las hadas poniendo fin al poder oscuro que lo asola.",
     "limite": 23,
@@ -169,11 +175,20 @@ DB.misiones = [
     ],
     "fijos": [
       {
+        "id": "A01",
         "nombre": "Semijefe: Nessa, serpiente del Lago Espejo (nodo 7)",
-        "nota": "DATOS PENDIENTES: faltan los atributos de Nessa.",
-        "enemigos": []
+        "nota": "Encuentro provisional para probar la misión secundaria.",
+        "enemigos": [
+          {
+            "familia": "Árbol marchito",
+            "rango": 1,
+            "n": 1,
+            "rangosDesde": null
+          }
+        ]
       },
       {
+        "id": "A02",
         "nombre": "Jefe: Ancestro marchito (nodo 4)",
         "nota": "Sube de rango en la casilla 17.",
         "enemigos": [
@@ -196,8 +211,13 @@ DB.misiones = [
     "nombre": "A01 · Misión secundaria de prueba",
     "tipo": "secundaria",
     "disponibleEn": "A",
+    "tipoSecundaria": "combate",
+    "idEncuentro": "A01",
+    "objeto": "",
     "descripcion": "Descripción de prueba.",
     "objetivo": "Objetivo de prueba.",
+    "disponibleDesde": 3,
+    "limite": 5,
     "etapas": [],
     "fijos": []
   },
@@ -206,17 +226,22 @@ DB.misiones = [
     "nombre": "B · La cueva (esbozo)",
     "tipo": "principal",
     "disponibleEn": "",
+    "tipoSecundaria": "",
+    "idEncuentro": "",
+    "objeto": "",
     "descripcion": "",
     "objetivo": "",
     "limite": 50,
     "etapas": [],
     "fijos": [
       {
+        "id": "B01",
         "nombre": "Gólem de cristal (nodo 11)",
         "nota": "DATOS PENDIENTES: faltan los datos del Gólem de cristal.",
         "enemigos": []
       },
       {
+        "id": "B02",
         "nombre": "Fénix (opcional, nodo 10)",
         "nota": "Jefe opcional difícil; el rango se elige al empezar.",
         "enemigos": [
@@ -234,7 +259,10 @@ DB.misiones = [
     "id": "B01",
     "nombre": "B01 · Misión secundaria de prueba",
     "tipo": "secundaria",
-    "disponibleEn": "A;B",
+    "disponibleEn": "B",
+    "tipoSecundaria": "objeto",
+    "idEncuentro": "",
+    "objeto": "Objeto de prueba",
     "descripcion": "Descripción de prueba.",
     "objetivo": "Objetivo de prueba.",
     "etapas": [],
@@ -245,6 +273,9 @@ DB.misiones = [
     "nombre": "Test · Prueba de misión",
     "tipo": "principal",
     "disponibleEn": "",
+    "tipoSecundaria": "",
+    "idEncuentro": "",
+    "objeto": "",
     "descripcion": "",
     "objetivo": "",
     "limite": 36,

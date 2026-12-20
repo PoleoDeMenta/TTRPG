@@ -18,7 +18,8 @@ SCHEMAS={
   'Mod. fase','Notas'],
  ['id','name','slot','allowedClasses','minLevel',
   'atq','def','mag','res','dA','dD','dM','dR',
-  'phaseMod','note']),'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
+  'phaseMod','note']),
+'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
 'Configuracion.csv':('config',['ID','Valor JSON','Descripción'],['id','value','description']),
 'Familias.csv':('familias',['Familia','Máximo','Rango de XP'],['id','max','xpRango']),
 'Enemigos.csv':('enemigos',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
@@ -26,7 +27,16 @@ SCHEMAS={
 'Ataques enemigos.csv':('ataques_enemigos',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
 'Ataques jefes.csv':('ataques_jefes',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
 'Terrenos.csv':('terrenos',['ID','Terreno','Tipo de encuentro','Familias y rangos (JSON)'],['id','nombre','encuentro','familias']),
-'Misiones.csv':('misiones',['ID','Misión','Tipo','Disponible en','Descripción','Objetivo','Límite','Etapas'],['id','nombre','tipo','disponibleEn','descripcion','objetivo','limite','etapas']),'Encuentros de misión.csv':(
+'Misiones.csv':(
+    'misiones',
+    ['ID','Misión','Tipo','Disponible en','Tipo secundaria',
+     'ID encuentro','Objeto','Descripción','Objetivo',
+     'Disponible desde','Límite','Etapas'],
+    ['id','nombre','tipo','disponibleEn','tipoSecundaria',
+     'idEncuentro','objeto','descripcion','objetivo',
+     'disponibleDesde','limite','etapas']
+),
+'Encuentros de misión.csv':(
     'encuentros_mision',
     ['ID misión','ID encuentro','Nombre del encuentro','Nota',
      'Familia enemiga','Rango','Cantidad',
@@ -117,7 +127,7 @@ def convert():
 
  # Build and validate every table before writing any output.
  types={}
- for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','phaseMod','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','extra0','extra1','extra2','extra3','cantidad','n','rango2Desde','rango3Desde','rango4Desde']:
+ for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','phaseMod','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','disponibleDesde','extra0','extra1','extra2','extra3','cantidad','n','rango2Desde','rango3Desde','rango4Desde']:
   types[k]='num'
  types.update({'dax':'str','ddx':'str','charged':'bool','familias':'json','value':'json'})
  types['phaseMod'] = 'num'
@@ -177,6 +187,11 @@ def convert():
  for m in misiones:
   tipo=str(m.get('tipo') or '').strip().lower()
   disponible=str(m.get('disponibleEn') or '').strip()
+  subtipo=str(m.get('tipoSecundaria') or '').strip().lower()
+  encuentro=str(m.get('idEncuentro') or '').strip()
+  objeto=str(m.get('objeto') or '').strip()
+  desde=m.get('disponibleDesde')
+  limite=m.get('limite')
 
   if tipo and tipo not in ('principal','secundaria'):
    raise ValueError(f"Misión {m.get('id')}: el Tipo debe ser principal o secundaria.")
@@ -185,15 +200,42 @@ def convert():
    if not disponible:
     raise ValueError(f"Misión secundaria {m.get('id')}: indica al menos una misión principal en Disponible en.")
 
+   principales=[]
    for mid in disponible.split(';'):
     mid=mid.strip()
     principal=misiones_por_id.get(mid)
-
     if not principal or str(principal.get('tipo') or '').strip().lower()!='principal':
      raise ValueError(f"Misión secundaria {m.get('id')}: '{mid}' no existe o no es una misión principal.")
+    principales.append(principal)
 
-  elif disponible:
-   raise ValueError(f"Misión {m.get('id')}: Disponible en solo se utiliza para misiones secundarias.")
+   if subtipo not in ('combate','objeto'):
+    raise ValueError(f"Misión secundaria {m.get('id')}: Tipo secundaria debe ser combate u objeto.")
+
+   if subtipo=='objeto' and not objeto:
+    raise ValueError(f"Misión secundaria {m.get('id')}: indica el objeto que hay que conseguir.")
+
+   if subtipo=='combate' and objeto:
+    raise ValueError(f"Misión secundaria {m.get('id')}: no rellenes Objeto en una secundaria de combate.")
+
+   if desde is not None and int(desde)<1:
+    raise ValueError(f"Misión secundaria {m.get('id')}: Disponible desde debe ser una casilla igual o superior a 1.")
+
+   if limite is not None and int(limite)<1:
+    raise ValueError(f"Misión secundaria {m.get('id')}: Límite debe ser una casilla igual o superior a 1.")
+
+   if desde is not None and limite is not None and int(desde)>int(limite):
+    raise ValueError(f"Misión secundaria {m.get('id')}: Disponible desde no puede ser posterior al Límite.")
+
+   for principal in principales:
+    limite_principal=principal.get('limite')
+    if limite_principal is not None:
+     if desde is not None and int(desde)>int(limite_principal):
+      raise ValueError(f"Misión secundaria {m.get('id')}: Disponible desde supera el límite de la misión principal {principal.get('id')}.")
+     if limite is not None and int(limite)>int(limite_principal):
+      raise ValueError(f"Misión secundaria {m.get('id')}: su Límite supera el de la misión principal {principal.get('id')}.")
+
+  elif disponible or subtipo or encuentro or objeto or desde is not None:
+   raise ValueError(f"Misión {m.get('id')}: los campos de secundaria solo se utilizan en misiones secundarias.")
 
  # Las etapas se editan como intervalos sencillos separados por punto y coma: 1-9;10-16;17-23.
  for m in misiones:
@@ -208,6 +250,7 @@ def convert():
     if inicio<1 or fin<inicio or fin>int(m.get('limite') or 0): raise ValueError(f"Misión {m.get('id')}: intervalo de etapa fuera del límite o invertido: {tramo}.")
     etapas.append([inicio,fin])
   m['etapas']=etapas
+
  # Los encuentros se describen en una segunda tabla: una fila por enemigo del grupo.
  encounter_rows=rows('Encuentros de misión.csv','encuentros_mision',SCHEMAS['Encuentros de misión.csv'][2],types)
  for m in misiones: m['fijos']=[]
@@ -230,6 +273,7 @@ def convert():
 
   if clave not in encuentros_por_clave:
    grupo={
+    'id':eid,
     'nombre':str(e['nombre']).strip(),
     'nota':str(e.get('nota') or '').strip(),
     'enemigos':[]
@@ -276,6 +320,23 @@ def convert():
   elif e.get('rango') is not None or e.get('n') is not None:
    raise ValueError(f"Encuentros de misión.csv, fila {rownum}: no indiques Rango ni Cantidad si Familia enemiga está vacía.")
 
+ # Comprobar que los encuentros de las secundarias existen
+ # dentro de alguna de sus misiones principales disponibles.
+ for m in misiones:
+  if str(m.get('tipoSecundaria') or '').strip().lower() == 'combate':
+   eid=str(m.get('idEncuentro') or '').strip()
+   if eid:
+    disponibles=[
+     mid.strip()
+     for mid in str(m.get('disponibleEn') or '').split(';')
+     if mid.strip()
+    ]
+    if not any((mid,eid) in encuentros_por_clave for mid in disponibles):
+     raise ValueError(
+      f"Misión secundaria {m['id']}: no existe el encuentro '{eid}' "
+      f"en ninguna de sus misiones principales disponibles ({', '.join(disponibles)})."
+     )
+
  # Basic integrity checks
  for label,arr in [('Clases',classes),('Habilidades',skills),('Equipamiento',items),('Familias',families),('Terrenos',terrenos),('Misiones',misiones)]:
   ids=[x.get('id') for x in arr if x.get('id')]
@@ -315,7 +376,6 @@ def convert():
 
  for x in items:
   if x.get('slot') not in ('arma','armadura','accesorio','gema','invocacion'):raise ValueError(f"Tipo de equipo no válido: {x.get('slot')}")
-
 
  # Backup current generated files, then replace outputs atomically-ish.
  for f in OUT.glob('*.js'): shutil.copy2(f,BACK/(f.stem+'_anterior.js'))

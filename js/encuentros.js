@@ -22,6 +22,48 @@ JRPG.encuentros = (function () {
     JRPG.store.set(KEY, G);
   }
 
+  function getEstadoCompartido() {
+    return {
+      casilla: G.casilla,
+      terreno: G.terreno,
+      etapa: G.etapa,
+      manual: G.manual
+    };
+  }
+
+  function setEstadoCompartido(state) {
+    if (!state) return;
+
+    var m = M.get(G.mision);
+
+    if (typeof state.casilla === 'number' && state.casilla >= 1) {
+      G.casilla = Math.floor(state.casilla);
+      if (m.limite) G.casilla = Math.min(m.limite, G.casilla);
+    }
+
+    if (state.terreno && M.terreno(state.terreno)) {
+      G.terreno = state.terreno;
+    }
+
+    if (typeof state.etapa === 'number' && state.etapa >= 1) {
+      G.etapa = Math.floor(state.etapa);
+    }
+
+    if (typeof state.manual === 'boolean') {
+      G.manual = state.manual;
+    }
+
+    G.res = null;
+    save();
+    render();
+  }
+
+  function guardarEstadoCompartido() {
+    if (JRPG.info && JRPG.info.guardarEstadoEncuentros) {
+      JRPG.info.guardarEstadoEncuentros(getEstadoCompartido());
+    }
+  }
+
   function nuevaPartida(misionId) {
     setMision(misionId);
   }
@@ -232,7 +274,7 @@ JRPG.encuentros = (function () {
     );
 
     var h = '<div class="row"><h2>Generador de encuentros</h2>' +
-      '<span class="small muted">Se guarda en este dispositivo</span></div>';
+      '<span class="small muted">Progreso compartido de la partida</span></div>';
 
     h += '<div class="sub"><div class="label">Misión activa</div>' +
       '<div class="opt"><span class="t">' + ui.esc(m.nombre) +
@@ -396,25 +438,33 @@ JRPG.encuentros = (function () {
 
   function act(a, x, y) {
     var m = M.get(G.mision);
+    var compartir = false;
 
     switch (a) {
       case 'terreno':
         G.terreno = x;
         G.res = null;
+        compartir = true;
         break;
 
       case 'cas':
-        G.casilla = Math.max(1, Math.min(m.limite, G.casilla + (+x)));
+        G.casilla = Math.max(
+          1,
+          Math.min(m.limite || Infinity, G.casilla + (+x))
+        );
         G.manual = false;
+        compartir = true;
         break;
 
       case 'etapa':
         G.etapa = +x;
         G.manual = true;
+        compartir = true;
         break;
 
       case 'auto':
         G.manual = false;
+        compartir = true;
         break;
 
       case 'trayecto':
@@ -467,6 +517,8 @@ JRPG.encuentros = (function () {
     }
 
     render();
+
+    if (compartir) guardarEstadoCompartido();
   }
 
   document.addEventListener('click', function (e) {
@@ -484,6 +536,8 @@ JRPG.encuentros = (function () {
     render: render,
     valores: valores,
     nuevaPartida: nuevaPartida,
-    setMision: setMision
+    setMision: setMision,
+    getEstadoCompartido: getEstadoCompartido,
+    setEstadoCompartido: setEstadoCompartido
   };
 })();

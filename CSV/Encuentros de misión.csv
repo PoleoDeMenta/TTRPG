@@ -1,5 +1,5 @@
 ﻿ID misión,ID encuentro,Nombre del encuentro,Nota,Familia enemiga,Rango,Cantidad,Rango 2 desde,Rango 3 desde,Rango 4 desde
-A,A01,"Semijefe: Nessa, serpiente del Lago Espejo (nodo 7)",DATOS PENDIENTES: faltan los atributos de Nessa.,,,,,,
+A,A01,"Semijefe: Nessa, serpiente del Lago Espejo (nodo 7)",Encuentro provisional para probar la misión secundaria.,Árbol marchito,1,1,,, 
 A,A02,Jefe: Ancestro marchito (nodo 4),Sube de rango en la casilla 17.,Árbol marchito,1,1,6,12,17
 B,B01,Gólem de cristal (nodo 11),DATOS PENDIENTES: faltan los datos del Gólem de cristal.,,,,,,
 B,B02,"Fénix (opcional, nodo 10)",Jefe opcional difícil; el rango se elige al empezar.,Fénix ancestral,,1,,,
