@@ -15,10 +15,10 @@ SCHEMAS={
  ['ID','Nombre','Tipo','Clases permitidas','Nivel mínimo',
   'Mod. ATQ','Mod. DEF','Mod. MAG','Mod. RES',
   'Mod. D.ATQ','Mod. D.DEF','Mod. D.MAG','Mod. D.RES',
-  'Mod. fase','Notas'],
+  'Mod. fase','Mod. Crítico','Notas'],
  ['id','name','slot','allowedClasses','minLevel',
   'atq','def','mag','res','dA','dD','dM','dR',
-  'phaseMod','note']),
+  'phaseMod','critical','note']),
 'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
 'Configuracion.csv':('config',['ID','Valor JSON','Descripción'],['id','value','description']),
 'Familias.csv':('familias',['Familia','Máximo','Rango de XP'],['id','max','xpRango']),
@@ -64,6 +64,9 @@ def seed():
    rows=[dict(x,phase={1:'Muy rápida',2:'Rápida',3:'Normal',4:'Lenta'}.get(x.get('phase'),x.get('phase'))) for x in DB['classes']]
   elif key=='items':
    rows=[dict(x,slot={'arma':'Arma','armadura':'Armadura','accesorio':'Accesorio','gema':'Gema','invocacion':'Invocación'}.get(x.get('slot'),x.get('slot'))) for x in DB['items']]
+   for row in rows:
+    if isinstance(row.get('critical'),list):
+     row['critical']=';'.join(str(v) for v in row['critical'])
   elif key=='jefes': rows=[x for x in DB['enemigos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
   elif key=='enemigos': rows=[x for x in DB['enemigos'] if not next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
   elif key=='ataques_jefes': rows=[x for x in DB['mazos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
@@ -155,6 +158,23 @@ def convert():
    for v in str(item.get('allowedClasses') or '').split(';')
    if v.strip()
   ]
+
+  # Modificadores de crítico: valores adicionales separados por punto y coma.
+  raw_critical = str(item.get('critical') or '').strip()
+  if raw_critical:
+   try:
+    critical_values = [int(v.strip()) for v in raw_critical.split(';')]
+   except ValueError:
+    raise ValueError(
+     f"El objeto {item.get('name')}: Mod. Crítico debe contener números enteros separados por ';'."
+    )
+   if any(v < 1 for v in critical_values):
+    raise ValueError(
+     f"El objeto {item.get('name')}: los valores de Mod. Crítico deben ser mayores que cero."
+    )
+   item['critical'] = critical_values
+  else:
+   item.pop('critical', None)
 
   nivel = str(item.get('minLevel') or '').strip()
   if nivel and (not nivel.isdigit() or int(nivel) not in (1, 2, 3)):

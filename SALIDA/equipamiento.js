@@ -2,143 +2,6 @@
 window.DB = window.DB || {};
 DB.items = [
   {
-    "id": "w1",
-    "name": "Daga de cobre",
-    "slot": "arma",
-    "allowedClasses": [
-      "pícaro",
-      "mago"
-    ],
-    "minLevel": 1,
-    "atq": 1,
-    "note": "Daga básica para caza menor."
-  },
-  {
-    "id": "w2",
-    "name": "Espada de cobre",
-    "slot": "arma",
-    "allowedClasses": [
-      "guerrero"
-    ],
-    "minLevel": 1,
-    "atq": 2,
-    "note": "Espada de aprendiz de guerrero."
-  },
-  {
-    "id": "w3",
-    "name": "Grimorio de iniciado",
-    "slot": "arma",
-    "allowedClasses": [
-      "mago"
-    ],
-    "minLevel": 1,
-    "mag": 2,
-    "note": "Grimorio de magia básica."
-  },
-  {
-    "id": "w4",
-    "name": "Arco de madera",
-    "slot": "arma",
-    "allowedClasses": [
-      "pícaro"
-    ],
-    "minLevel": 1,
-    "atq": 1,
-    "note": "Arco común de madera."
-  },
-  {
-    "id": "w5",
-    "name": "Hacha de hierro",
-    "slot": "arma",
-    "allowedClasses": [
-      "guerrero"
-    ],
-    "minLevel": 2,
-    "atq": 5,
-    "phaseMod": -1,
-    "note": "Hacha pesada que golpea con fuerza"
-  },
-  {
-    "id": "w6",
-    "name": "Lanza de madera",
-    "slot": "arma",
-    "allowedClasses": [
-      "guerrero"
-    ],
-    "minLevel": 1,
-    "atq": 2,
-    "note": "Lanza de practica que permite golpear a enemigos alejados."
-  },
-  {
-    "id": "w7",
-    "name": "Nudillera de hierro",
-    "slot": "arma",
-    "allowedClasses": [
-      "monje"
-    ],
-    "minLevel": 1,
-    "atq": 3,
-    "note": "Nudillera tosca hecha de hierro puro."
-  },
-  {
-    "id": "r1",
-    "name": "Túnica de aprendiz",
-    "slot": "armadura",
-    "allowedClasses": [
-      "mago"
-    ],
-    "minLevel": 1,
-    "res": 1,
-    "note": "Túnica idonea para iniciados en magia."
-  },
-  {
-    "id": "r2",
-    "name": "Chaleco pesado",
-    "slot": "armadura",
-    "allowedClasses": [
-      "guerrero"
-    ],
-    "minLevel": 1,
-    "def": 2,
-    "note": "Resistente a golpes pesados menores."
-  },
-  {
-    "id": "r3",
-    "name": "Armadura pesada",
-    "slot": "armadura",
-    "allowedClasses": [
-      "guerrero"
-    ],
-    "minLevel": 2,
-    "def": 5,
-    "phaseMod": -1,
-    "note": "Ropa básica de aventurero."
-  },
-  {
-    "id": "r4",
-    "name": "Ropa de peleador",
-    "slot": "armadura",
-    "allowedClasses": [
-      "monje"
-    ],
-    "minLevel": 1,
-    "def": 1,
-    "note": "Ropajes idóneos para luchadores marciales."
-  },
-  {
-    "id": "r5",
-    "name": "Atuendo de sacerdote",
-    "slot": "armadura",
-    "allowedClasses": [
-      "sacerdote"
-    ],
-    "minLevel": 3,
-    "mag": 3,
-    "res": 5,
-    "dR": 1,
-    "note": "Ropa exclusiva del sacerdote. Mejora sus capacidades de curación."
-  },
-  {
     "id": "c1",
     "name": "Brazalete del guerrero",
     "slot": "accesorio",
@@ -165,6 +28,10 @@ DB.items = [
     "minLevel": 1,
     "atq": 4,
     "dA": -1,
+    "critical": [
+      2,
+      3
+    ],
     "note": "Aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado."
   },
   {
@@ -175,6 +42,7 @@ DB.items = [
       "pícaro"
     ],
     "minLevel": 1,
+    "atq": 3,
     "dA": 1,
     "note": "Se acopla a un arco para disparar 3 flechas a la vez."
   },
@@ -186,6 +54,18 @@ DB.items = [
     "minLevel": 1,
     "phaseMod": 1,
     "note": "Capa imbuida con el poder del viento que aumenta la velocidad del portador."
+  },
+  {
+    "id": "c6",
+    "name": "Bastón de mago",
+    "slot": "arma",
+    "allowedClasses": [
+      "mago"
+    ],
+    "minLevel": 2,
+    "atq": 1,
+    "mag": 4,
+    "note": "Bastón que permite canalizar la magia."
   },
   {
     "id": "g1",
@@ -242,6 +122,142 @@ DB.items = [
     "allowedClasses": [],
     "minLevel": 1,
     "note": "Efecto de un solo uso de la invocación 3."
+  },
+  {
+    "id": "r1",
+    "name": "Túnica de aprendiz",
+    "slot": "armadura",
+    "allowedClasses": [
+      "mago"
+    ],
+    "minLevel": 1,
+    "res": 1,
+    "note": "Túnica idonea para iniciados en magia."
+  },
+  {
+    "id": "r2",
+    "name": "Chaleco pesado",
+    "slot": "armadura",
+    "allowedClasses": [
+      "guerrero"
+    ],
+    "minLevel": 1,
+    "def": 2,
+    "note": "Resistente a golpes pesados menores."
+  },
+  {
+    "id": "r3",
+    "name": "Armadura pesada",
+    "slot": "armadura",
+    "allowedClasses": [
+      "guerrero"
+    ],
+    "minLevel": 2,
+    "def": 5,
+    "phaseMod": -1,
+    "note": "Armadura pesada que ofrece gran resistencia física."
+  },
+  {
+    "id": "r4",
+    "name": "Ropa de peleador",
+    "slot": "armadura",
+    "allowedClasses": [
+      "monje"
+    ],
+    "minLevel": 1,
+    "def": 1,
+    "note": "Ropajes idóneos para luchadores marciales."
+  },
+  {
+    "id": "r5",
+    "name": "Ropa de caza",
+    "slot": "armadura",
+    "allowedClasses": [
+      "pícaro"
+    ],
+    "minLevel": 1,
+    "def": 2,
+    "res": 1,
+    "note": "Ropa usada por cazadores del bosque."
+  },
+  {
+    "id": "w1",
+    "name": "Daga de cobre",
+    "slot": "arma",
+    "allowedClasses": [
+      "pícaro",
+      "mago"
+    ],
+    "minLevel": 1,
+    "atq": 1,
+    "note": "Daga básica para caza menor."
+  },
+  {
+    "id": "w2",
+    "name": "Espada de cobre",
+    "slot": "arma",
+    "allowedClasses": [
+      "guerrero"
+    ],
+    "minLevel": 1,
+    "atq": 3,
+    "note": "Espada de aprendiz de guerrero."
+  },
+  {
+    "id": "w3",
+    "name": "Grimorio de iniciado",
+    "slot": "arma",
+    "allowedClasses": [
+      "mago"
+    ],
+    "minLevel": 1,
+    "mag": 2,
+    "note": "Grimorio de magia básica."
+  },
+  {
+    "id": "w4",
+    "name": "Arco de madera",
+    "slot": "arma",
+    "allowedClasses": [
+      "pícaro"
+    ],
+    "minLevel": 1,
+    "atq": 1,
+    "note": "Arco común de madera."
+  },
+  {
+    "id": "w5",
+    "name": "Puño desnudo",
+    "slot": "arma",
+    "allowedClasses": [
+      "monje"
+    ],
+    "minLevel": 1,
+    "atq": 2,
+    "dA": 1,
+    "note": "Forma clásica de pelea cuerpo a cuerpo de los artistas marciales."
+  },
+  {
+    "id": "w6",
+    "name": "Lanza de madera",
+    "slot": "arma",
+    "allowedClasses": [
+      "guerrero"
+    ],
+    "minLevel": 1,
+    "atq": 2,
+    "note": "Lanza de practica que permite golpear a enemigos alejados."
+  },
+  {
+    "id": "w7",
+    "name": "Nudillera de hierro",
+    "slot": "arma",
+    "allowedClasses": [
+      "monje"
+    ],
+    "minLevel": 1,
+    "atq": 3,
+    "note": "Nudillera tosca hecha de hierro puro."
   }
 ];
 

@@ -63,7 +63,7 @@ JRPG.seleccion = (function () {
         '<div>' +
           '<div class="label">PREPARACIÓN DE PARTIDA</div>' +
           '<h2>Selección de héroes</h2>' +
-          '<p class="muted small">Cada jugador puede reservar uno o varios héroes.</p>' +
+          '<p class="muted small">Cada jugador puede elegir uno o varios héroes.</p>' +
         '</div>';
 
     heroes.forEach(function (hero) {
@@ -100,7 +100,7 @@ JRPG.seleccion = (function () {
         html +=
           '<button class="btn gold" data-hero-action="claim" data-hero="' +
           esc(hero.hero_key) + '"' + (busy ? ' disabled' : '') +
-          '>Reservar</button>';
+          '>Elegir</button>';
 
       } else {
         html += '<span class="chip">Reservado</span>';

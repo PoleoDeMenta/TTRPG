@@ -1,3 +1,4 @@
+
 [hidden]{display:none!important}
 /* Layout: una columna en móvil (héroes, ficha general, clase, estados, habilidades, equipo); dos columnas desde 820px. */
 :root{
@@ -28,6 +29,34 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .btn.dark{background:var(--bg)}
 .btn.ghost{background:transparent}
 
+/* Botones de control cuadrados. */
+.stepper>.btn,
+.btnrow>.btn,
+.state .stepper>.btn,
+.tile .btn{
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  flex:0 0 44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:9px;
+}
+
+/* Botones pequeños de atributos, dados y crítico. */
+.tile .btn{
+  width:32px;
+  height:32px;
+  min-width:32px;
+  min-height:32px;
+  flex:0 0 32px;
+  padding:0!important;
+  border-radius:7px;
+}
+
 .heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .hbtn{min-height:60px;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:1px;min-width:0}
 .hbtn[aria-pressed="true"]{border:2px solid var(--gold);background:#262c40;padding:7px 9px}
@@ -50,7 +79,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .bar{height:10px;border-radius:6px;background:var(--bg);overflow:hidden}
 .bar i{display:block;height:100%}
 .btnrow{display:flex;gap:6px}
-.btnrow .btn{flex:1;padding:0 6px}
+.btnrow .btn{flex:0 0 44px;padding:0}
 
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -79,6 +108,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
 .chip.mod{border-color:var(--mod);color:var(--mod)}
+.chip.low{border-color:var(--low);color:var(--low)}
 .chip.cool{border-color:var(--gold);color:var(--gold)}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .state{background:var(--panel2);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}

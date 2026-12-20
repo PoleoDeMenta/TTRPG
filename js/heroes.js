@@ -20,11 +20,11 @@
   var remoteActions = [];
   var actionChannel = null;
   var combatModifiers = {
-  J1: [],
-  J2: [],
-  J3: [],
-  J4: []
-};
+    J1: [],
+    J2: [],
+    J3: [],
+    J4: []
+  };
 
   function initial(){
     return {
@@ -128,7 +128,7 @@
     });
   }
 
-    function calc(h){
+  function calc(h){
     var c=cls(h.classId), b={atq:0,def:0,mag:0,res:0,dA:0,dD:0,dM:0,dR:0}, k;
     SLOTS.forEach(function(sl){
       var it=item(h.equip[sl.id]);
@@ -150,11 +150,11 @@
 
     var ph=c.phase;
 
-// Modificadores de fase del equipo.
-SLOTS.forEach(function(sl){
-  var it=item(h.equip[sl.id]);
-  if(it) ph-=Number(it.phaseMod)||0;
-});
+    // Modificadores de fase del equipo.
+    SLOTS.forEach(function(sl){
+      var it=item(h.equip[sl.id]);
+      if(it) ph-=Number(it.phaseMod)||0;
+    });
     (h.states||[]).forEach(function(s){
       if(s.id==='prisa') ph-=1;
       if(s.id==='freno') ph+=1;
@@ -165,8 +165,20 @@ SLOTS.forEach(function(sl){
 
   function itemChips(it){
     var out=[];
-    ATTRS.forEach(function(a){if(it[a[1]]) out.push(a[0]+' '+sg(it[a[1]]));});
-    DICE.forEach(function(d){if(it[d[0]]) out.push(d[2]+' '+sg(it[d[0]]));});
+    ATTRS.forEach(function(a){
+      if(it[a[1]]) out.push({text:a[0]+' '+sg(it[a[1]]),mod:it[a[1]]>0,low:it[a[1]]<0});
+    });
+    DICE.forEach(function(d){
+      if(it[d[0]]) out.push({text:d[2]+' '+sg(it[d[0]]),mod:it[d[0]]>0,low:it[d[0]]<0});
+    });
+    if(it.phaseMod) out.push({text:'FASE '+sg(it.phaseMod),mod:it.phaseMod>0,low:it.phaseMod<0});
+
+    if(Array.isArray(it.critical)&&it.critical.length){
+      out.push({text:'Crítico '+it.critical.join(', '),mod:true,low:false});
+    }else if(it.critical!==undefined&&it.critical!==null&&it.critical!==''){
+      out.push({text:'Crítico '+it.critical,mod:true,low:false});
+    }
+
     return out;
   }
 
@@ -198,7 +210,10 @@ SLOTS.forEach(function(sl){
   function chipsHtml(arr,mod){
     if(!arr.length) return '';
     return '<div class="chips">'+arr.map(function(t){
-      return '<span class="chip'+(mod?' mod':'')+'">'+esc(t)+'</span>';
+      if(typeof t==='string'){
+        return '<span class="chip'+(mod?' mod':'')+'">'+esc(t)+'</span>';
+      }
+      return '<span class="chip'+(t.mod?' mod':t.low?' low':'')+'">'+esc(t.text)+'</span>';
     }).join('')+'</div>';
   }
 
@@ -345,116 +360,116 @@ SLOTS.forEach(function(sl){
   }
 
   async function loadRemote(){
-  if(!SESSION||!supabase) return;
+    if(!SESSION||!supabase) return;
 
-  try{
-    var results=await Promise.all([
-      supabase.from('jrpg_heroes')
-        .select('hero_key, display_name, assigned_player_id, hero_data')
-        .eq('game_id',SESSION.gameId),
-      supabase.from('jrpg_players')
-        .select('id, display_name, role')
-        .eq('game_id',SESSION.gameId),
-      supabase.from('jrpg_actions')
-        .select('hero_key, skill_id, status')
-        .eq('game_id',SESSION.gameId)
-    ]);
+    try{
+      var results=await Promise.all([
+        supabase.from('jrpg_heroes')
+          .select('hero_key, display_name, assigned_player_id, hero_data')
+          .eq('game_id',SESSION.gameId),
+        supabase.from('jrpg_players')
+          .select('id, display_name, role')
+          .eq('game_id',SESSION.gameId),
+        supabase.from('jrpg_actions')
+          .select('hero_key, skill_id, status')
+          .eq('game_id',SESSION.gameId)
+      ]);
 
-    if(results[0].error) throw results[0].error;
-    if(results[1].error) throw results[1].error;
-    if(results[2].error) throw results[2].error;
+      if(results[0].error) throw results[0].error;
+      if(results[1].error) throw results[1].error;
+      if(results[2].error) throw results[2].error;
 
-    remoteRows=results[0].data||[];
-    remotePlayers=results[1].data||[];
-    remoteActions=results[2].data||[];
+      remoteRows=results[0].data||[];
+      remotePlayers=results[1].data||[];
+      remoteActions=results[2].data||[];
 
-    remoteRows.forEach(function(row){
-      var index=parseInt(String(row.hero_key).replace('J',''),10)-1;
-      if(index<0||index>3) return;
+      remoteRows.forEach(function(row){
+        var index=parseInt(String(row.hero_key).replace('J',''),10)-1;
+        if(index<0||index>3) return;
 
-      var incoming=normaliseHero(row.hero_data,index,row.display_name);
-      if(remoteSaving[row.hero_key]) return;
+        var incoming=normaliseHero(row.hero_data,index,row.display_name);
+        if(remoteSaving[row.hero_key]) return;
 
-      if(JSON.stringify(heroData(S.heroes[index]))!==JSON.stringify(heroData(incoming))){
-        S.heroes[index]=incoming;
+        if(JSON.stringify(heroData(S.heroes[index]))!==JSON.stringify(heroData(incoming))){
+          S.heroes[index]=incoming;
+        }
+      });
+
+      var visible=visibleIndexes();
+      if(visible.length&&!visible.includes(S.sel)) S.sel=visible[0];
+
+      remoteReady=true;
+
+      // No redibujar la ficha mientras se está editando el nombre.
+      if(document.activeElement.id!=='hname'){
+        render();
       }
-    });
-
-    var visible=visibleIndexes();
-    if(visible.length&&!visible.includes(S.sel)) S.sel=visible[0];
-
-    remoteReady=true;
-
-    // No redibujar la ficha mientras se está editando el nombre.
-    if(document.activeElement.id!=='hname'){
-      render();
+    }catch(error){
+      console.error('Error cargando héroes:',error.message||error);
     }
-  }catch(error){
-    console.error('Error cargando héroes:',error.message||error);
   }
-}
 
   function mount(session){
-  SESSION=session;
-  remoteReady=false;
+    SESSION=session;
+    remoteReady=false;
 
-  if(channel){
-    supabase.removeChannel(channel);
-    channel=null;
+    if(channel){
+      supabase.removeChannel(channel);
+      channel=null;
+    }
+
+    if(actionChannel){
+      supabase.removeChannel(actionChannel);
+      actionChannel=null;
+    }
+
+    loadRemote();
+    loadCombatModifiers();
+
+    channel=supabase
+      .channel('jrpg-heroes-'+session.gameId)
+      .on('postgres_changes',{
+        event:'*',
+        schema:'public',
+        table:'jrpg_heroes',
+        filter:'game_id=eq.'+session.gameId
+      },function(){
+        loadRemote();
+      })
+      .on('postgres_changes',{
+        event:'*',
+        schema:'public',
+        table:'jrpg_players',
+        filter:'game_id=eq.'+session.gameId
+      },function(){
+        loadRemote();
+      })
+      .on('postgres_changes',{
+        event:'UPDATE',
+        schema:'public',
+        table:'jrpg_games',
+        filter:'id=eq.'+session.gameId
+      },function(){
+        loadCombatModifiers();
+      })
+      .subscribe(function(status,error){
+        console.log('Realtime héroes:',status,error||'');
+      });
+
+    actionChannel=supabase
+      .channel('jrpg-hero-actions-'+session.gameId)
+      .on('postgres_changes',{
+        event:'*',
+        schema:'public',
+        table:'jrpg_actions',
+        filter:'game_id=eq.'+session.gameId
+      },function(){
+        loadRemote();
+      })
+      .subscribe(function(status,error){
+        console.log('Realtime acciones héroes:',status,error||'');
+      });
   }
-
-  if(actionChannel){
-    supabase.removeChannel(actionChannel);
-    actionChannel=null;
-  }
-
-  loadRemote();
-  loadCombatModifiers();
-
-  channel=supabase
-    .channel('jrpg-heroes-'+session.gameId)
-    .on('postgres_changes',{
-      event:'*',
-      schema:'public',
-      table:'jrpg_heroes',
-      filter:'game_id=eq.'+session.gameId
-    },function(){
-      loadRemote();
-    })
-    .on('postgres_changes',{
-      event:'*',
-      schema:'public',
-      table:'jrpg_players',
-      filter:'game_id=eq.'+session.gameId
-    },function(){
-      loadRemote();
-    })
-    .on('postgres_changes',{
-      event:'UPDATE',
-      schema:'public',
-      table:'jrpg_games',
-      filter:'id=eq.'+session.gameId
-    },function(){
-      loadCombatModifiers();
-    })
-    .subscribe(function(status,error){
-      console.log('Realtime héroes:',status,error||'');
-    });
-
-  actionChannel=supabase
-    .channel('jrpg-hero-actions-'+session.gameId)
-    .on('postgres_changes',{
-      event:'*',
-      schema:'public',
-      table:'jrpg_actions',
-      filter:'game_id=eq.'+session.gameId
-    },function(){
-      loadRemote();
-    })
-    .subscribe(function(status,error){
-      console.log('Realtime acciones héroes:',status,error||'');
-    });
-}
 
   function renderEmptyAccess(){
     $('heroes').innerHTML='';
@@ -520,8 +535,6 @@ SLOTS.forEach(function(sl){
       '</div></div>';
   }
 
-
-
   function renderClase(){
     var h=hero(), c=cls(h.classId);
 
@@ -544,14 +557,16 @@ SLOTS.forEach(function(sl){
       },0);
     }
 
-    function modButton(stat,amount){
-      var active=totalMod(stat);
-      var selected=(amount>0&&active>0)||(amount<0&&active<0);
-      return '<button class="btn '+(selected?'gold':'ghost')+'" '+
-        'data-act="adjustMod" data-stat="'+stat+'" data-amount="'+amount+'" '+
-        'style="min-width:30px;padding:3px 9px">'+
-        (amount>0?'+':'−')+'</button>';
-    }
+    function modButton(stat,amount,small){
+  var active=totalMod(stat);
+  var selected=(amount>0&&active>0)||(amount<0&&active<0);
+  var smallStyle='width:24px;height:24px;min-width:24px;min-height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;line-height:1';
+
+  return '<button class="btn '+(selected?'gold':'ghost')+'" '+
+    'data-act="adjustMod" data-stat="'+stat+'" data-amount="'+amount+'" '+
+    'style="'+(small?smallStyle:'min-width:30px;padding:3px 9px')+'">'+
+    (amount>0?'+':'−')+'</button>';
+}
 
     var attrs=ATTRS.map(function(a){
       var base=c[a[1]], bn=r.b[a[1]], tot=Math.max(0,base+bn);
@@ -575,6 +590,45 @@ SLOTS.forEach(function(sl){
         '</div></div>';
     }).join('');
 
+    // Crítico: valor base 1 + modificadores del equipo.
+    var criticalEquipment=[];
+    SLOTS.forEach(function(sl){
+      var it=item(h.equip[sl.id]);
+      if(!it||it.critical===undefined||it.critical===null||it.critical==='') return;
+
+      var values=Array.isArray(it.critical)
+        ?it.critical
+        :String(it.critical).split(';');
+
+      values.forEach(function(value){
+        var n=Number(value);
+        if(Number.isFinite(n)&&n>1&&criticalEquipment.indexOf(n)<0){
+          criticalEquipment.push(n);
+        }
+      });
+    });
+
+    criticalEquipment.sort(function(a,b){return a-b;});
+
+    var criticalMod=totalMod('critical');
+    var criticalValues=[1].concat(criticalEquipment);
+
+    // Los ajustes manuales añaden críticos consecutivos.
+    if(criticalMod>0){
+      for(var ci=0;ci<criticalMod;ci++){
+        criticalValues.push(Math.max.apply(null,criticalValues)+1);
+      }
+    }
+
+    criticalValues.sort(function(a,b){return a-b;});
+
+    var criticalHtml=
+      '<span>Dados por tirada · '+
+      '<span class="'+(criticalEquipment.length||criticalMod!==0?'mod':'')+'">Crítico '+criticalValues.join(', ')+'</span></span>'+
+      '<span style="float:right;display:flex;gap:5px">'+
+      modButton('critical',-1,true)+
+      modButton('critical',1,true)+
+      '</span>';
     $('clase').innerHTML=
       '<div class="row"><div><h2>Clase</h2><div class="cls-name">'+esc(c.name)+'</div>'+
       '<div class="muted small">'+esc(classLine(c))+'</div></div>'+
@@ -584,11 +638,9 @@ SLOTS.forEach(function(sl){
       '<div class="label">Fase y movimiento</div><div class="grid2">'+
       '<div class="tile"><span class="k">FASE</span><span class="v txt'+tone(c.phase-r.ph)+'">'+PHASES[r.ph-1]+'</span><span class="s">base '+PHASES[c.phase-1]+'</span></div>'+
       '<div class="tile"><span class="k">MOVIMIENTO</span><span class="v'+tone(mvD)+'">'+MOVE[r.ph-1]+'</span><span class="s">'+sub(MOVE[c.phase-1],mvD)+'</span></div></div>'+
-      '<div class="label">Dados por tirada</div><div class="grid4">'+dice+'</div>'+
+      '<div class="label">'+criticalHtml+'</div><div class="grid4">'+dice+'</div>'+
       '<div class="legend"><span><i class="up"></i>Valor incrementado</span><span><i class="down"></i>Valor disminuido</span></div>';
   }
-
-
 
   function renderEstados(){
     var h=hero(), full=h.states.length>=MAXST;
@@ -608,38 +660,38 @@ SLOTS.forEach(function(sl){
   }
 
   function renderHabilidades(){
-  var h=hero(), c=cls(h.classId);
-  var heroKey='J'+(S.heroes.indexOf(h)+1);
+    var h=hero(), c=cls(h.classId);
+    var heroKey='J'+(S.heroes.indexOf(h)+1);
 
-  $('habilidades').innerHTML='<h2>Habilidades equipadas</h2>'+
-    (actionNotice?'<p class="muted">'+esc(actionNotice)+'</p>':'')+
-    (!c?'<p class="muted">Elige primero una clase para aprender habilidades.</p>':'')+
-    h.skills.map(function(id,i){
-      var s=skill(id), left=(h.cd&&h.cd[i])||0;
-      var charging=remoteActions.some(function(a){
-        return a.hero_key===heroKey&&
-          a.skill_id===id&&
-          a.status==='charging';
-      });
+    $('habilidades').innerHTML='<h2>Habilidades equipadas</h2>'+
+      (actionNotice?'<p class="muted">'+esc(actionNotice)+'</p>':'')+
+      (!c?'<p class="muted">Elige primero una clase para aprender habilidades.</p>':'')+
+      h.skills.map(function(id,i){
+        var s=skill(id), left=(h.cd&&h.cd[i])||0;
+        var charging=remoteActions.some(function(a){
+          return a.hero_key===heroKey&&
+            a.skill_id===id&&
+            a.status==='charging';
+        });
 
-      var action='';
-      if(s&&SESSION&&!isDirector()){
-        action='<button class="btn gold" data-act="prepareSkill" data-a="'+i+'"'+(left||charging?' disabled':'')+'>Preparar acción</button>';
-      }else if(s&&!SESSION){
-        action='<button class="btn gold" data-act="useSkill" data-a="'+i+'">Usada</button>';
-      }
+        var action='';
+        if(s&&SESSION&&!isDirector()){
+          action='<button class="btn gold" data-act="prepareSkill" data-a="'+i+'"'+(left||charging?' disabled':'')+'>Preparar acción</button>';
+        }else if(s&&!SESSION){
+          action='<button class="btn gold" data-act="useSkill" data-a="'+i+'">Usada</button>';
+        }
 
-      return '<div class="item"><div style="display:flex;gap:10px;flex:1 1 200px;min-width:0"><span class="badge">'+(i+1)+'</span>'+
-        '<div class="body"><span class="t">'+(s?esc(s.name):'Ranura vacía')+'</span>'+
-        '<span class="small" style="color:var(--gold)">'+(s?esc(skillMeta(s)):'Sin habilidad')+'</span>'+
-        '<span class="muted">'+(s?esc(s.note):'Elige una habilidad de la base de datos.')+'</span>'+
-        (s?chipsHtml(skillChips(s),false)+(charging?'<div class="chips"><span class="chip cool">En carga</span></div>':(left?'<div class="chips"><span class="chip cool">En recarga · '+left+(left===1?' ronda':' rondas')+'</span></div>':'')):'')+
-        '</div></div>'+
-        '<div class="acts">'+action+
-        (c?'<button class="btn dark" data-act="pickSkill" data-a="'+i+'">Cambiar</button>'+
-        (s?'<button class="btn dark" data-act="clrSkill" data-a="'+i+'">Quitar</button>':''):'')+'</div></div>';
-    }).join('');
-}
+        return '<div class="item"><div style="display:flex;gap:10px;flex:1 1 200px;min-width:0"><span class="badge">'+(i+1)+'</span>'+
+          '<div class="body"><span class="t">'+(s?esc(s.name):'Ranura vacía')+'</span>'+
+          '<span class="small" style="color:var(--gold)">'+(s?esc(skillMeta(s)):'Sin habilidad')+'</span>'+
+          '<span class="muted">'+(s?esc(s.note):'Elige una habilidad de la base de datos.')+'</span>'+
+          (s?chipsHtml(skillChips(s),false)+(charging?'<div class="chips"><span class="chip cool">En carga</span></div>':(left?'<div class="chips"><span class="chip cool">En recarga · '+left+(left===1?' ronda':' rondas')+'</span></div>':'')):'')+
+          '</div></div>'+
+          '<div class="acts">'+action+
+          (c?'<button class="btn dark" data-act="pickSkill" data-a="'+i+'">Cambiar</button>'+
+          (s?'<button class="btn dark" data-act="clrSkill" data-a="'+i+'">Quitar</button>':''):'')+'</div></div>';
+      }).join('');
+  }
 
   function renderEquipo(){
     var h=hero(), c=cls(h.classId);
@@ -749,53 +801,53 @@ SLOTS.forEach(function(sl){
     if(rb) rb.textContent=resetArmed?'¿Seguro? Pulsa otra vez':'Restaurar héroes de ejemplo';
     save();
   }
-async function prepareSkill(slot){
-  var h=hero();
-  var id=h.skills[slot];
-  var s=skill(id);
 
+  async function prepareSkill(slot){
+    var h=hero();
+    var id=h.skills[slot];
+    var s=skill(id);
 
-  if(!s||!SESSION||isDirector()) return;
+    if(!s||!SESSION||isDirector()) return;
 
-  if((h.cd[slot]||0)>0){
-    actionNotice='Esta habilidad todavía está en recarga.';
+    if((h.cd[slot]||0)>0){
+      actionNotice='Esta habilidad todavía está en recarga.';
+      render();
+      return;
+    }
+
+    actionNotice='Enviando acción...';
     render();
-    return;
+
+    try{
+      var game=await supabase.from('jrpg_games')
+        .select('combat_round')
+        .eq('id',SESSION.gameId)
+        .single();
+
+      if(game.error) throw game.error;
+
+      var result=await supabase.rpc('jrpg_save_action',{
+        p_game_id:SESSION.gameId,
+        p_hero_key:'J'+(S.heroes.indexOf(h)+1),
+        p_round:game.data.combat_round,
+        p_action_type:s.charged?'charged':'skill',
+        p_skill_id:id,
+        p_target:''
+      });
+
+      if(result.error) throw result.error;
+
+      actionNotice=s.charged
+        ?'Habilidad cargada preparada. Esperando al director.'
+        :'Acción preparada. Esperando al director.';
+    }catch(error){
+      console.error('Error preparando acción:',error);
+      actionNotice='No se pudo preparar la acción: '+(error.message||error);
+    }
+
+    render();
   }
 
-
-  actionNotice='Enviando acción...';
-  render();
-
-  try{
-    var game=await supabase.from('jrpg_games')
-      .select('combat_round')
-      .eq('id',SESSION.gameId)
-      .single();
-
-    if(game.error) throw game.error;
-
-    var result=await supabase.rpc('jrpg_save_action',{
-      p_game_id:SESSION.gameId,
-      p_hero_key:'J'+(S.heroes.indexOf(h)+1),
-      p_round:game.data.combat_round,
-      p_action_type:s.charged?'charged':'skill',
-      p_skill_id:id,
-      p_target:''
-    });
-
-    if(result.error) throw result.error;
-
-    actionNotice=s.charged
-      ?'Habilidad cargada preparada. Esperando al director.'
-      :'Acción preparada. Esperando al director.';
-  }catch(error){
-    console.error('Error preparando acción:',error);
-    actionNotice='No se pudo preparar la acción: '+(error.message||error);
-  }
-
-  render();
-}
   function act(a,x,y){
     var h=hero();
     if(!h) return;
@@ -827,8 +879,8 @@ async function prepareSkill(slot){
         picker={type:'start'};
         break;
       case 'prepareSkill':
-  prepareSkill(+x);
-  return;  
+        prepareSkill(+x);
+        return;
       case 'useSkill':
         if(h.skills[+x]){h.cd[+x]=skill(h.skills[+x]).cd;changed=true;}
         break;
@@ -921,7 +973,7 @@ async function prepareSkill(slot){
     if(changed) saveRemote(h);
   }
 
-    document.addEventListener('click',function(e){
+  document.addEventListener('click',function(e){
     var b=e.target.closest('[data-act]');
     if(b&&!b.disabled){
       var action=b.getAttribute('data-act');
@@ -938,6 +990,42 @@ async function prepareSkill(slot){
         combatModifiers[heroKey]=combatModifiers[heroKey]||[];
 
         var mods=combatModifiers[heroKey];
+
+        // El crítico solo admite ajustes manuales positivos.
+        // El mínimo siempre es 1 y el equipo no se modifica.
+        if(stat==='critical'){
+          var existingCritical=mods.filter(function(m){
+            return m.stat==='critical';
+          })[0];
+
+          var currentCritical=existingCritical
+            ?Math.max(0,Number(existingCritical.amount)||0)
+            :0;
+
+          var nextCritical=Math.max(0,currentCritical+amount);
+
+          if(existingCritical){
+            if(nextCritical===0){
+              combatModifiers[heroKey]=mods.filter(function(m){
+                return m.stat!=='critical';
+              });
+            }else{
+              existingCritical.amount=nextCritical;
+            }
+          }else if(nextCritical>0){
+            mods.push({
+              id:String(Date.now()),
+              name:'Ajuste manual',
+              stat:'critical',
+              amount:nextCritical
+            });
+          }
+
+          render();
+          saveCombatModifiers(h);
+          return;
+        }
+
         var existing=mods.filter(function(m){
           return m.stat===stat;
         })[0];

@@ -119,7 +119,7 @@ JRPG.app = (function () {
 
       '<div class="field">' +
         '<label class="label" for="player-name">Tu nombre</label>' +
-        '<input id="player-name" maxlength="30" autocomplete="off" placeholder="¿Cómo te llamas en la partida?">' +
+        '<input id="player-name" maxlength="30" autocomplete="off" placeholder="¿Quién eres?">' +
       '</div>' +
 
       '<div id="auth-error" class="muted small" style="color:var(--danger);margin-top:10px"></div>' +
