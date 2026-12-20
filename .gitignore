@@ -1,0 +1,13 @@
+# Copias de seguridad locales
+COPIAS_SEGURIDAD/
+
+# Archivos generados por el conversor
+SALIDA/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+
+# Configuración local de editores
+.vscode/
+.idea/
