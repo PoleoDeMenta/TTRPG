@@ -40,6 +40,11 @@ DB.familias = [
     "id": "Árbol marchito",
     "max": 1,
     "xpRango": 4
+  },
+  {
+    "id": "Serpiente Hessa",
+    "max": 1,
+    "xpRango": 4
   }
 ];
 
@@ -575,6 +580,82 @@ DB.enemigos = [
     "resiste": "Rayo",
     "absorbe": "Tierra",
     "inmune": ""
+  },
+  {
+    "familia": "Serpiente Hessa",
+    "nombre": "Hessa I",
+    "rango": 1,
+    "fase": "Rápida",
+    "ps": 35,
+    "atq": 5,
+    "def": 8,
+    "mag": 11,
+    "res": 10,
+    "dA": 2,
+    "dD": 1,
+    "dM": 4,
+    "dR": 3,
+    "debil": "Rayo",
+    "resiste": "Fuego; Hielo",
+    "absorbe": "Agua",
+    "inmune": ""
+  },
+  {
+    "familia": "Serpiente Hessa",
+    "nombre": "Hessa II",
+    "rango": 2,
+    "fase": "Rápida",
+    "ps": 52,
+    "atq": 6,
+    "def": 9,
+    "mag": 12,
+    "res": 11,
+    "dA": 2,
+    "dD": 2,
+    "dM": 5,
+    "dR": 4,
+    "debil": "Rayo",
+    "resiste": "Fuego; Hielo",
+    "absorbe": "Agua",
+    "inmune": ""
+  },
+  {
+    "familia": "Serpiente Hessa",
+    "nombre": "Hessa III",
+    "rango": 3,
+    "fase": "Rápida",
+    "ps": 68,
+    "atq": 7,
+    "def": 10,
+    "mag": 14,
+    "res": 12,
+    "dA": 3,
+    "dD": 2,
+    "dM": 5,
+    "dR": 4,
+    "debil": "Rayo",
+    "resiste": "Fuego; Hielo",
+    "absorbe": "Agua",
+    "inmune": ""
+  },
+  {
+    "familia": "Serpiente Hessa",
+    "nombre": "Hessa IV",
+    "rango": 4,
+    "fase": "Rápida",
+    "ps": 90,
+    "atq": 8,
+    "def": 11,
+    "mag": 16,
+    "res": 13,
+    "dA": 3,
+    "dD": 3,
+    "dM": 6,
+    "dR": 5,
+    "debil": "Rayo",
+    "resiste": "Fuego; Hielo",
+    "absorbe": "Agua",
+    "inmune": ""
   }
 ];
 
@@ -833,6 +914,70 @@ DB.mazos = [
       1,
       1,
       1
+    ]
+  },
+  {
+    "familia": "Serpiente Hessa",
+    "d10": "1-4",
+    "ataque": "Enfurecimiento",
+    "tipo": "Físico",
+    "objetivo": "Se mueve hasta el héroe más cercano y ataca",
+    "alcance": 1,
+    "dados": "ATQ",
+    "efecto": "Ataque físico a un héroe",
+    "extra": [
+      1,
+      1,
+      2,
+      2
+    ]
+  },
+  {
+    "familia": "Serpiente Hessa",
+    "d10": "5-7",
+    "ataque": "Vaho congelante",
+    "tipo": "Mágico",
+    "objetivo": "Héroe a 2 casillas o menos",
+    "alcance": 2,
+    "dados": "MAG",
+    "efecto": "Con 1 éxito neto o más: Congelación = nº de éxitos",
+    "extra": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "familia": "Serpiente Hessa",
+    "d10": "8-9",
+    "ataque": "Remolino",
+    "tipo": "Mágico",
+    "objetivo": "Héroe a 3 casillas o menos",
+    "alcance": 3,
+    "dados": "MAG",
+    "efecto": "Atrapa a un enemigo y lo impide moverse durante dos rondas.",
+    "extra": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "familia": "Serpiente Hessa",
+    "d10": "10",
+    "ataque": "Tsunami",
+    "tipo": "Mágico",
+    "objetivo": "Todos los héroes a 3 casillas o menos",
+    "alcance": 3,
+    "dados": "MAG",
+    "efecto": "Golpea a todos los héroes a su alcance",
+    "extra": [
+      -1,
+      -1,
+      -1,
+      -1
     ]
   }
 ];

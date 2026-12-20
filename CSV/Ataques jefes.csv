@@ -3,3 +3,7 @@ Fénix ancestral,1-4,Garra ardiente,Físico,Se mueve hasta el héroe más cercan
 Fénix ancestral,5-7,Lluvia de plumas,Mágico,Héroe con menos PS,4,MAG,-1,-1,-1,-1,Con 1 éxito neto o más: Quemadura = nº de éxitos
 Fénix ancestral,8-9,Remolino de llamas,Mágico,Todos los héroes a 2 casillas o menos,2,MAG,-2,-2,-2,-2,
 Fénix ancestral,10,Llama vital,Mágico,Héroe más cercano; después se aleja hasta 3 casillas,2,MAG,1,1,1,1,Recupera 2 PS por éxito neto + 2/4/6/8 (según rango)
+Serpiente Hessa,1-4,Enfurecimiento,Físico,Se mueve hasta el héroe más cercano y ataca,1,ATQ,1,1,2,2,Ataque físico a un héroe
+Serpiente Hessa,5-7,Vaho congelante,Mágico,Héroe a 2 casillas o menos,2,MAG,1,1,1,1,Con 1 éxito neto o más: Congelación = nº de éxitos
+Serpiente Hessa,8-9,Remolino,Mágico,Héroe a 3 casillas o menos,3,MAG,1,1,1,1,Atrapa a un enemigo y lo impide moverse durante dos rondas.
+Serpiente Hessa,10,Tsunami,Mágico,Todos los héroes a 3 casillas o menos,3,MAG,-1,-1,-1,-1,Golpea a todos los héroes a su alcance

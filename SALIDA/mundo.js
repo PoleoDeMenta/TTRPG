@@ -176,14 +176,18 @@ DB.misiones = [
     "fijos": [
       {
         "id": "A01",
-        "nombre": "Semijefe: Nessa, serpiente del Lago Espejo (nodo 7)",
+        "nombre": "Semijefe: Nessa, serpiente del Lago Hessa (nodo 7)",
         "nota": "Encuentro provisional para probar la misión secundaria.",
         "enemigos": [
           {
-            "familia": "Árbol marchito",
+            "familia": "Serpiente Hessa",
             "rango": 1,
             "n": 1,
-            "rangosDesde": null
+            "rangosDesde": [
+              4,
+              8,
+              12
+            ]
           }
         ]
       },
@@ -208,16 +212,15 @@ DB.misiones = [
   },
   {
     "id": "A01",
-    "nombre": "A01 · Misión secundaria de prueba",
+    "nombre": "A01 · El misterio del lago Hessa",
     "tipo": "secundaria",
     "disponibleEn": "A",
     "tipoSecundaria": "combate",
     "idEncuentro": "A01",
     "objeto": "",
-    "descripcion": "Descripción de prueba.",
-    "objetivo": "Objetivo de prueba.",
-    "disponibleDesde": 3,
-    "limite": 5,
+    "descripcion": "El espíritu guardián del lago Hessa, la serpiente Nessa, se ha enfurecido debido a la corrupción del bosque. Debemos calmar su ira antes de que sea demasiado tarde.",
+    "objetivo": "Enfréntate y derrota a Nessa, guardián del lago.",
+    "limite": 12,
     "etapas": [],
     "fijos": []
   },

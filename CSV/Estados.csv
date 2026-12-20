@@ -7,3 +7,4 @@ sangrado,Sangrado,−1 PS al acabar su turno
 silencio,Silencio,No puede lanzar hechizos
 prisa,Prisa,Sube 1 fase (más rápido)
 freno,Freno,Baja 1 fase (más lento)
+paro,Paro,Impide moverse

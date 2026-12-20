@@ -40,6 +40,11 @@ DB.states = [
     "id": "freno",
     "name": "Freno",
     "note": "Baja 1 fase (más lento)"
+  },
+  {
+    "id": "paro",
+    "name": "Paro",
+    "note": "Impide moverse"
   }
 ];
 

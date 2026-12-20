@@ -216,6 +216,8 @@ DB.misiones = [
     "objeto": "",
     "descripcion": "Descripción de prueba.",
     "objetivo": "Objetivo de prueba.",
+    "disponibleDesde": 3,
+    "limite": 5,
     "etapas": [],
     "fijos": []
   },
