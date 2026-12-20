@@ -6,20 +6,25 @@ JRPG.info = (function () {
   var ui = JRPG.ui;
   var session = null;
   var channel = null;
-  var activeMissionId = null;
+  var missionState = {};
   var currentTab = 'mision';
+  var saving = false;
+
+  function defaultMissionId() {
+    var gen = JRPG.store.get('jrpg-gen-v1');
+    if (gen && JRPG.misiones.lista().some(function (m) {
+      return m.id === gen.mision && m.tipo !== 'secundaria';
+    })) return gen.mision;
+
+    var principal = JRPG.misiones.lista().filter(function (m) {
+      return m.tipo === 'principal';
+    })[0];
+
+    return principal ? principal.id : JRPG.misiones.lista()[0].id;
+  }
 
   function missionActual() {
-    var id = activeMissionId;
-
-    // Mientras no se haya establecido una misión compartida,
-    // se utiliza la selección actual del generador.
-    if (!id) {
-      var gen = JRPG.store.get('jrpg-gen-v1');
-      id = gen && gen.mision ? gen.mision : 'A';
-    }
-
-    return JRPG.misiones.get(id);
+    return JRPG.misiones.get(missionState.activeMissionId || defaultMissionId());
   }
 
   function renderMission() {
@@ -27,42 +32,102 @@ JRPG.info = (function () {
     if (!el) return;
 
     var m = missionActual();
+    var h = '<div class="label">AVENTURA ACTUAL</div>' +
+      '<h2>' + ui.esc(m.nombre) + '</h2>';
 
-    el.innerHTML =
-      '<div class="label">AVENTURA ACTUAL</div>' +
-      '<h2>' + ui.esc(m.nombre) + '</h2>' +
-      (m.descripcion
-        ? '<div class="sub"><div class="label">Descripción</div>' +
-          '<p>' + ui.esc(m.descripcion) + '</p></div>'
-        : '') +
-      (m.objetivo
-        ? '<div class="sub"><div class="label">Objetivo</div>' +
-          '<p>' + ui.esc(m.objetivo) + '</p></div>'
-        : '') +
-      (m.limite
-        ? '<div class="sub"><div class="label">Límite del reloj</div>' +
-          '<p>Casilla ' + m.limite + '</p></div>'
-        : '');
+    if (m.descripcion) {
+      h += '<div class="sub"><div class="label">Descripción</div>' +
+        '<p>' + ui.esc(m.descripcion) + '</p></div>';
+    }
+
+    if (m.objetivo) {
+      h += '<div class="sub"><div class="label">Objetivo</div>' +
+        '<p>' + ui.esc(m.objetivo) + '</p></div>';
+    }
+
+    h += '<div class="sub"><div class="label">Límite del reloj</div>' +
+      '<p>' + (m.limite ? 'Casilla ' + m.limite : 'Sin límite definido') + '</p></div>';
+
+    if (session && session.role === 'director') {
+      h += '<div class="acts"><button class="btn" data-info-action="cambiar">Cambiar misión</button></div>';
+    }
+
+    el.innerHTML = h;
   }
 
-  function selectTab(tab) {
-    currentTab = tab;
-
+  function render() {
     var mission = ui.$('info-mision');
     var bestiary = ui.$('bestiario');
 
-    if (mission) mission.hidden = tab !== 'mision';
-    if (bestiary) bestiary.hidden = tab !== 'bestiario';
+    if (mission) mission.hidden = currentTab !== 'mision';
+    if (bestiary) bestiary.hidden = currentTab !== 'bestiario';
 
     document.querySelectorAll('[data-info]').forEach(function (b) {
       b.setAttribute(
         'aria-pressed',
-        String(b.getAttribute('data-info') === tab)
+        String(b.getAttribute('data-info') === currentTab)
       );
     });
 
-    if (tab === 'mision') renderMission();
-    if (tab === 'bestiario') JRPG.bestiario.render();
+    if (currentTab === 'mision') renderMission();
+    if (currentTab === 'bestiario') JRPG.bestiario.render();
+  }
+
+  function selectTab(tab) {
+    currentTab = tab;
+    render();
+  }
+
+  async function saveMission(id) {
+    if (!session || session.role !== 'director' || saving) return;
+
+    var previous = missionState.activeMissionId;
+    missionState.activeMissionId = id;
+    saving = true;
+    renderMission();
+
+    try {
+      var result = await JRPG.supabase.rpc('jrpg_set_mission_state', {
+        p_game_id: session.gameId,
+        p_mission_state: missionState
+      });
+
+      if (result.error) throw result.error;
+
+      if (JRPG.encuentros && JRPG.encuentros.setMision) {
+        JRPG.encuentros.setMision(id);
+      }
+    } catch (error) {
+      missionState.activeMissionId = previous;
+      renderMission();
+      alert('No se ha podido cambiar la misión: ' + error.message);
+    } finally {
+      saving = false;
+    }
+  }
+
+  function chooseMission() {
+    if (!session || session.role !== 'director') return;
+
+    var missions = JRPG.misiones.lista().filter(function (m) {
+      return m.tipo !== 'secundaria';
+    });
+
+    ui.openSheet({
+      title: 'Elegir misión',
+      hint: 'Selecciona la misión principal de la partida.',
+      opts: missions.map(function (m) {
+        return {
+          id: m.id,
+          t: m.nombre,
+          s: m.limite ? 'Límite: casilla ' + m.limite : 'Sin límite definido',
+          cur: m.id === missionState.activeMissionId
+        };
+      }),
+      onPick: function (id) {
+        saveMission(id);
+      }
+    });
   }
 
   async function load() {
@@ -77,13 +142,22 @@ JRPG.info = (function () {
 
       if (result.error) throw result.error;
 
-      var state = result.data.mission_state || {};
-      activeMissionId = state.activeMissionId || null;
+      missionState = result.data.mission_state || {};
 
-      renderMission();
+      if (!missionState.activeMissionId) {
+        missionState.activeMissionId = defaultMissionId();
+
+        if (session.role === 'director') {
+          await saveMission(missionState.activeMissionId);
+        }
+      } else if (JRPG.encuentros && JRPG.encuentros.setMision) {
+        JRPG.encuentros.setMision(missionState.activeMissionId);
+      }
+
+      render();
     } catch (error) {
       console.error('Error cargando información de misión:', error);
-      renderMission();
+      render();
     }
   }
 
@@ -107,27 +181,35 @@ JRPG.info = (function () {
       }, function (payload) {
         if (!payload.new) return;
 
-        var state = payload.new.mission_state || {};
-        activeMissionId = state.activeMissionId || null;
-        renderMission();
-      })
-      .subscribe(function (status, error) {
-        console.log('Realtime información:', status, error || '');
-      });
+        var incoming = payload.new.mission_state || {};
+        if (incoming.activeMissionId) {
+          missionState = incoming;
 
-    selectTab(currentTab);
+          if (JRPG.encuentros && JRPG.encuentros.setMision) {
+            JRPG.encuentros.setMision(incoming.activeMissionId);
+          }
+
+          render();
+        }
+      })
+      .subscribe();
+    
+    render();
   }
 
   document.addEventListener('click', function (event) {
-    var button = event.target.closest('[data-info]');
-    if (!button) return;
+    var tab = event.target.closest('[data-info]');
 
-    selectTab(button.getAttribute('data-info'));
+    if (tab) {
+      selectTab(tab.getAttribute('data-info'));
+      return;
+    }
+
+    var action = event.target.closest('[data-info-action]');
+    if (action && action.getAttribute('data-info-action') === 'cambiar') {
+      chooseMission();
+    }
   });
-
-  function render() {
-    selectTab(currentTab);
-  }
 
   return {
     mount: mount,
