@@ -45,6 +45,11 @@ DB.familias = [
     "id": "Serpiente Hessa",
     "max": 1,
     "xpRango": 4
+  },
+  {
+    "id": "Gólem de cristal",
+    "max": 1,
+    "xpRango": 4
   }
 ];
 
@@ -507,7 +512,7 @@ DB.enemigos = [
   },
   {
     "familia": "Árbol marchito",
-    "nombre": "Árbol marchito I",
+    "nombre": "Árbol marchito",
     "rango": 1,
     "fase": "Lenta",
     "ps": 55,
@@ -526,7 +531,7 @@ DB.enemigos = [
   },
   {
     "familia": "Árbol marchito",
-    "nombre": "Árbol marchito II",
+    "nombre": "Árbol marchito",
     "rango": 2,
     "fase": "Lenta",
     "ps": 65,
@@ -545,7 +550,7 @@ DB.enemigos = [
   },
   {
     "familia": "Árbol marchito",
-    "nombre": "Árbol marchito III",
+    "nombre": "Árbol marchito",
     "rango": 3,
     "fase": "Lenta",
     "ps": 85,
@@ -564,7 +569,7 @@ DB.enemigos = [
   },
   {
     "familia": "Árbol marchito",
-    "nombre": "Árbol marchito IV",
+    "nombre": "Árbol marchito",
     "rango": 4,
     "fase": "Lenta",
     "ps": 110,
@@ -583,7 +588,7 @@ DB.enemigos = [
   },
   {
     "familia": "Serpiente Hessa",
-    "nombre": "Hessa I",
+    "nombre": "Hessa",
     "rango": 1,
     "fase": "Rápida",
     "ps": 35,
@@ -602,7 +607,7 @@ DB.enemigos = [
   },
   {
     "familia": "Serpiente Hessa",
-    "nombre": "Hessa II",
+    "nombre": "Hessa",
     "rango": 2,
     "fase": "Rápida",
     "ps": 52,
@@ -621,7 +626,7 @@ DB.enemigos = [
   },
   {
     "familia": "Serpiente Hessa",
-    "nombre": "Hessa III",
+    "nombre": "Hessa",
     "rango": 3,
     "fase": "Rápida",
     "ps": 68,
@@ -640,7 +645,7 @@ DB.enemigos = [
   },
   {
     "familia": "Serpiente Hessa",
-    "nombre": "Hessa IV",
+    "nombre": "Hessa",
     "rango": 4,
     "fase": "Rápida",
     "ps": 90,
@@ -656,6 +661,82 @@ DB.enemigos = [
     "resiste": "Fuego; Hielo",
     "absorbe": "Agua",
     "inmune": ""
+  },
+  {
+    "familia": "Gólem de cristal",
+    "nombre": "Gólem de cristal",
+    "rango": 1,
+    "fase": "Lenta",
+    "ps": 65,
+    "atq": 10,
+    "def": 12,
+    "mag": 5,
+    "res": 14,
+    "dA": 3,
+    "dD": 3,
+    "dM": 1,
+    "dR": 4,
+    "debil": "Rayo",
+    "resiste": "Fuego",
+    "absorbe": "",
+    "inmune": "Tierra"
+  },
+  {
+    "familia": "Gólem de cristal",
+    "nombre": "Gólem de cristal",
+    "rango": 2,
+    "fase": "Lenta",
+    "ps": 90,
+    "atq": 12,
+    "def": 13,
+    "mag": 5,
+    "res": 15,
+    "dA": 3,
+    "dD": 4,
+    "dM": 1,
+    "dR": 4,
+    "debil": "Rayo",
+    "resiste": "Fuego",
+    "absorbe": "",
+    "inmune": "Tierra"
+  },
+  {
+    "familia": "Gólem de cristal",
+    "nombre": "Gólem de cristal",
+    "rango": 3,
+    "fase": "Lenta",
+    "ps": 110,
+    "atq": 14,
+    "def": 14,
+    "mag": 6,
+    "res": 16,
+    "dA": 4,
+    "dD": 4,
+    "dM": 2,
+    "dR": 5,
+    "debil": "Rayo",
+    "resiste": "Fuego",
+    "absorbe": "",
+    "inmune": "Tierra"
+  },
+  {
+    "familia": "Gólem de cristal",
+    "nombre": "Gólem de cristal",
+    "rango": 4,
+    "fase": "Lenta",
+    "ps": 130,
+    "atq": 16,
+    "def": 15,
+    "mag": 6,
+    "res": 17,
+    "dA": 4,
+    "dD": 5,
+    "dM": 2,
+    "dR": 5,
+    "debil": "Rayo",
+    "resiste": "Fuego",
+    "absorbe": "",
+    "inmune": "Tierra"
   }
 ];
 

@@ -177,7 +177,7 @@ DB.misiones = [
       {
         "id": "A01",
         "nombre": "Semijefe: Nessa, serpiente del Lago Hessa (nodo 7)",
-        "nota": "Encuentro provisional para probar la misión secundaria.",
+        "nota": "Jefe misión secundaria a1",
         "enemigos": [
           {
             "familia": "Serpiente Hessa",
@@ -194,7 +194,7 @@ DB.misiones = [
       {
         "id": "A02",
         "nombre": "Jefe: Ancestro marchito (nodo 4)",
-        "nota": "Sube de rango en la casilla 17.",
+        "nota": "Jefe misión A",
         "enemigos": [
           {
             "familia": "Árbol marchito",
@@ -226,33 +226,65 @@ DB.misiones = [
   },
   {
     "id": "B",
-    "nombre": "B · La cueva (esbozo)",
+    "nombre": "B. La montaña maldita",
     "tipo": "principal",
     "disponibleEn": "",
     "tipoSecundaria": "",
     "idEncuentro": "",
     "objeto": "",
-    "descripcion": "",
-    "objetivo": "",
-    "limite": 50,
-    "etapas": [],
+    "descripcion": "La montaña maldita lleva tiempo desprendiendo un aura oscura. Pocos son los que se atreven a subir a ella. Necesitamos un grupo de héroes que sepan enfrentarse al misterio que alberga.",
+    "objetivo": "Avanza hasta la cueva de la montaña maldita y descubre su secreto.",
+    "limite": 40,
+    "etapas": [
+      [
+        1,
+        10
+      ],
+      [
+        11,
+        20
+      ],
+      [
+        21,
+        30
+      ],
+      [
+        31,
+        40
+      ]
+    ],
     "fijos": [
       {
         "id": "B01",
-        "nombre": "Gólem de cristal (nodo 11)",
-        "nota": "DATOS PENDIENTES: faltan los datos del Gólem de cristal.",
-        "enemigos": []
+        "nombre": "Jefe: Gólem de cristal",
+        "nota": "Jefe misión B",
+        "enemigos": [
+          {
+            "familia": "Gólem de cristal",
+            "rango": 1,
+            "n": 1,
+            "rangosDesde": [
+              11,
+              21,
+              31
+            ]
+          }
+        ]
       },
       {
         "id": "B02",
-        "nombre": "Fénix (opcional, nodo 10)",
-        "nota": "Jefe opcional difícil; el rango se elige al empezar.",
+        "nombre": "Fénix",
+        "nota": "Jefe misión secundaria b1",
         "enemigos": [
           {
             "familia": "Fénix ancestral",
-            "rango": null,
+            "rango": 1,
             "n": 1,
-            "rangosDesde": null
+            "rangosDesde": [
+              4,
+              8,
+              12
+            ]
           }
         ]
       }
@@ -260,14 +292,28 @@ DB.misiones = [
   },
   {
     "id": "B01",
-    "nombre": "B01 · Misión secundaria de prueba",
+    "nombre": "B01. La mina abandonada",
     "tipo": "secundaria",
     "disponibleEn": "B",
     "tipoSecundaria": "objeto",
-    "idEncuentro": "",
-    "objeto": "Objeto de prueba",
-    "descripcion": "Descripción de prueba.",
-    "objetivo": "Objetivo de prueba.",
+    "idEncuentro": "B01",
+    "objeto": "Gema arcana",
+    "descripcion": "Hay una mina abandonada en la ladera sur de la montaña maldita. Hay rumores que dicen que alberga grandes tesoros en ella… Pero es peligroso adentrarse en ella…",
+    "objetivo": "Investiga la mina abandonada.",
+    "etapas": [],
+    "fijos": []
+  },
+  {
+    "id": "B02",
+    "nombre": "B02. Las llamas eternas",
+    "tipo": "secundaria",
+    "disponibleEn": "B",
+    "tipoSecundaria": "combate",
+    "idEncuentro": "B02",
+    "objeto": "",
+    "descripcion": "El fénix de la montaña maldita ha despertado. Solo los verdaderos héroes son capaces de enfrentarse a sus llamas y derrotarlo.",
+    "objetivo": "Derrota al fénix de la montaña abandonada.",
+    "disponibleDesde": 3,
     "etapas": [],
     "fijos": []
   },
