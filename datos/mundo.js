@@ -137,6 +137,10 @@ DB.misiones = [
   {
     "id": "libre",
     "nombre": "Libre (sin misión)",
+    "tipo": "",
+    "disponibleEn": "",
+    "descripcion": "",
+    "objetivo": "",
     "limite": 50,
     "etapas": [],
     "fijos": []
@@ -144,6 +148,10 @@ DB.misiones = [
   {
     "id": "A",
     "nombre": "A · El bosque que se apaga",
+    "tipo": "principal",
+    "disponibleEn": "",
+    "descripcion": "El bosque de las hadas está en peligro. Un poder oscuro está consumiendo su magia y su guardián, el árbol de las hadas, está corrompiendo el bosque.",
+    "objetivo": "Salva el bosque de las hadas poniendo fin al poder oscuro que lo asola.",
     "limite": 23,
     "etapas": [
       [
@@ -184,8 +192,22 @@ DB.misiones = [
     ]
   },
   {
+    "id": "A01",
+    "nombre": "A01 · Misión secundaria de prueba",
+    "tipo": "secundaria",
+    "disponibleEn": "A",
+    "descripcion": "Descripción de prueba.",
+    "objetivo": "Objetivo de prueba.",
+    "etapas": [],
+    "fijos": []
+  },
+  {
     "id": "B",
     "nombre": "B · La cueva (esbozo)",
+    "tipo": "principal",
+    "disponibleEn": "",
+    "descripcion": "",
+    "objetivo": "",
     "limite": 50,
     "etapas": [],
     "fijos": [
@@ -209,8 +231,22 @@ DB.misiones = [
     ]
   },
   {
+    "id": "B01",
+    "nombre": "B01 · Misión secundaria de prueba",
+    "tipo": "secundaria",
+    "disponibleEn": "A;B",
+    "descripcion": "Descripción de prueba.",
+    "objetivo": "Objetivo de prueba.",
+    "etapas": [],
+    "fijos": []
+  },
+  {
     "id": "T1",
     "nombre": "Test · Prueba de misión",
+    "tipo": "principal",
+    "disponibleEn": "",
+    "descripcion": "",
+    "objetivo": "",
     "limite": 36,
     "etapas": [
       [

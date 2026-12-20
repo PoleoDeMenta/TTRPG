@@ -70,6 +70,17 @@ DB.items = [
     "note": "Lanza de practica que permite golpear a enemigos alejados."
   },
   {
+    "id": "w7",
+    "name": "Nudillera de hierro",
+    "slot": "arma",
+    "allowedClasses": [
+      "monje"
+    ],
+    "minLevel": 1,
+    "atq": 3,
+    "note": "Nudillera tosca hecha de hierro puro."
+  },
+  {
     "id": "r1",
     "name": "Túnica de aprendiz",
     "slot": "armadura",
@@ -93,16 +104,14 @@ DB.items = [
   },
   {
     "id": "r3",
-    "name": "Ropa de viaje",
+    "name": "Armadura pesada",
     "slot": "armadura",
     "allowedClasses": [
-      "guerrero",
-      "mago",
-      "pícaro",
-      "monje"
+      "guerrero"
     ],
-    "minLevel": 1,
-    "def": 1,
+    "minLevel": 2,
+    "def": 5,
+    "phaseMod": -1,
     "note": "Ropa básica de aventurero."
   },
   {
@@ -115,6 +124,19 @@ DB.items = [
     "minLevel": 1,
     "def": 1,
     "note": "Ropajes idóneos para luchadores marciales."
+  },
+  {
+    "id": "r5",
+    "name": "Atuendo de sacerdote",
+    "slot": "armadura",
+    "allowedClasses": [
+      "sacerdote"
+    ],
+    "minLevel": 3,
+    "mag": 3,
+    "res": 5,
+    "dR": 1,
+    "note": "Ropa exclusiva del sacerdote. Mejora sus capacidades de curación."
   },
   {
     "id": "c1",
@@ -146,6 +168,26 @@ DB.items = [
     "note": "Aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado."
   },
   {
+    "id": "c4",
+    "name": "Carcaj de flechas grande",
+    "slot": "accesorio",
+    "allowedClasses": [
+      "pícaro"
+    ],
+    "minLevel": 1,
+    "dA": 1,
+    "note": "Se acopla a un arco para disparar 3 flechas a la vez."
+  },
+  {
+    "id": "c5",
+    "name": "Capa de los vientos",
+    "slot": "accesorio",
+    "allowedClasses": [],
+    "minLevel": 1,
+    "phaseMod": 1,
+    "note": "Capa imbuida con el poder del viento que aumenta la velocidad del portador."
+  },
+  {
     "id": "g1",
     "name": "Gema de fuego",
     "slot": "gema",
@@ -168,6 +210,14 @@ DB.items = [
     "allowedClasses": [],
     "minLevel": 1,
     "note": "Gema elemental de rayo."
+  },
+  {
+    "id": "g4",
+    "name": "Gema arcana",
+    "slot": "gema",
+    "allowedClasses": [],
+    "minLevel": 2,
+    "note": "Gema imbuida por los elementos fuego, hielo y rayo."
   },
   {
     "id": "i1",

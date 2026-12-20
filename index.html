@@ -22,8 +22,7 @@
     <button class="tab" data-nav="heroes" aria-pressed="true">Héroes</button>
     <button class="tab" data-nav="generador" aria-pressed="false">Generador</button>
     <button class="tab" data-nav="batalla" aria-pressed="false">Batalla <span id="badge" class="badge-t"></span></button>
-    <button class="tab" data-nav="bestiario" aria-pressed="false">Bestiario</button>
-  </nav>
+    <button class="tab" data-nav="informacion" aria-pressed="false">Información</button>  </nav>
 
   <main class="view" id="vista-heroes">
     <nav class="heroes" id="heroes" aria-label="Elegir héroe"></nav>
@@ -52,9 +51,14 @@
     <div class="view" id="bat"></div>
   </main>
 
-  <main class="view" id="vista-bestiario" hidden>
-    <section class="card" id="bestiario" aria-label="Bestiario de enemigos"></section>
-  </main>
+  <main class="view" id="vista-informacion" hidden>
+  <nav class="heroes" id="info-tabs" aria-label="Información">
+    <button class="tab" data-info="mision" aria-pressed="true">Misión</button>
+    <button class="tab" data-info="bestiario" aria-pressed="false">Bestiario</button>
+  </nav>
+  <section class="card" id="info-mision"></section>
+  <section class="card" id="bestiario" hidden aria-label="Bestiario de enemigos"></section>
+</main>
   </div>
 </div>
 
@@ -85,6 +89,7 @@
 <script src="js/encuentros.js"></script>
 <script src="js/combate.js"></script>
 <script src="js/bestiario.js"></script>
+<script src="js/info.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ JRPG.app = (function () {
   var ui = JRPG.ui;
   var KEY = 'jrpg-tab-v1';
   var SESSION = 'jrpg-session-v1';
-  var VISTAS = ['heroes', 'generador', 'batalla', 'bestiario'];
+  var VISTAS = ['heroes', 'generador', 'batalla', 'informacion'];
   var busy = false;
 
   var cur = JRPG.store.get(KEY);
@@ -18,6 +18,8 @@ JRPG.app = (function () {
   }
 
   function go(v) {
+    if (VISTAS.indexOf(v) < 0) v = 'heroes';
+
     cur = v;
     JRPG.store.set(KEY, v);
 
@@ -32,7 +34,7 @@ JRPG.app = (function () {
     if (v === 'heroes') JRPG.heroes.render();
     if (v === 'generador') JRPG.encuentros.render();
     if (v === 'batalla') JRPG.combate.render();
-    if (v === 'bestiario') JRPG.bestiario.render();
+    if (v === 'informacion') JRPG.info.render();
 
     badge();
     window.scrollTo(0, 0);
@@ -47,17 +49,19 @@ JRPG.app = (function () {
     document.querySelectorAll('[data-nav]').forEach(function (b) {
       var view = b.getAttribute('data-nav');
       b.hidden = session.role !== 'director' &&
-        view !== 'heroes' && view !== 'bestiario';
+        view !== 'heroes' && view !== 'informacion';
     });
 
     if (session.role !== 'director' &&
-        cur !== 'heroes' && cur !== 'bestiario') {
+        cur !== 'heroes' && cur !== 'informacion') {
       cur = 'heroes';
     }
 
     JRPG.heroes.mount(session);
     JRPG.bestiario.mount(session);
-JRPG.combate.mount(session);
+    JRPG.combate.mount(session);
+    JRPG.info.mount(session);
+
     go(cur);
   }
 

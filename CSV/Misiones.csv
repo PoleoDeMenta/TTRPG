@@ -1,5 +1,7 @@
-﻿ID,Misión,Límite,Etapas
-libre,Libre (sin misión),50,
-A,A · El bosque que se apaga,23,1-9;10-16;17-23
-B,B · La cueva (esbozo),50,
-T1,Test · Prueba de misión,36,1-9;10-16;17-23;24-36
+﻿ID,Misión,Tipo,Disponible en,Descripción,Objetivo,Límite,Etapas
+libre,Libre (sin misión),,,,,50,
+A,A · El bosque que se apaga,principal,,"El bosque de las hadas está en peligro. Un poder oscuro está consumiendo su magia y su guardián, el árbol de las hadas, está corrompiendo el bosque.",Salva el bosque de las hadas poniendo fin al poder oscuro que lo asola.,23,1-9;10-16;17-23
+A01,A01 · Misión secundaria de prueba,secundaria,A,Descripción de prueba.,Objetivo de prueba.,,
+B,B · La cueva (esbozo),principal,,,,50,
+B01,B01 · Misión secundaria de prueba,secundaria,A;B,Descripción de prueba.,Objetivo de prueba.,,
+T1,Test · Prueba de misión,principal,,,,36,1-9;10-16;17-23;24-36
