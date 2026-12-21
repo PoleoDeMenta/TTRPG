@@ -75,14 +75,26 @@ JRPG.seleccion = (function () {
       var free = !hero.assigned_player_id;
 
       var heroName = hero.hero_data && hero.hero_data.name
-        ? hero.hero_data.name
-        : hero.display_name;
+  ? hero.hero_data.name
+  : hero.display_name;
+
+var classId = hero.hero_data && hero.hero_data.classId
+  ? hero.hero_data.classId
+  : null;
+
+var heroClass = classId && window.DB && Array.isArray(window.DB.classes)
+  ? window.DB.classes.filter(function (c) {
+      return c.id === classId;
+    })[0]
+  : null;
+
+var className = heroClass ? heroClass.name : 'Sin clase';
 
       html +=
         '<div class="item">' +
           '<div class="body">' +
             '<div class="t">' + esc(hero.hero_key) + ' · ' +
-              esc(heroName) + '</div>' +
+              esc(heroName) + ' · ' + esc(className) + '</div>' +
             '<div class="muted small">' +
               (free
                 ? 'Disponible'
