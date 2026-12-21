@@ -11,6 +11,10 @@ JRPG.combate = (function () {
   var loadingRemote = false, remoteSaveTimer = null;
   var localCombatChanges = 0, localSavePending = false;
 
+  function heroes() {
+  return H.list();
+}
+
   function refreshBadge() {
     if (JRPG.app && JRPG.app.badge) JRPG.app.badge();
   }
@@ -18,6 +22,63 @@ JRPG.combate = (function () {
   function isDirector() {
     return !!SESSION && (SESSION.role === 'director' || SESSION.isDirector === true);
   }
+
+  function save() {
+  JRPG.store.set(KEY, C);
+  localCombatChanges++;
+
+  if (!SESSION || !isDirector() || loadingRemote) return;
+
+  localSavePending = true;
+
+  if (remoteSaveTimer) clearTimeout(remoteSaveTimer);
+
+  var versionToSave = localCombatChanges;
+
+  remoteSaveTimer = setTimeout(async function () {
+    try {
+      var result = await JRPG.supabase.rpc('jrpg_save_combat', {
+        p_game_id: SESSION.gameId,
+        p_combat_data: C
+      });
+
+      if (result.error) throw result.error;
+
+    } catch (error) {
+      console.error('Error guardando el combate:', error.message || error);
+
+    } finally {
+      if (versionToSave === localCombatChanges) {
+        localSavePending = false;
+      }
+    }
+  }, 300);
+}
+
+function comprobarVictoriaMision() {
+  if (
+    !isDirector() ||
+    !C.activo ||
+    !C.sideMissionId ||
+    C.sideMissionCompleted ||
+    !C.enemigos.length
+  ) return;
+
+  var todosDerrotados = C.enemigos.every(function (e) {
+    return e.hp <= 0;
+  });
+
+  if (!todosDerrotados) return;
+
+  C.sideMissionCompleted = true;
+  save();
+
+  if (JRPG.info && JRPG.info.combateSecundarioDerrotado) {
+    JRPG.info.combateSecundarioDerrotado(C.sideMissionId).catch(function (error) {
+      console.error('Error completando misión secundaria:', error);
+    });
+  }
+}
 
   async function loadActions() {
     if (!SESSION || !JRPG.supabase) return;
@@ -122,81 +183,130 @@ JRPG.combate = (function () {
     };
   }
 
-  function save() {
-    JRPG.store.set(KEY, C);
-    localCombatChanges++;
-    if (!SESSION || !isDirector() || loadingRemote) return;
-
-    localSavePending = true;
-    if (remoteSaveTimer) clearTimeout(remoteSaveTimer);
-    var versionToSave = localCombatChanges;
-
-    remoteSaveTimer = setTimeout(async function () {
-      try {
-        var result = await JRPG.supabase.rpc('jrpg_save_combat', {
-          p_game_id: SESSION.gameId,
-          p_combat_data: C
-        });
-        if (result.error) throw result.error;
-      } catch (error) {
-        console.error('Error guardando el combate:', error.message || error);
-      } finally {
-        if (versionToSave === localCombatChanges) localSavePending = false;
-      }
-    }, 300);
-  }
-
-  // Completa la misión secundaria vinculada cuando todos sus enemigos caen.
-  function comprobarVictoriaMision() {
-    if (!isDirector() || !C.activo || !C.sideMissionId ||
-        C.sideMissionCompleted || !C.enemigos.length) return;
-
-    var todosDerrotados = C.enemigos.every(function (e) {
-      return e.hp <= 0;
-    });
-
-    if (!todosDerrotados) return;
-
-    C.sideMissionCompleted = true;
-    save();
-
-    if (JRPG.info && JRPG.info.combateSecundarioDerrotado) {
-      JRPG.info.combateSecundarioDerrotado(C.sideMissionId)
-        .catch(function (error) {
-          console.error('No se pudo completar la misión secundaria:', error);
-        });
-    }
-  }
-
-  function heroes() { return H.list(); }
-
   function crear(lista) {
     var out = [], falta = [];
+
     lista.forEach(function (it) {
       var e = M.enemigo(it.familia, it.rango);
+
       if (!M.completo(e)) {
         falta.push(it.familia);
         return;
       }
+
       for (var i = 0; i < it.n; i++) {
         out.push({
-          fam: e.familia, rango: e.rango, base: e.nombre,
-          hp: e.ps, max: e.ps, states: [], sinXp: false, roll: null
+          fam: e.familia,
+          rango: e.rango,
+          base: e.nombre,
+          hp: e.ps,
+          max: e.ps,
+          states: [],
+          sinXp: false,
+          xpAwarded: false,
+          roll: null
         });
       }
     });
+
     return {out: out, falta: falta};
   }
 
-  function anadir(arr) {
-    arr.forEach(function (x) {
-      x.uid = C.next++;
-      x.nombre = x.base + ' ' +
-        (C.enemigos.filter(function (y) { return y.base === x.base; }).length + 1);
-      C.enemigos.push(x);
-      if (JRPG.bestiario) JRPG.bestiario.registrar(x.fam, x.rango);
+var finalBlowQueue = [];
+var finalBlowPromptOpen = false;
+
+function enemyDefeated(e) {
+    if (SESSION && !isDirector()) return;
+    if (e.xpAwarded) return;
+
+    e.xpAwarded = true;
+
+    if (e.sinXp) {
+      save();
+      return;
+    }
+
+    var xp = Number(e.rango) || 1;
+    var vivos = heroes().filter(function (h) {
+      return h.hp > 0;
+    });
+
+    vivos.forEach(function (h) {
+      h.xp = (Number(h.xp) || 0) + xp;
+
+      if (SESSION) H.saveRemote(h);
+    });
+
+    H.save();
+    save();
+
+    if (!vivos.length) return;
+
+    finalBlowQueue.push({
+      enemigo: e,
+      heroes: vivos
+    });
+
+    procesarFinalBlowQueue();
+  }
+
+  function procesarFinalBlowQueue() {
+    if (finalBlowPromptOpen || !finalBlowQueue.length) return;
+
+    var item = finalBlowQueue.shift();
+    var vivos = item.heroes;
+
+    finalBlowPromptOpen = true;
+
+    ui.openSheet({
+      title: '¿Quién dio el golpe final?',
+      hint: item.enemigo.nombre + ' · Rango ' + item.enemigo.rango,
+      opts: [{
+        id: 'none',
+        t: 'Ninguno (otra fuente de daño)',
+        s: 'No se asigna la EXP adicional.'
+      }].concat(vivos.map(function (h, i) {
+        return {
+          id: String(i),
+          t: h.name || h.nombre || ('Héroe ' + (i + 1)),
+          s: '+1 EXP'
+        };
+      })),
+      onPick: function (id) {
+        if (id !== 'none') {
+          var h = vivos[Number(id)];
+
+          if (h) {
+            h.xp = (Number(h.xp) || 0) + 1;
+            H.save();
+
+            if (SESSION) H.saveRemote(h);
+          }
+        }
+
+        save();
+        render();
+
+        finalBlowPromptOpen = false;
+        procesarFinalBlowQueue();
+      },
+      onCancel: function () {
+        finalBlowPromptOpen = false;
+        procesarFinalBlowQueue();
+      }
     });
   }
+
+  function anadir(arr) {
+  arr.forEach(function (x) {
+    x.uid = C.next++;
+    x.nombre =
+      (C.enemigos.filter(function (y) { return y.base === x.base; }).length + 1) +
+      '. ' + x.base;
+    C.enemigos.push(x);
+    if (JRPG.bestiario) JRPG.bestiario.registrar(x.fam, x.rango);
+  });
+}
 
   function resetRecargas() {
     heroes().forEach(function (h) { h.cd = [0, 0, 0, 0]; });
@@ -406,7 +516,7 @@ JRPG.combate = (function () {
         await setActionStatus(action, 'executed');
         var slot = h.skills.indexOf(action.skill_id);
         if (slot >= 0) h.cd[slot] = Number(s.cd) || 0;
-        h.xp = (h.xp || 0) + 2;
+        h.xp = (h.xp || 0) + 1;
         H.save();
       }
       await loadActions();
@@ -500,7 +610,7 @@ JRPG.combate = (function () {
       if (h && s) {
         var slot = h.skills.indexOf(action.skill_id);
         if (slot >= 0) h.cd[slot] = Number(s.cd) || 0;
-        h.xp = (h.xp || 0) + 2;
+        h.xp = (h.xp || 0) + 1;
         await H.saveRemote(h);
         notices.push((h.name || 'Héroe') + ' usa la habilidad cargada ' + s.name);
       }
@@ -514,19 +624,39 @@ JRPG.combate = (function () {
   // ---- Pantalla ----
   function psBlock(o, hp, max, color) {
     var pct = max ? Math.round(hp / max * 100) : 0;
+
     return '<div class="meter-head"><span class="label">Puntos de salud</span><b>' +
       hp + ' <span class="muted small">/ ' + max + '</span></b></div>' +
       '<div class="bar"><i style="width:' + pct + '%;background:' + color + '"></i></div>' +
       '<div class="btnrow">' +
       [-5, -1].map(function (d) {
-        return '<button class="btn dark" data-b="ps" data-o="' + o + '" data-d="' + d + '">' +
-          String(d).replace('-', '−') + '</button>';
+        return '<button class="btn dark" data-b="ps" data-o="' + o +
+          '" data-d="' + d + '">' + String(d).replace('-', '−') + '</button>';
       }).join('') +
       '<input class="psin" type="number" inputmode="numeric" min="0" max="' +
       max + '" value="' + hp + '" data-ps="' + o + '" aria-label="PS directos">' +
       [1, 5].map(function (d) {
-        return '<button class="btn dark" data-b="ps" data-o="' + o + '" data-d="' + d + '">+' + d + '</button>';
-      }).join('') + '</div>';
+        return '<button class="btn dark" data-b="ps" data-o="' + o +
+          '" data-d="' + d + '">+' + d + '</button>';
+      }).join('') +
+      '</div>';
+  }
+
+  function xpBlock(o, h) {
+    var xp = Number(h.xp) || 0;
+    var goal = H.xpGoal ? H.xpGoal(h) : 0;
+    var pct = goal ? Math.min(100, Math.round(xp / goal * 100)) : 100;
+
+    return '<div class="meter-head"><span class="label">Experiencia</span><b>' +
+      xp + ' <span class="muted small">' +
+      (goal ? '/ ' + goal : '· nivel máximo') + '</span></b></div>' +
+      '<div class="bar"><i style="width:' + pct + '%;background:var(--xp)"></i></div>' +
+      '<div class="btnrow">' +
+      [-1, 1, 5].map(function (d) {
+        return '<button class="btn dark" data-b="xp" data-o="' + o +
+          '" data-d="' + d + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</button>';
+      }).join('') +
+      '</div>';
   }
 
   function statesBlock(o, list) {
@@ -587,72 +717,68 @@ JRPG.combate = (function () {
   }
 
   function heroCard(h, i) {
-    var o = 'h:' + i;
-    var cl = H.cls(h.classId);
-    var dead = h.hp <= 0;
-    var heroKey = 'J' + (i + 1);
-    var stats = H.stats ? H.stats(h) : null;
+  var o = 'h:' + i;
+  var cl = H.cls(h.classId);
+  var dead = h.hp <= 0;
+  var heroKey = 'J' + (i + 1);
+  var stats = H.stats ? H.stats(h) : null;
 
-    var statsHtml = '';
-    if (stats) {
-      statsHtml =
-        '<div class="sub"><span class="label">Atributos</span><div class="chips">' +
-        '<span class="chip">ATQ ' + stats.atq + '</span>' +
-        '<span class="chip">DEF ' + stats.def + '</span>' +
-        '<span class="chip">MAG ' + stats.mag + '</span>' +
-        '<span class="chip">RES ' + stats.res + '</span>' +
-        '</div></div>' +
-        '<div class="sub"><span class="label">Dados por tirada</span><div class="chips">' +
-        '<span class="chip">dA ' + stats.dA + '</span>' +
-        '<span class="chip">dD ' + stats.dD + '</span>' +
-        '<span class="chip">dM ' + stats.dM + '</span>' +
-        '<span class="chip">dR ' + stats.dR + '</span>' +
-        '</div></div>';
+  var statsHtml = '';
+  if (stats) {
+    statsHtml =
+      '<div class="chips">' +
+      '<span class="chip">ATQ ' + stats.atq + ' · ' + stats.dA + 'd</span>' +
+      '<span class="chip">DEF ' + stats.def + ' · ' + stats.dD + 'd</span>' +
+      '<span class="chip">MAG ' + stats.mag + ' · ' + stats.dM + 'd</span>' +
+      '<span class="chip">RES ' + stats.res + ' · ' + stats.dR + 'd</span>' +
+      '<span class="chip">Fase: ' + PHASES[H.phase(h) - 1] + '</span>' +
+      '</div>';
+  }
+
+  var sk = (h.skills || []).map(function (id, k) {
+    var s = id && H.skill(id);
+    if (!s) return '';
+
+    var left = (h.cd && h.cd[k]) || 0;
+    var charging = remoteActions.some(function (a) {
+      return a.hero_key === heroKey &&
+        a.skill_id === id &&
+        a.status === 'charging';
+    });
+
+    var action;
+
+    if (charging) {
+      action = '<span class="chip">En carga</span>';
+    } else if (left) {
+      action = '<span class="chip cool">Recarga ' + left +
+        '</span><button class="btn dark" data-b="ready" data-o="' +
+        o + '" data-a="' + k + '">Lista</button>';
+    } else if (s.charged && SESSION && isDirector()) {
+      action = '<button class="btn gold" data-b="startCharge" data-o="' +
+        o + '" data-a="' + k + '">Iniciar carga</button>';
+    } else {
+      action = '<button class="btn gold" data-b="use" data-o="' +
+        o + '" data-a="' + k + '">Usada</button>';
     }
 
-    var sk = (h.skills || []).map(function (id, k) {
-      var s = id && H.skill(id);
-      if (!s) return '';
+    return '<div class="line"><div class="body"><span class="t">' +
+      ui.esc(s.name) + '</span> <span class="muted small">recarga ' +
+      s.cd + '</span></div>' + action + '</div>';
+  }).join('');
 
-      var left = (h.cd && h.cd[k]) || 0;
-      var charging = remoteActions.some(function (a) {
-        return a.hero_key === heroKey &&
-          a.skill_id === id &&
-          a.status === 'charging';
-      });
-
-      var action;
-
-      if (charging) {
-        action = '<span class="chip">En carga</span>';
-      } else if (left) {
-        action = '<span class="chip cool">Recarga ' + left +
-          '</span><button class="btn dark" data-b="ready" data-o="' +
-          o + '" data-a="' + k + '">Lista</button>';
-      } else if (s.charged && SESSION && isDirector()) {
-        action = '<button class="btn gold" data-b="startCharge" data-o="' +
-          o + '" data-a="' + k + '">Iniciar carga</button>';
-      } else {
-        action = '<button class="btn gold" data-b="use" data-o="' +
-          o + '" data-a="' + k + '">Usada</button>';
-      }
-
-      return '<div class="line"><div class="body"><span class="t">' +
-        ui.esc(s.name) + '</span> <span class="muted small">recarga ' +
-        s.cd + '</span></div>' + action + '</div>';
-    }).join('');
-
-    return '<div class="unit' + (dead ? ' dead' : '') +
-      '"><div class="row" style="align-items:center"><div><div class="u-name">' +
-      ui.esc(h.name || 'Sin nombre') + '</div><div class="muted small">' +
-      ui.esc(cl ? cl.name : 'Sin clase') + ' · ' + PHASES[H.phase(h) - 1] +
-      (dead ? ' · Caído' : '') + '</div></div></div>' +
-      '<div class="sub">' + psBlock(o, h.hp, H.maxHp(h), 'var(--hp)') + '</div>' +
-      statsHtml +
-      '<div class="sub">' + statesBlock(o, h.states) + '</div>' +
-      (sk ? '<div class="sub"><span class="label">Habilidades</span>' +
-      sk + '</div>' : '') + '</div>';
-  }
+  return '<div class="unit' + (dead ? ' dead' : '') +
+    '"><div class="row" style="align-items:center"><div><div class="u-name">' +
+    ui.esc(h.name || 'Sin nombre') + '</div><div class="muted small">' +
+    ui.esc(cl ? cl.name : 'Sin clase') +
+    (dead ? ' · Caído' : '') + '</div></div></div>' +
+    statsHtml +
+    '<div class="sub">' + psBlock(o, h.hp, H.maxHp(h), 'var(--mod)') + '</div>' +
+'<div class="sub">' + xpBlock(o, h) + '</div>' +
+    '<div class="sub">' + statesBlock(o, h.states) + '</div>' +
+    (sk ? '<div class="sub"><span class="label">Habilidades</span>' +
+    sk + '</div>' : '') + '</div>';
+}
 
   function dadosTxt(m, e, d) {
     var ex = (m.extra && m.extra[e.rango - 1]) || 0;
@@ -682,36 +808,37 @@ JRPG.combate = (function () {
   }
 
   function enemyCard(e) {
-    var o = 'e:' + e.uid, d = enemyEffectiveData(e);
-    var dead = e.hp <= 0, open = !!C.abierto[e.uid];
-    var res = [
-      d.debil && 'Débil: ' + d.debil,
-      d.resiste && 'Resiste: ' + d.resiste,
-      d.absorbe && 'Absorbe: ' + d.absorbe,
-      d.inmune && 'Inmune: ' + d.inmune
-    ].filter(Boolean);
+  var o = 'e:' + e.uid, d = enemyEffectiveData(e);
+  var dead = e.hp <= 0, open = !!C.abierto[e.uid];
+  var res = [
+    d.debil && 'Débil: ' + d.debil,
+    d.resiste && 'Resiste: ' + d.resiste,
+    d.absorbe && 'Absorbe: ' + d.absorbe,
+    d.inmune && 'Inmune: ' + d.inmune
+  ].filter(Boolean);
 
-    return '<div class="unit' + (dead ? ' dead' : '') +
-      '"><div class="row" style="align-items:center"><div><div class="u-name">' +
-      ui.esc(e.nombre) + '</div><div class="muted small">Rango ' + e.rango +
-      ' · ' + PHASES[enemyPhase(e) - 1] + (dead ? ' · Derrotado' : '') +
-      (e.sinXp ? ' · sin XP' : '') + '</div></div><button class="btn ghost" data-b="quit" data-o="' +
-      o + '" aria-label="Quitar del combate">Quitar</button></div>' +
-      '<div class="chips"><span class="chip">ATQ ' + d.atq + ' · ' + d.dA +
-      'd</span><span class="chip">DEF ' + d.def + ' · ' + d.dD +
-      'd</span><span class="chip">MAG ' + d.mag + ' · ' + d.dM +
-      'd</span><span class="chip">RES ' + d.res + ' · ' + d.dR +
-      'd</span>' + res.map(function (t) {
-        return '<span class="chip cool">' + ui.esc(t) + '</span>';
-      }).join('') + '</div><div class="sub">' +
-      psBlock(o, e.hp, e.max, 'var(--mod)') + '</div><div class="sub">' +
-      statesBlock(o, e.states) + '</div><div class="acts"><button class="btn dark" data-b="deck" data-o="' +
-      o + '">' + (open ? 'Ocultar ataques' : 'Ver ataques') +
-      '</button><button class="btn dark" data-b="sinxp" data-o="' + o +
-      '" aria-pressed="' + e.sinXp + '">' + (e.sinXp ? 'No da XP (invocado)' : 'Da XP') +
-      '</button></div>' + (open ? '<div class="sub">' + deckHtml(e, d) + '</div>' : '') +
-      '</div>';
-  }
+  return '<div class="unit' + (dead ? ' dead' : '') +
+    '"><div class="row" style="align-items:center"><div><div class="u-name">' +
+    ui.esc(e.nombre) + '</div><div class="muted small">Rango ' + e.rango +
+    (dead ? ' · Derrotado' : '') +
+    (e.sinXp ? ' · sin XP' : '') + '</div></div><button class="btn ghost" data-b="quit" data-o="' +
+    o + '" aria-label="Quitar del combate">Quitar</button></div>' +
+    '<div class="chips"><span class="chip">ATQ ' + d.atq + ' · ' + d.dA +
+    'd</span><span class="chip">DEF ' + d.def + ' · ' + d.dD +
+    'd</span><span class="chip">MAG ' + d.mag + ' · ' + d.dM +
+    'd</span><span class="chip">RES ' + d.res + ' · ' + d.dR +
+    'd</span><span class="chip">Fase: ' + PHASES[enemyPhase(e) - 1] +
+    '</span>' + res.map(function (t) {
+      return '<span class="chip cool">' + ui.esc(t) + '</span>';
+    }).join('') + '</div><div class="sub">' +
+    psBlock(o, e.hp, e.max, 'var(--mod)') + '</div><div class="sub">' +
+    statesBlock(o, e.states) + '</div><div class="acts"><button class="btn dark" data-b="deck" data-o="' +
+    o + '">' + (open ? 'Ocultar ataques' : 'Ver ataques') +
+    '</button><button class="btn dark" data-b="sinxp" data-o="' + o +
+    '" aria-pressed="' + e.sinXp + '">' + (e.sinXp ? 'No da XP (invocado)' : 'Da XP') +
+    '</button></div>' + (open ? '<div class="sub">' + deckHtml(e, d) + '</div>' : '') +
+    '</div>';
+}
 
   function faseHtml() {
     var cols = [1, 2, 3, 4].map(function (p) {
@@ -815,7 +942,16 @@ JRPG.combate = (function () {
       opts: [{id: 'apply', t: 'Aplicar daño', s: 'Se restará 1 PS por cada estado de daño.'}],
       onPick: function () {
         startPromptOpen = false;
-        startDamageEntries().forEach(function (x) { x.ref.hp = Math.max(0, x.ref.hp - 1); });
+
+        startDamageEntries().forEach(function (x) {
+          var hpAnterior = x.ref.hp;
+          x.ref.hp = Math.max(0, x.ref.hp - 1);
+
+          if (hpAnterior > 0 && x.ref.hp <= 0 && C.enemigos.indexOf(x.ref) !== -1) {
+            enemyDefeated(x.ref);
+          }
+        });
+
         C.pendingStart = false;
         comprobarVictoriaMision();
         H.save();
@@ -855,7 +991,12 @@ JRPG.combate = (function () {
 
     C.enemigos.forEach(function (e) {
       if (e.hp > 0 && (e.states || []).some(function (s) { return s.id === 'sangrado'; })) {
+        var hpAnterior = e.hp;
         e.hp = Math.max(0, e.hp - 1);
+
+        if (hpAnterior > 0 && e.hp <= 0) {
+          enemyDefeated(e);
+        }
       }
     });
 
@@ -945,10 +1086,22 @@ JRPG.combate = (function () {
         return;
 
       case 'ps':
+        var hpAnterior = u.hp;
         u.hp = Math.max(0, Math.min(maxHp(ow), u.hp + (+d)));
-        if (ow.t === 'h') H.save();
+        if (ow.t === 'h') {
+          H.save();
+        } else if (hpAnterior > 0 && u.hp <= 0) {
+          enemyDefeated(u);
+        }
         comprobarVictoriaMision();
         break;
+
+case 'xp':
+  if (ow.t === 'h') {
+    u.xp = Math.max(0, (Number(u.xp) || 0) + Number(d));
+    H.save();
+  }
+  break;
 
       case 'stR':
         var s = u.states[+ar];
@@ -988,7 +1141,7 @@ JRPG.combate = (function () {
         var sk = H.skill(u.skills[+ar]);
         if (sk) {
           u.cd[+ar] = sk.cd;
-          u.xp = (u.xp || 0) + 2;
+          u.xp = (u.xp || 0) + 1;
           H.save();
         }
         break;
@@ -1063,7 +1216,6 @@ JRPG.combate = (function () {
         break;
 
       case 'finOk':
-        heroes().forEach(function (h) { if (h.hp > 0) h.xp += C.fin.xp; });
         resetRecargas();
         C = nuevo();
         H.save();
@@ -1099,10 +1251,17 @@ JRPG.combate = (function () {
     if (!el.getAttribute || !el.getAttribute('data-ps')) return;
     var ow = owner(el.getAttribute('data-ps'));
     if (!ow.u) return;
+    var hpAnterior = ow.u.hp;
     var v = parseInt(el.value, 10);
     if (isNaN(v)) v = ow.u.hp;
     ow.u.hp = Math.max(0, Math.min(maxHp(ow), v));
-    if (ow.t === 'h') H.save();
+
+    if (ow.t === 'h') {
+      H.save();
+    } else if (hpAnterior > 0 && ow.u.hp <= 0) {
+      enemyDefeated(ow.u);
+    }
+
     comprobarVictoriaMision();
     save();
     render();

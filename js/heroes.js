@@ -524,7 +524,7 @@
       '<div class="stepper"><div class="val"><span class="label">Nivel de clase</span><b>'+c.lvl+'</b></div></div></div>'+
       '<div class="two">'+
       '<div class="sub"><div class="meter-head"><span class="label">Puntos de salud</span><b>'+h.hp+' <span class="muted small">/ '+c.hp+'</span></b></div>'+
-      '<div class="bar"><i style="width:'+hpPct+'%;background:var(--hp)"></i></div>'+
+      '<div class="bar"><i style="width:'+hpPct+'%;background:var(--mod)"></i></div>'+
       '<div class="btnrow"><button class="btn dark" data-act="hp" data-a="-5">−5</button><button class="btn dark" data-act="hp" data-a="-1">−1</button>'+
       '<button class="btn dark" data-act="hp" data-a="1">+1</button><button class="btn dark" data-act="hp" data-a="5">+5</button></div></div>'+
       '<div class="sub"><div class="meter-head"><span class="label">Experiencia</span><b>'+h.xp+' <span class="muted small">'+(goal?'/ '+goal:'· nivel máximo')+'</span></b></div>'+
@@ -1136,6 +1136,10 @@
       };
     },
     maxHp:function(h){var c=h&&cls(h.classId);return c?c.hp:0;},
+    xpGoal:function(h){
+  var c=h&&cls(h.classId);
+  return c?(XPS[c.lvl]||0):0;
+},
     save:save,
     saveRemote:function(h){return saveRemote(h);},
     render:render,
