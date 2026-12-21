@@ -31,7 +31,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
 /* Botones de control cuadrados. */
 .stepper>.btn,
-.btnrow>.btn,
 .state .stepper>.btn,
 .tile .btn{
   width:44px;
@@ -172,3 +171,15 @@ button[aria-pressed="true"][data-b="sinxp"]{border-color:var(--mod);color:var(--
 .best-entry .tile .v{font-size:21px}
 .best-entry .tile .k{font-size:10px}
 @media(max-width:520px){.setup-heroes{grid-template-columns:1fr}.best-entry .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Botones del generador de encuentros: anchura flexible. */
+.btnrow>.btn[data-g="trayecto"],
+.btnrow>.btn[data-g="azar"]{
+  flex:1 1 0;
+  width:auto;
+  min-width:0;
+  padding:8px 10px;
+  height:auto;
+  white-space:normal;
+  line-height:1.2;
+}
