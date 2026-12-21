@@ -737,7 +737,7 @@
       title='Elegir '+sl.label.toLowerCase();
       opts=[{id:'',t:'— Vacío —',s:'Dejar el hueco sin equipar',cur:!h.equip[sl.id]}].concat(
         DB.items.filter(function(i){return i.slot===sl.id&&itemAllowed(cls(h.classId),i);}).map(function(i){
-          var ch=itemChips(i).join(' · ');
+          var ch=itemChips(i).map(function(t){return t.text;}).join(' · ');
           return {id:i.id,t:i.name,s:(ch?ch+' · ':'')+i.note,cur:i.id===h.equip[sl.id]};
         }));
     }else if(picker.type==='skill'){
