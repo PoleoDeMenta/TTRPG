@@ -28,6 +28,10 @@ DB.items = [
     "minLevel": 1,
     "atq": 4,
     "dA": -1,
+    "critical": [
+      2,
+      3
+    ],
     "note": "Aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado."
   },
   {

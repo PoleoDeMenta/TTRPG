@@ -103,12 +103,27 @@ JRPG.encuentros = (function () {
     return out;
   }
 
-  function cantidad(fam, rango) {
+  function cantidad(e, fam, rango) {
+    if (
+      e &&
+      Number.isInteger(Number(e.nMin)) &&
+      Number.isInteger(Number(e.nMax)) &&
+      Number(e.nMin) >= 1 &&
+      Number(e.nMax) >= Number(e.nMin)
+    ) {
+      var min = Number(e.nMin);
+      var max = Number(e.nMax);
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Compatibilidad con jefes y enemigos sin cantidades configuradas.
     var c = DB.config.cantidad[rango];
+
     if (c === 'max') {
       var f = M.familia(fam);
       return f ? f.max : 1;
     }
+
     return c || 1;
   }
 
@@ -134,22 +149,22 @@ JRPG.encuentros = (function () {
   }
 
   function posibles() {
-    var out = [];
-    tablaFamilias().forEach(function (f) {
-      tablaRangos().forEach(function (r) {
-        var e = M.enemigo(f.familia, r.rango);
-        out.push({
-          familia: f.familia,
-          rango: r.rango,
-          n: cantidad(f.familia, r.rango),
-          p: f.p * r.p,
-          completo: M.completo(e),
-          nombre: e ? e.nombre : f.familia + ' (sin datos)'
-        });
+  var out = [];
+  tablaFamilias().forEach(function (f) {
+    tablaRangos().forEach(function (r) {
+      var e = M.enemigo(f.familia, r.rango);
+      out.push({
+        familia: f.familia,
+        rango: r.rango,
+        p: f.p * r.p,
+        completo: M.completo(e),
+        nombre: e ? e.nombre : f.familia + ' (sin datos)',
+        e: e
       });
     });
-    return out;
-  }
+  });
+  return out;
+}
 
   function elegirPorDado(tabla, d, claveRango) {
     for (var i = 0; i < tabla.length; i++) {
@@ -179,7 +194,7 @@ JRPG.encuentros = (function () {
 
     return {
       dF: d1, dR: d2, familia: f.familia, rango: r.rango,
-      n: cantidad(f.familia, r.rango),
+      n: cantidad(e, f.familia, r.rango),
       completo: M.completo(e),
       nombre: e ? e.nombre : f.familia + ' (sin datos)',
       e: e
@@ -366,7 +381,7 @@ JRPG.encuentros = (function () {
 
     h += ps.map(function (x, i) {
       return '<div class="line"><div class="body"><b>' +
-        x.n + ' × ' + ui.esc(x.nombre) +
+        ui.esc(x.nombre) +
         '</b> <span class="muted small">rango ' + x.rango + '</span>' +
         (x.completo ? '' : ' <span class="chip warnchip">sin datos</span>') +
         '</div><span class="chip cool">' + pct(x.p) + '</span>' +
@@ -374,7 +389,7 @@ JRPG.encuentros = (function () {
         (x.completo ? '' : ' disabled') + '>Elegir</button></div>';
     }).join('') +
       (ps.length
-        ? '<div class="muted small">Los porcentajes son familia × rango. El número de enemigos sale de «cantidad» en los datos.</div>'
+        ? '<div class="muted small">Los porcentajes son familia × rango. La cantidad de enemigos se sortea entre el mínimo y el máximo configurado para cada variante.</div>'
         : '') +
       '</div>';
 
@@ -479,7 +494,7 @@ JRPG.encuentros = (function () {
         var p = G._ps[+x];
         if (p) {
           JRPG.combate.iniciar(
-            [{familia: p.familia, rango: p.rango, n: p.n}],
+            [{familia: p.familia, rango: p.rango, n: cantidad(p.e, p.familia, p.rango)}],
             etiqueta()
           );
         }

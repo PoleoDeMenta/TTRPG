@@ -22,8 +22,7 @@ SCHEMAS={
 'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
 'Configuracion.csv':('config',['ID','Valor JSON','Descripción'],['id','value','description']),
 'Familias.csv':('familias',['Familia','Máximo','Rango de XP'],['id','max','xpRango']),
-'Enemigos.csv':('enemigos',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
-'Jefes.csv':('jefes',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
+'Enemigos.csv':('enemigos',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune','Nº mínimo','Nº máximo'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune','nMin','nMax']),'Jefes.csv':('jefes',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
 'Ataques enemigos.csv':('ataques_enemigos',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
 'Ataques jefes.csv':('ataques_jefes',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
 'Terrenos.csv':('terrenos',['ID','Terreno','Tipo de encuentro','Familias y rangos (JSON)'],['id','nombre','encuentro','familias']),
@@ -130,8 +129,9 @@ def convert():
 
  # Build and validate every table before writing any output.
  types={}
- for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','phaseMod','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','disponibleDesde','extra0','extra1','extra2','extra3','cantidad','n','rango2Desde','rango3Desde','rango4Desde']:
+ for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','phaseMod','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','disponibleDesde','extra0','extra1','extra2','extra3','cantidad','n','nMin','nMax','rango2Desde','rango3Desde','rango4Desde']:
   types[k]='num'
+
  types.update({'dax':'str','ddx':'str','charged':'bool','familias':'json','value':'json'})
  types['phaseMod'] = 'num'
 
@@ -190,8 +190,8 @@ def convert():
  cfgrows=rows('Configuracion.csv','config',SCHEMAS['Configuracion.csv'][2],types)
  config={x['id']:x.get('value') for x in cfgrows}
  families=rows('Familias.csv','familias',SCHEMAS['Familias.csv'][2],types)
- enemies=rows('Enemigos.csv','enemigos',SCHEMAS['Enemigos.csv'][2],types)+rows('Jefes.csv','jefes',SCHEMAS['Jefes.csv'][2],types)
-
+ enemigos_normales=rows('Enemigos.csv','enemigos',SCHEMAS['Enemigos.csv'][2],types)
+ enemies=enemigos_normales+rows('Jefes.csv','jefes',SCHEMAS['Jefes.csv'][2],types)
  def attacks(fn):
   a=rows(fn,'ataques',SCHEMAS[fn][2],types)
   for x in a:x['extra']=[x.pop(f'extra{i}',0) for i in range(4)]
@@ -370,8 +370,21 @@ def convert():
  for x in enemies+mazos:
   if x.get('familia') not in family_names: raise ValueError(f"Familia desconocida: {x.get('familia')}")
 
- for x in enemies:
-  if x.get('fase') not in (None,'','Muy rápida','Rápida','Normal','Lenta'): raise ValueError(f"Fase de enemigo no válida: {x.get('fase')}")
+ for x in enemigos_normales:
+  if x.get('fase') not in (None,'','Muy rápida','Rápida','Normal','Lenta'):
+   raise ValueError(f"Fase de enemigo no válida: {x.get('fase')}")
+
+  for campo, etiqueta in [('nMin','Nº mínimo'),('nMax','Nº máximo')]:
+   valor=x.get(campo)
+
+   if valor is None or not isinstance(valor,(int,float)) or int(valor)!=valor:
+    raise ValueError(f"{x.get('nombre')}, rango {x.get('rango')}: {etiqueta} debe ser un número entero.")
+
+   if valor<1:
+    raise ValueError(f"{x.get('nombre')}, rango {x.get('rango')}: {etiqueta} debe ser al menos 1.")
+
+  if x['nMax']<x['nMin']:
+   raise ValueError(f"{x.get('nombre')}, rango {x.get('rango')}: Nº máximo no puede ser inferior al mínimo.")
 
  class_names={x.get('name') for x in classes}
  for x in skills:

@@ -71,7 +71,9 @@ DB.enemigos = [
     "debil": "",
     "resiste": "Tierra",
     "absorbe": "",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 2,
+    "nMax": 4
   },
   {
     "familia": "Lobo",
@@ -90,7 +92,9 @@ DB.enemigos = [
     "debil": "",
     "resiste": "Tierra",
     "absorbe": "",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 3
   },
   {
     "familia": "Lobo",
@@ -109,7 +113,9 @@ DB.enemigos = [
     "debil": "",
     "resiste": "Tierra",
     "absorbe": "",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 2
   },
   {
     "familia": "Lobo",
@@ -128,7 +134,9 @@ DB.enemigos = [
     "debil": "",
     "resiste": "Tierra",
     "absorbe": "",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 1
   },
   {
     "familia": "Limo",
@@ -147,7 +155,9 @@ DB.enemigos = [
     "debil": "Rayo",
     "resiste": "Fuego",
     "absorbe": "Agua",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 2,
+    "nMax": 4
   },
   {
     "familia": "Limo",
@@ -166,7 +176,9 @@ DB.enemigos = [
     "debil": "Rayo",
     "resiste": "Fuego",
     "absorbe": "Agua",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 3
   },
   {
     "familia": "Limo",
@@ -185,7 +197,9 @@ DB.enemigos = [
     "debil": "Rayo",
     "resiste": "Fuego",
     "absorbe": "Agua",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 2
   },
   {
     "familia": "Limo",
@@ -204,7 +218,9 @@ DB.enemigos = [
     "debil": "Rayo",
     "resiste": "Fuego",
     "absorbe": "Agua",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 1
   },
   {
     "familia": "Goblin",
@@ -223,7 +239,9 @@ DB.enemigos = [
     "debil": "Fuego",
     "resiste": "",
     "absorbe": "",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 2,
+    "nMax": 4
   },
   {
     "familia": "Goblin",
@@ -242,7 +260,9 @@ DB.enemigos = [
     "debil": "Fuego",
     "resiste": "",
     "absorbe": "",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 3
   },
   {
     "familia": "Goblin",
@@ -261,7 +281,9 @@ DB.enemigos = [
     "debil": "Fuego",
     "resiste": "",
     "absorbe": "",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 2
   },
   {
     "familia": "Goblin",
@@ -280,7 +302,9 @@ DB.enemigos = [
     "debil": "Fuego",
     "resiste": "",
     "absorbe": "",
-    "inmune": ""
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 1
   },
   {
     "familia": "Fénix ancestral",
