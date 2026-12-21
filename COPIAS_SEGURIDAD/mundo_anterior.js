@@ -174,7 +174,22 @@ DB.misiones = [
         23
       ]
     ],
-    "nodos": [],
+    "nodos": [
+      {
+        "id": "AN01",
+        "nodo": 1,
+        "nombre": "Ciudad de las hadas",
+        "descripcion": "Los habitantes de la ciudad nos cuentan que el bosque está perdiendo su magia.",
+        "objetivo": "Investiga qué está provocando la corrupción."
+      },
+      {
+        "id": "AN02",
+        "nodo": 7,
+        "nombre": "Lago Hessa",
+        "descripcion": "El agua del lago está oscura y su guardián parece haberse vuelto hostil.",
+        "objetivo": "Descubre qué le ha ocurrido al guardián."
+      }
+    ],
     "fijos": [
       {
         "id": "A01",

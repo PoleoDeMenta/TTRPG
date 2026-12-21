@@ -183,6 +183,13 @@ DB.misiones = [
         "objetivo": "Investiga qué está provocando la corrupción."
       },
       {
+        "id": "AN03",
+        "nodo": 5,
+        "nombre": "Aldea Karik",
+        "descripcion": "Los héroes llegan a la pequeña aldea Karik, al pie de la montaña, donde deciden descansar. Algunos habitantes están inquietos, quizás deberían preguntar a los aldeanos…",
+        "objetivo": ""
+      },
+      {
         "id": "AN02",
         "nodo": 7,
         "nombre": "Lago Hessa",
