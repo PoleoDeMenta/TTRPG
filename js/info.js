@@ -1,5 +1,5 @@
 
-// Información de la partida: misión activa, misiones secundarias y bestiario.
+// Información de la partida: misión activa, nodos, misiones secundarias y bestiario.
 window.JRPG = window.JRPG || {};
 
 JRPG.info = (function () {
@@ -67,6 +67,24 @@ JRPG.info = (function () {
     }
   }
 
+  // Comprueba si un nodo ya está desbloqueado.
+  function nodoDesbloqueado(id) {
+    return (missionState.unlockedNodes || []).indexOf(id) >= 0;
+  }
+
+  // Devuelve los nodos desbloqueados de la misión actual.
+  function nodosDesbloqueados(mision) {
+    var nodos = mision && Array.isArray(mision.nodos)
+      ? mision.nodos
+      : [];
+
+    return nodos.filter(function (n) {
+      return nodoDesbloqueado(n.id);
+    }).sort(function (a, b) {
+      return Number(a.nodo) - Number(b.nodo);
+    });
+  }
+
   function casillaActual() {
     var estado = JRPG.encuentros &&
       JRPG.encuentros.getEstadoCompartido
@@ -129,6 +147,74 @@ JRPG.info = (function () {
     }
 
     return null;
+  }
+
+  // Botones de todos los nodos para el director.
+  function renderBotonesNodos(m) {
+    var nodos = Array.isArray(m.nodos) ? m.nodos.slice() : [];
+    var h = '';
+
+    if (!nodos.length || esJugador()) return '';
+
+    nodos.sort(function (a, b) {
+      return Number(a.nodo) - Number(b.nodo);
+    });
+
+    h += '<div class="sub">';
+    h += '<div class="label">DESBLOQUEAR NODOS</div>';
+    h += '<p class="muted small">Selecciona el nodo al que han llegado los héroes.</p>';
+    h += '<div class="acts">';
+
+    nodos.forEach(function (n) {
+      var desbloqueado = nodoDesbloqueado(n.id);
+
+      h += '<button class="btn ' +
+        (desbloqueado ? 'cool' : 'gold') + '" ' +
+        (desbloqueado ? 'disabled' : '') + ' ' +
+        'data-info-action="desbloquear-nodo" ' +
+        'data-id="' + ui.esc(n.id) + '">' +
+        'Nodo ' + ui.esc(n.nodo) + ' · ' +
+        ui.esc(n.nombre) +
+        (desbloqueado ? ' · Desbloqueado' : '') +
+        '</button>';
+    });
+
+    h += '</div></div>';
+
+    return h;
+  }
+
+  // Historia acumulada con los nodos desbloqueados.
+  function renderDesarrolloHistoria(m) {
+    var nodos = nodosDesbloqueados(m);
+    var h = '';
+
+    if (!nodos.length) return '';
+
+    h += '<div class="sub">';
+    h += '<div class="label">DESARROLLO DE LA HISTORIA</div>';
+
+    nodos.forEach(function (n) {
+      h += '<div class="item"><div class="body">';
+      h += '<span class="t">Nodo ' +
+        ui.esc(n.nodo) + ' · ' + ui.esc(n.nombre) + '</span>';
+
+      if (n.descripcion) {
+        h += '<span class="muted small">' +
+          ui.esc(n.descripcion) + '</span>';
+      }
+
+      if (n.objetivo) {
+        h += '<span class="small"><b>Objetivo:</b> ' +
+          ui.esc(n.objetivo) + '</span>';
+      }
+
+      h += '</div></div>';
+    });
+
+    h += '</div>';
+
+    return h;
   }
 
   function renderSecundarias() {
@@ -244,6 +330,8 @@ JRPG.info = (function () {
     h += '<div class="sub"><div class="label">Límite del reloj</div>' +
       '<p>' + (m.limite ? 'Casilla ' + m.limite : 'Sin límite definido') + '</p></div>';
 
+    h += renderBotonesNodos(m);
+    h += renderDesarrolloHistoria(m);
     h += renderSecundarias();
 
     if (session && !esJugador()) {
@@ -334,6 +422,37 @@ JRPG.info = (function () {
       aplicarEstadoEncuentros();
       renderMission();
       alert('No se ha podido cambiar la misión: ' + error.message);
+    } finally {
+      saving = false;
+    }
+  }
+
+  // Desbloquea un nodo y comparte el cambio con todos los jugadores.
+  async function desbloquearNodo(id) {
+    if (!session || esJugador() || saving) return;
+    if (nodoDesbloqueado(id)) return;
+
+    var m = missionActual();
+    var nodos = Array.isArray(m.nodos) ? m.nodos : [];
+
+    var nodo = nodos.filter(function (n) {
+      return n.id === id;
+    })[0];
+
+    if (!nodo) return;
+
+    var previous = JSON.parse(JSON.stringify(missionState));
+
+    guardarLista('unlockedNodes', id);
+    saving = true;
+    renderMission();
+
+    try {
+      await saveState();
+    } catch (error) {
+      missionState = previous;
+      renderMission();
+      alert('No se ha podido desbloquear el nodo: ' + error.message);
     } finally {
       saving = false;
     }
@@ -557,6 +676,10 @@ JRPG.info = (function () {
 
     if (action.getAttribute('data-info-action') === 'cambiar') {
       chooseMission();
+    }
+
+    if (action.getAttribute('data-info-action') === 'desbloquear-nodo') {
+      desbloquearNodo(id);
     }
 
     if (action.getAttribute('data-info-action') === 'descubrir') {

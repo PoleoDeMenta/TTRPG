@@ -1,8 +1,10 @@
-﻿ID,Misión,Tipo,Disponible en,Tipo secundaria,ID encuentro,Objeto,Descripción,Objetivo,Disponible desde,Límite,Etapas
-libre,Libre (sin misión),,,,,,,,,50,
-A,A · El bosque que se apaga,principal,,,,,"El bosque de las hadas está en peligro. Un poder oscuro está consumiendo su magia y su guardián, el árbol de las hadas, está corrompiendo el bosque.",Salva el bosque de las hadas poniendo fin al poder oscuro que lo asola.,,23,1-9;10-16;17-23
-A01,A01 · El misterio del lago Hessa,secundaria,A,combate,A01,,"El espíritu guardián del lago Hessa, la serpiente Nessa, se ha enfurecido debido a la corrupción del bosque. Debemos calmar su ira antes de que sea demasiado tarde.","Enfréntate y derrota a Nessa, guardián del lago.",,12,
-B,B. La montaña maldita,principal,,,,,La montaña maldita lleva tiempo desprendiendo un aura oscura. Pocos son los que se atreven a subir a ella. Necesitamos un grupo de héroes que sepan enfrentarse al misterio que alberga.,Avanza hasta la cueva de la montaña maldita y descubre su secreto., ,40,1-10;11-20;21-30;31-40
-B01,B01. La mina abandonada,secundaria,B,objeto,B01,Gema arcana,Hay una mina abandonada en la ladera sur de la montaña maldita. Hay rumores que dicen que alberga grandes tesoros en ella… Pero es peligroso adentrarse en ella…,Investiga la mina abandonada.,,,
-B02,B02. Las llamas eternas,secundaria,B,combate,B02,,El fénix de la montaña maldita ha despertado. Solo los verdaderos héroes son capaces de enfrentarse a sus llamas y derrotarlo. ,Derrota al fénix de la montaña abandonada.,3,,
-T1,Test · Prueba de misión,principal,,,,,,, ,36,1-9;10-16;17-23;24-36
+﻿ID,Registro,ID misión,Nº nodo,Nombre nodo,Misión,Tipo,Disponible en,Tipo secundaria,ID encuentro,Objeto,Descripción,Objetivo,Disponible desde,Límite,Etapas
+libre,mision,libre,,,Libre (sin misión),,,,,,,,,50,
+A,mision,A,,,A · El bosque que se apaga,principal,,,,,"El bosque de las hadas está en peligro. Un poder oscuro está consumiendo su magia y su guardián, el árbol de las hadas, está corrompiendo el bosque.",Salva el bosque de las hadas poniendo fin al poder oscuro que lo asola.,,23,1-9;10-16;17-23
+A01,mision,A01,,,A01 · El misterio del lago Hessa,secundaria,A,combate,A01,,"El espíritu guardián del lago Hessa, la serpiente Nessa, se ha enfurecido debido a la corrupción del bosque. Debemos calmar su ira antes de que sea demasiado tarde.","Enfréntate y derrota a Nessa, guardián del lago.",,12,
+B,mision,B,,,B. La montaña maldita,principal,,,,,La montaña maldita lleva tiempo desprendiendo un aura oscura. Pocos son los que se atreven a subir a ella. Necesitamos un grupo de héroes que sepan enfrentarse al misterio que alberga.,Avanza hasta la cueva de la montaña maldita y descubre su secreto.,,40,1-10;11-20;21-30;31-40
+B01,mision,B01,,,B01. La mina abandonada,secundaria,B,objeto,B01,Gema arcana,Hay una mina abandonada en la ladera sur de la montaña maldita. Hay rumores que dicen que alberga grandes tesoros en ella… Pero es peligroso adentrarse en ella…,Investiga la mina abandonada.,,,
+B02,mision,B02,,,B02. Las llamas eternas,secundaria,B,combate,B02,,El fénix de la montaña maldita ha despertado. Solo los verdaderos héroes son capaces de enfrentarse a sus llamas y derrotarlo.,Derrota al fénix de la montaña abandonada.,3,,
+T1,mision,T1,,,Test · Prueba de misión,principal,,,,,,, ,36,1-9;10-16;17-23;24-36
+AN01,nodo,A,1,Ciudad de las hadas,,,,,,,"Los habitantes de la ciudad nos cuentan que el bosque está perdiendo su magia.",Investiga qué está provocando la corrupción.
+AN02,nodo,A,7,Lago Hessa,,,,,,,"El agua del lago está oscura y su guardián parece haberse vuelto hostil.",Descubre qué le ha ocurrido al guardián.

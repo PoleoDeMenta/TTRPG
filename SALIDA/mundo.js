@@ -146,6 +146,7 @@ DB.misiones = [
     "objetivo": "",
     "limite": 50,
     "etapas": [],
+    "nodos": [],
     "fijos": []
   },
   {
@@ -172,6 +173,22 @@ DB.misiones = [
         17,
         23
       ]
+    ],
+    "nodos": [
+      {
+        "id": "AN01",
+        "nodo": 1,
+        "nombre": "Ciudad de las hadas",
+        "descripcion": "Los habitantes de la ciudad nos cuentan que el bosque está perdiendo su magia.",
+        "objetivo": "Investiga qué está provocando la corrupción."
+      },
+      {
+        "id": "AN02",
+        "nodo": 7,
+        "nombre": "Lago Hessa",
+        "descripcion": "El agua del lago está oscura y su guardián parece haberse vuelto hostil.",
+        "objetivo": "Descubre qué le ha ocurrido al guardián."
+      }
     ],
     "fijos": [
       {
@@ -222,6 +239,7 @@ DB.misiones = [
     "objetivo": "Enfréntate y derrota a Nessa, guardián del lago.",
     "limite": 12,
     "etapas": [],
+    "nodos": [],
     "fijos": []
   },
   {
@@ -253,6 +271,7 @@ DB.misiones = [
         40
       ]
     ],
+    "nodos": [],
     "fijos": [
       {
         "id": "B01",
@@ -301,6 +320,7 @@ DB.misiones = [
     "descripcion": "Hay una mina abandonada en la ladera sur de la montaña maldita. Hay rumores que dicen que alberga grandes tesoros en ella… Pero es peligroso adentrarse en ella…",
     "objetivo": "Investiga la mina abandonada.",
     "etapas": [],
+    "nodos": [],
     "fijos": []
   },
   {
@@ -315,6 +335,7 @@ DB.misiones = [
     "objetivo": "Derrota al fénix de la montaña abandonada.",
     "disponibleDesde": 3,
     "etapas": [],
+    "nodos": [],
     "fijos": []
   },
   {
@@ -346,6 +367,7 @@ DB.misiones = [
         36
       ]
     ],
+    "nodos": [],
     "fijos": []
   }
 ];

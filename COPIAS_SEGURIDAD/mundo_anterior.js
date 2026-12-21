@@ -146,6 +146,7 @@ DB.misiones = [
     "objetivo": "",
     "limite": 50,
     "etapas": [],
+    "nodos": [],
     "fijos": []
   },
   {
@@ -173,6 +174,7 @@ DB.misiones = [
         23
       ]
     ],
+    "nodos": [],
     "fijos": [
       {
         "id": "A01",
@@ -222,6 +224,7 @@ DB.misiones = [
     "objetivo": "Enfréntate y derrota a Nessa, guardián del lago.",
     "limite": 12,
     "etapas": [],
+    "nodos": [],
     "fijos": []
   },
   {
@@ -253,6 +256,7 @@ DB.misiones = [
         40
       ]
     ],
+    "nodos": [],
     "fijos": [
       {
         "id": "B01",
@@ -301,6 +305,7 @@ DB.misiones = [
     "descripcion": "Hay una mina abandonada en la ladera sur de la montaña maldita. Hay rumores que dicen que alberga grandes tesoros en ella… Pero es peligroso adentrarse en ella…",
     "objetivo": "Investiga la mina abandonada.",
     "etapas": [],
+    "nodos": [],
     "fijos": []
   },
   {
@@ -315,6 +320,7 @@ DB.misiones = [
     "objetivo": "Derrota al fénix de la montaña abandonada.",
     "disponibleDesde": 3,
     "etapas": [],
+    "nodos": [],
     "fijos": []
   },
   {
@@ -346,6 +352,7 @@ DB.misiones = [
         36
       ]
     ],
+    "nodos": [],
     "fijos": []
   }
 ];

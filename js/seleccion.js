@@ -8,9 +8,16 @@ JRPG.seleccion = (function () {
   var session = null;
   var channel = null;
   var busy = false;
+  var onStatus = null;
 
   function esc(value) {
     return JRPG.ui.esc(value);
+  }
+
+  function notifyStatus(complete) {
+    if (typeof onStatus === 'function') {
+      onStatus(complete);
+    }
   }
 
   function renderMessage(message) {
@@ -20,6 +27,8 @@ JRPG.seleccion = (function () {
           '<p class="muted">' + esc(message) + '</p>' +
         '</section>';
     }
+
+    notifyStatus(false);
   }
 
   async function load() {
@@ -58,12 +67,24 @@ JRPG.seleccion = (function () {
       playerMap[player.id] = player;
     });
 
+    var complete = heroes.length === 4 &&
+      heroes.every(function (hero) {
+        return !!hero.assigned_player_id;
+      });
+
     var html =
       '<section class="card">' +
         '<div>' +
           '<div class="label">PREPARACIÓN DE PARTIDA</div>' +
           '<h2>Selección de héroes</h2>' +
           '<p class="muted small">Cada jugador puede elegir uno o varios héroes.</p>' +
+          '<p class="muted small">' +
+            (complete
+              ? 'Los cuatro héroes están seleccionados.'
+              : 'Hay ' + heroes.filter(function (hero) {
+                  return !!hero.assigned_player_id;
+                }).length + ' de 4 héroes seleccionados.') +
+          '</p>' +
         '</div>';
 
     heroes.forEach(function (hero) {
@@ -75,20 +96,20 @@ JRPG.seleccion = (function () {
       var free = !hero.assigned_player_id;
 
       var heroName = hero.hero_data && hero.hero_data.name
-  ? hero.hero_data.name
-  : hero.display_name;
+        ? hero.hero_data.name
+        : hero.display_name;
 
-var classId = hero.hero_data && hero.hero_data.classId
-  ? hero.hero_data.classId
-  : null;
+      var classId = hero.hero_data && hero.hero_data.classId
+        ? hero.hero_data.classId
+        : null;
 
-var heroClass = classId && window.DB && Array.isArray(window.DB.classes)
-  ? window.DB.classes.filter(function (c) {
-      return c.id === classId;
-    })[0]
-  : null;
+      var heroClass = classId && window.DB && Array.isArray(window.DB.classes)
+        ? window.DB.classes.filter(function (c) {
+            return c.id === classId;
+          })[0]
+        : null;
 
-var className = heroClass ? heroClass.name : 'Sin clase';
+      var className = heroClass ? heroClass.name : 'Sin clase';
 
       html +=
         '<div class="item">' +
@@ -115,7 +136,7 @@ var className = heroClass ? heroClass.name : 'Sin clase';
           '>Elegir</button>';
 
       } else {
-        html += '<span class="chip">Reservado</span>';
+        html += '<span class="chip">Ocupado</span>';
       }
 
       html += '</div>';
@@ -127,6 +148,8 @@ var className = heroClass ? heroClass.name : 'Sin clase';
       '</section>';
 
     root.innerHTML = html;
+
+    notifyStatus(complete);
   }
 
   async function act(action, heroKey) {
@@ -170,9 +193,12 @@ var className = heroClass ? heroClass.name : 'Sin clase';
     }
   }
 
-  function mount(currentSession, container) {
+  function mount(currentSession, container, statusCallback) {
     session = currentSession;
     root = container;
+    onStatus = statusCallback || null;
+
+    notifyStatus(false);
 
     if (channel) {
       supabase.removeChannel(channel);

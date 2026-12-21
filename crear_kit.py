@@ -28,10 +28,12 @@ SCHEMAS={
 'Terrenos.csv':('terrenos',['ID','Terreno','Tipo de encuentro','Familias y rangos (JSON)'],['id','nombre','encuentro','familias']),
 'Misiones.csv':(
     'misiones',
-    ['ID','Misión','Tipo','Disponible en','Tipo secundaria',
+    ['ID','Registro','ID misión','Nº nodo','Nombre nodo',
+     'Misión','Tipo','Disponible en','Tipo secundaria',
      'ID encuentro','Objeto','Descripción','Objetivo',
      'Disponible desde','Límite','Etapas'],
-    ['id','nombre','tipo','disponibleEn','tipoSecundaria',
+    ['id','registro','idMision','nodo','nombreNodo',
+     'nombre','tipo','disponibleEn','tipoSecundaria',
      'idEncuentro','objeto','descripcion','objetivo',
      'disponibleDesde','limite','etapas']
 ),
@@ -129,7 +131,7 @@ def convert():
 
  # Build and validate every table before writing any output.
  types={}
- for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','phaseMod','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','disponibleDesde','extra0','extra1','extra2','extra3','cantidad','n','nMin','nMax','rango2Desde','rango3Desde','rango4Desde']:
+ for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','phaseMod','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','disponibleDesde','nodo','extra0','extra1','extra2','extra3','cantidad','n','nMin','nMax','rango2Desde','rango3Desde','rango4Desde']:
   types[k]='num'
 
  types.update({'dax':'str','ddx':'str','charged':'bool','familias':'json','value':'json'})
@@ -199,7 +201,67 @@ def convert():
 
  mazos=attacks('Ataques enemigos.csv')+attacks('Ataques jefes.csv')
  terrenos=rows('Terrenos.csv','terrenos',SCHEMAS['Terrenos.csv'][2],types)
- misiones=rows('Misiones.csv','misiones',SCHEMAS['Misiones.csv'][2],types)
+ registros_mision=rows('Misiones.csv','misiones',SCHEMAS['Misiones.csv'][2],types)
+
+ misiones=[]
+ nodos=[]
+
+ for registro in registros_mision:
+  tipo_registro=str(registro.get('registro') or '').strip().lower()
+
+  if tipo_registro=='mision':
+   registro.pop('registro',None)
+   registro.pop('idMision',None)
+   registro.pop('nodo',None)
+   registro.pop('nombreNodo',None)
+   registro['nodos']=[]
+   misiones.append(registro)
+
+  elif tipo_registro=='nodo':
+   nodos.append(registro)
+
+  else:
+   raise ValueError(
+    f"Fila {registro.get('id')}: Registro debe ser 'mision' o 'nodo'."
+   )
+
+ misiones_por_id={m.get('id'):m for m in misiones}
+
+ for nodo in nodos:
+  mid=str(nodo.get('idMision') or '').strip()
+
+  if mid not in misiones_por_id:
+   raise ValueError(
+    f"Nodo {nodo.get('id')}: no existe la misión '{mid}'."
+   )
+
+  if nodo.get('nodo') is None or int(nodo['nodo'])<1:
+   raise ValueError(
+    f"Nodo {nodo.get('id')}: indica un número de nodo positivo."
+   )
+
+  if not str(nodo.get('nombreNodo') or '').strip():
+   raise ValueError(
+    f"Nodo {nodo.get('id')}: falta el nombre del nodo."
+   )
+
+  mision=misiones_por_id[mid]
+
+  if any(int(n.get('nodo'))==int(nodo['nodo']) for n in mision['nodos']):
+   raise ValueError(
+    f"Misión {mid}: el nodo {nodo['nodo']} está duplicado."
+   )
+
+  mision['nodos'].append({
+   'id':nodo.get('id'),
+   'nodo':int(nodo['nodo']),
+   'nombre':nodo['nombreNodo'],
+   'descripcion':nodo.get('descripcion',''),
+   'objetivo':nodo.get('objetivo','')
+  })
+
+ for mision in misiones:
+  mision['nodos'].sort(key=lambda n:n['nodo'])
 
  # Validar tipos y relaciones entre misiones.
  misiones_por_id={m.get('id'):m for m in misiones}
@@ -224,8 +286,10 @@ def convert():
    for mid in disponible.split(';'):
     mid=mid.strip()
     principal=misiones_por_id.get(mid)
+
     if not principal or str(principal.get('tipo') or '').strip().lower()!='principal':
      raise ValueError(f"Misión secundaria {m.get('id')}: '{mid}' no existe o no es una misión principal.")
+
     principales.append(principal)
 
    if subtipo not in ('combate','objeto'):
@@ -256,7 +320,6 @@ def convert():
 
   elif disponible or subtipo or encuentro or objeto or desde is not None:
    raise ValueError(f"Misión {m.get('id')}: los campos de secundaria solo se utilizan en misiones secundarias.")
-
  # Las etapas se editan como intervalos sencillos separados por punto y coma: 1-9;10-16;17-23.
  for m in misiones:
   raw=str(m.get('etapas') or '').strip()

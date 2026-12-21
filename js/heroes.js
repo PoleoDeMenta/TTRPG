@@ -19,12 +19,24 @@
   var actionNotice='';
   var remoteActions = [];
   var actionChannel = null;
+  var onSetupStatus = null;
   var combatModifiers = {
     J1: [],
     J2: [],
     J3: [],
     J4: []
   };
+
+  function checkSetupStatus(){
+    var complete=S.heroes.length===4&&S.heroes.every(function(h,i){
+      var name=String(h.name||'').trim();
+      return !!h.classId&&!!name&&name!=='HÉROE '+(i+1);
+    });
+
+    if(typeof onSetupStatus==='function'){
+      onSetupStatus(complete);
+    }
+  }
 
   function initial(){
     return {
@@ -399,6 +411,7 @@
       if(visible.length&&!visible.includes(S.sel)) S.sel=visible[0];
 
       remoteReady=true;
+      checkSetupStatus();
 
       // No redibujar la ficha mientras se está editando el nombre.
       if(document.activeElement.id!=='hname'){
@@ -409,8 +422,9 @@
     }
   }
 
-  function mount(session){
+  function mount(session,statusCallback){
     SESSION=session;
+    onSetupStatus=statusCallback||null;
     remoteReady=false;
 
     if(channel){
@@ -558,15 +572,15 @@
     }
 
     function modButton(stat,amount,small){
-  var active=totalMod(stat);
-  var selected=(amount>0&&active>0)||(amount<0&&active<0);
-  var smallStyle='width:24px;height:24px;min-width:24px;min-height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;line-height:1';
+      var active=totalMod(stat);
+      var selected=(amount>0&&active>0)||(amount<0&&active<0);
+      var smallStyle='width:24px;height:24px;min-width:24px;min-height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;line-height:1';
 
-  return '<button class="btn '+(selected?'gold':'ghost')+'" '+
-    'data-act="adjustMod" data-stat="'+stat+'" data-amount="'+amount+'" '+
-    'style="'+(small?smallStyle:'min-width:30px;padding:3px 9px')+'">'+
-    (amount>0?'+':'−')+'</button>';
-}
+      return '<button class="btn '+(selected?'gold':'ghost')+'" '+
+        'data-act="adjustMod" data-stat="'+stat+'" data-amount="'+amount+'" '+
+        'style="'+(small?smallStyle:'min-width:30px;padding:3px 9px')+'">'+
+        (amount>0?'+':'−')+'</button>';
+    }
 
     var attrs=ATTRS.map(function(a){
       var base=c[a[1]], bn=r.b[a[1]], tot=Math.max(0,base+bn);
@@ -970,6 +984,7 @@
     }
 
     render();
+    checkSetupStatus();
     if(changed) saveRemote(h);
   }
 
@@ -1066,6 +1081,7 @@
     if(e.target.id==='hname'){
       hero().name=e.target.value;
       save();
+      checkSetupStatus();
 
       var el=document.querySelector('[data-name="'+S.sel+'"]');
       if(el) el.textContent=e.target.value||'Sin nombre';
@@ -1107,6 +1123,7 @@
     resetArmed=false;
     save();
     render();
+    checkSetupStatus();
   }
 
   window.JRPG=window.JRPG||{};
@@ -1137,9 +1154,9 @@
     },
     maxHp:function(h){var c=h&&cls(h.classId);return c?c.hp:0;},
     xpGoal:function(h){
-  var c=h&&cls(h.classId);
-  return c?(XPS[c.lvl]||0):0;
-},
+      var c=h&&cls(h.classId);
+      return c?(XPS[c.lvl]||0):0;
+    },
     save:save,
     saveRemote:function(h){return saveRemote(h);},
     render:render,
