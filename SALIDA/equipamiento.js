@@ -32,6 +32,9 @@ DB.items = [
       2,
       3
     ],
+    "element": [
+      "luz"
+    ],
     "note": "Aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado."
   },
   {
@@ -53,6 +56,9 @@ DB.items = [
     "allowedClasses": [],
     "minLevel": 1,
     "phaseMod": 1,
+    "element": [
+      "viento"
+    ],
     "note": "Capa imbuida con el poder del viento que aumenta la velocidad del portador."
   },
   {
@@ -73,6 +79,9 @@ DB.items = [
     "slot": "gema",
     "allowedClasses": [],
     "minLevel": 1,
+    "element": [
+      "fuego"
+    ],
     "note": "Gema elemental de fuego."
   },
   {
@@ -81,6 +90,9 @@ DB.items = [
     "slot": "gema",
     "allowedClasses": [],
     "minLevel": 1,
+    "element": [
+      "hielo"
+    ],
     "note": "Gema elemental de hielo."
   },
   {
@@ -89,6 +101,9 @@ DB.items = [
     "slot": "gema",
     "allowedClasses": [],
     "minLevel": 1,
+    "element": [
+      "rayo"
+    ],
     "note": "Gema elemental de rayo."
   },
   {
@@ -97,6 +112,11 @@ DB.items = [
     "slot": "gema",
     "allowedClasses": [],
     "minLevel": 2,
+    "element": [
+      "fuego",
+      "hielo",
+      "rayo"
+    ],
     "note": "Gema imbuida por los elementos fuego, hielo y rayo."
   },
   {

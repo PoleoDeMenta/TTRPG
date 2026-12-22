@@ -150,7 +150,7 @@ JRPG.info = (function () {
   }
 
   // Botones de todos los nodos para el director.
-  function renderBotonesNodos(m) {
+      function renderBotonesNodos(m) {
     var nodos = Array.isArray(m.nodos) ? m.nodos.slice() : [];
     var h = '';
 
@@ -185,7 +185,7 @@ JRPG.info = (function () {
   }
 
   // Historia acumulada con los nodos desbloqueados.
-  function renderDesarrolloHistoria(m) {
+    function renderDesarrolloHistoria(m) {
     var nodos = nodosDesbloqueados(m);
     var h = '';
 
@@ -196,8 +196,7 @@ JRPG.info = (function () {
 
     nodos.forEach(function (n) {
       h += '<div class="item"><div class="body">';
-      h += '<span class="t">Nodo ' +
-        ui.esc(n.nodo) + ' · ' + ui.esc(n.nombre) + '</span>';
+      h += '<span class="t">' + ui.esc(n.nombre) + '</span>';
 
       if (n.descripcion) {
         h += '<span class="muted small">' +
@@ -217,7 +216,7 @@ JRPG.info = (function () {
     return h;
   }
 
-  function renderSecundarias() {
+    function renderSecundarias() {
     var secundarias = secundariasDisponibles();
     var h = '';
 
@@ -235,13 +234,17 @@ JRPG.info = (function () {
 
       if (!descubierta && esJugador()) return;
 
+      var nombre = String(m.nombre || '')
+        .replace(/^\s*(?:nodo\s*\d+|[a-z]\d+)\s*[·:–—-]?\s*/i, '')
+        .trim();
+
       h += '<div class="item"><div class="body">';
 
       if (!descubierta) {
         h += '<span class="t">Misión secundaria ' + (i + 1) + '</span>' +
           '<span class="muted small">Todavía no descubierta.</span>';
       } else {
-        h += '<span class="t">' + ui.esc(m.nombre) + '</span>';
+        h += '<span class="t">' + ui.esc(nombre) + '</span>';
 
         if (m.descripcion) {
           h += '<span class="muted small">' +

@@ -583,7 +583,7 @@
     }
 
     var attrs=ATTRS.map(function(a){
-      var base=c[a[1]], bn=r.b[a[1]], tot=Math.max(0,base+bn);
+      var base=c[a[1]], bn=r.b[a[1]], tot=Math.max(1,Math.min(20,base+bn));
       return '<div class="tile"><span class="k">'+a[2]+'</span>'+
         '<div style="display:flex;align-items:center;justify-content:center;gap:7px">'+
         modButton(a[1],-1)+
@@ -1006,6 +1006,15 @@
 
         var mods=combatModifiers[heroKey];
 
+                if(['atq','def','mag','res'].indexOf(stat)>=0){
+          var currentClass=cls(h.classId);
+          var currentValue=currentClass[stat]+calc(h).b[stat];
+
+          if(currentValue+amount<1||currentValue+amount>20){
+            return;
+          }
+        }
+
         // El crítico solo admite ajustes manuales positivos.
         // El mínimo siempre es 1 y el equipo no se modifica.
         if(stat==='critical'){
@@ -1142,10 +1151,10 @@
       var r=calc(h);
       if(!c) return null;
       return {
-        atq:Math.max(0,c.atq+r.b.atq),
-        def:Math.max(0,c.def+r.b.def),
-        mag:Math.max(0,c.mag+r.b.mag),
-        res:Math.max(0,c.res+r.b.res),
+        atq:Math.max(1,Math.min(20,c.atq+r.b.atq)),
+        def:Math.max(1,Math.min(20,c.def+r.b.def)),
+        mag:Math.max(1,Math.min(20,c.mag+r.b.mag)),
+        res:Math.max(1,Math.min(20,c.res+r.b.res)),
         dA:Math.max(0,c.dA+r.b.dA),
         dD:Math.max(0,c.dD+r.b.dD),
         dM:Math.max(0,c.dM+r.b.dM),

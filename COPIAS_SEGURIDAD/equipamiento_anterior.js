@@ -8,7 +8,10 @@ DB.items = [
     "allowedClasses": [],
     "minLevel": 1,
     "atq": 2,
-    "note": "Brazalete que aumenta la fuerza del portador."
+    "element": [
+      "brazalete que aumenta la fuerza del portador."
+    ],
+    "note": ""
   },
   {
     "id": "c2",
@@ -18,7 +21,10 @@ DB.items = [
     "minLevel": 1,
     "def": 1,
     "res": 2,
-    "note": "Anillo mágico que otorga protección a su portador."
+    "element": [
+      "anillo mágico que otorga protección a su portador."
+    ],
+    "note": ""
   },
   {
     "id": "c3",
@@ -32,7 +38,10 @@ DB.items = [
       2,
       3
     ],
-    "note": "Aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado."
+    "element": [
+      "aumenta la probabilidad de hacer daño físico a costa de minorar el daño efectuado."
+    ],
+    "note": ""
   },
   {
     "id": "c4",
@@ -44,7 +53,10 @@ DB.items = [
     "minLevel": 1,
     "atq": 3,
     "dA": 1,
-    "note": "Se acopla a un arco para disparar 3 flechas a la vez."
+    "element": [
+      "se acopla a un arco para disparar 3 flechas a la vez."
+    ],
+    "note": ""
   },
   {
     "id": "c5",
@@ -53,7 +65,10 @@ DB.items = [
     "allowedClasses": [],
     "minLevel": 1,
     "phaseMod": 1,
-    "note": "Capa imbuida con el poder del viento que aumenta la velocidad del portador."
+    "element": [
+      "capa imbuida con el poder del viento que aumenta la velocidad del portador."
+    ],
+    "note": ""
   },
   {
     "id": "c6",
@@ -65,7 +80,10 @@ DB.items = [
     "minLevel": 2,
     "atq": 1,
     "mag": 4,
-    "note": "Bastón que permite canalizar la magia."
+    "element": [
+      "bastón que permite canalizar la magia."
+    ],
+    "note": ""
   },
   {
     "id": "g1",
@@ -73,6 +91,9 @@ DB.items = [
     "slot": "gema",
     "allowedClasses": [],
     "minLevel": 1,
+    "element": [
+      "fuego"
+    ],
     "note": "Gema elemental de fuego."
   },
   {
@@ -81,6 +102,9 @@ DB.items = [
     "slot": "gema",
     "allowedClasses": [],
     "minLevel": 1,
+    "element": [
+      "hielo"
+    ],
     "note": "Gema elemental de hielo."
   },
   {
@@ -89,6 +113,9 @@ DB.items = [
     "slot": "gema",
     "allowedClasses": [],
     "minLevel": 1,
+    "element": [
+      "rayo"
+    ],
     "note": "Gema elemental de rayo."
   },
   {
@@ -97,7 +124,12 @@ DB.items = [
     "slot": "gema",
     "allowedClasses": [],
     "minLevel": 2,
-    "note": "Gema imbuida por los elementos fuego, hielo y rayo."
+    "element": [
+      "fuego",
+      "hielo",
+      "rayo"
+    ],
+    "note": "Gema imbuida por los elementos fuego"
   },
   {
     "id": "i1",
@@ -105,7 +137,10 @@ DB.items = [
     "slot": "invocacion",
     "allowedClasses": [],
     "minLevel": 1,
-    "note": "Efecto de un solo uso de la invocación 1."
+    "element": [
+      "efecto de un solo uso de la invocación 1."
+    ],
+    "note": ""
   },
   {
     "id": "i2",
@@ -113,7 +148,10 @@ DB.items = [
     "slot": "invocacion",
     "allowedClasses": [],
     "minLevel": 1,
-    "note": "Efecto de un solo uso de la invocación 2."
+    "element": [
+      "efecto de un solo uso de la invocación 2."
+    ],
+    "note": ""
   },
   {
     "id": "i3",
@@ -121,7 +159,10 @@ DB.items = [
     "slot": "invocacion",
     "allowedClasses": [],
     "minLevel": 1,
-    "note": "Efecto de un solo uso de la invocación 3."
+    "element": [
+      "efecto de un solo uso de la invocación 3."
+    ],
+    "note": ""
   },
   {
     "id": "r1",
@@ -132,7 +173,10 @@ DB.items = [
     ],
     "minLevel": 1,
     "res": 1,
-    "note": "Túnica idonea para iniciados en magia."
+    "element": [
+      "túnica idonea para iniciados en magia."
+    ],
+    "note": ""
   },
   {
     "id": "r2",
@@ -143,7 +187,10 @@ DB.items = [
     ],
     "minLevel": 1,
     "def": 2,
-    "note": "Resistente a golpes pesados menores."
+    "element": [
+      "resistente a golpes pesados menores."
+    ],
+    "note": ""
   },
   {
     "id": "r3",
@@ -155,7 +202,10 @@ DB.items = [
     "minLevel": 2,
     "def": 5,
     "phaseMod": -1,
-    "note": "Armadura pesada que ofrece gran resistencia física."
+    "element": [
+      "armadura pesada que ofrece gran resistencia física."
+    ],
+    "note": ""
   },
   {
     "id": "r4",
@@ -166,7 +216,10 @@ DB.items = [
     ],
     "minLevel": 1,
     "def": 1,
-    "note": "Ropajes idóneos para luchadores marciales."
+    "element": [
+      "ropajes idóneos para luchadores marciales."
+    ],
+    "note": ""
   },
   {
     "id": "r5",
@@ -178,7 +231,10 @@ DB.items = [
     "minLevel": 1,
     "def": 2,
     "res": 1,
-    "note": "Ropa usada por cazadores del bosque."
+    "element": [
+      "ropa usada por cazadores del bosque."
+    ],
+    "note": ""
   },
   {
     "id": "w1",
@@ -190,7 +246,10 @@ DB.items = [
     ],
     "minLevel": 1,
     "atq": 1,
-    "note": "Daga básica para caza menor."
+    "element": [
+      "daga básica para caza menor."
+    ],
+    "note": ""
   },
   {
     "id": "w2",
@@ -201,7 +260,10 @@ DB.items = [
     ],
     "minLevel": 1,
     "atq": 3,
-    "note": "Espada de aprendiz de guerrero."
+    "element": [
+      "espada de aprendiz de guerrero."
+    ],
+    "note": ""
   },
   {
     "id": "w3",
@@ -212,7 +274,10 @@ DB.items = [
     ],
     "minLevel": 1,
     "mag": 2,
-    "note": "Grimorio de magia básica."
+    "element": [
+      "grimorio de magia básica."
+    ],
+    "note": ""
   },
   {
     "id": "w4",
@@ -223,7 +288,10 @@ DB.items = [
     ],
     "minLevel": 1,
     "atq": 1,
-    "note": "Arco común de madera."
+    "element": [
+      "arco común de madera."
+    ],
+    "note": ""
   },
   {
     "id": "w5",
@@ -235,7 +303,10 @@ DB.items = [
     "minLevel": 1,
     "atq": 2,
     "dA": 1,
-    "note": "Forma clásica de pelea cuerpo a cuerpo de los artistas marciales."
+    "element": [
+      "forma clásica de pelea cuerpo a cuerpo de los artistas marciales."
+    ],
+    "note": ""
   },
   {
     "id": "w6",
@@ -246,7 +317,10 @@ DB.items = [
     ],
     "minLevel": 1,
     "atq": 2,
-    "note": "Lanza de practica que permite golpear a enemigos alejados."
+    "element": [
+      "lanza de practica que permite golpear a enemigos alejados."
+    ],
+    "note": ""
   },
   {
     "id": "w7",
@@ -257,7 +331,10 @@ DB.items = [
     ],
     "minLevel": 1,
     "atq": 3,
-    "note": "Nudillera tosca hecha de hierro puro."
+    "element": [
+      "nudillera tosca hecha de hierro puro."
+    ],
+    "note": ""
   }
 ];
 

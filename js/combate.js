@@ -1,4 +1,3 @@
-
 // Pantalla de batalla: PS, estados, acciones compartidas y recargas.
 window.JRPG = window.JRPG || {};
 JRPG.combate = (function () {
@@ -179,6 +178,7 @@ function comprobarVictoriaMision() {
     return {
       activo: false, ronda: 1, etiqueta: '', enemigos: [],
       next: 1, aviso: null, fin: null, abierto: {}, pendingStart: false,
+      reacciones: {},
       sideMissionId: null, sideMissionCompleted: false
     };
   }
@@ -678,6 +678,23 @@ function enemyDefeated(e) {
     return h;
   }
 
+  function reactionsBlock(heroKey) {
+    var used = (C.reacciones || {})[heroKey] || {};
+    var canEdit = !SESSION || isDirector();
+    return '<div class="label">Reacciones de la ronda</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+      [['contraatacar', 'Contraatacar'], ['bloquear', 'Bloquear'], ['esquivar', 'Esquivar']]
+        .map(function (r) {
+          var active = !!used[r[0]];
+          var style = 'box-sizing:border-box;min-width:0;max-width:100%;' +
+            'white-space:normal;overflow-wrap:anywhere;' +
+            (active ? 'opacity:0.55;' : '');
+          return '<button class="btn ' + (active ? 'dark' : 'gold') + '" style="' + style + '" data-b="reaction"' +
+            ' data-key="' + heroKey + '" data-a="' + r[0] + '" aria-pressed="' + active + '"' +
+            (active || !canEdit ? ' disabled' : '') + '>' + r[1] + '</button>';
+        }).join('') + '</div>';
+  }
+
   async function startChargedSkill(h, slot) {
     if (!SESSION || !isDirector()) return;
 
@@ -716,6 +733,57 @@ function enemyDefeated(e) {
     }
   }
 
+    function elementChips(h) {
+    var slots = h && h.equip ? Object.keys(h.equip) : [];
+    var items = window.DB && Array.isArray(DB.items) ? DB.items : [];
+
+    var colors = {
+      fuego: '#ef7d32',
+      hielo: '#55b9e8',
+      agua: '#1769c2',
+      rayo: '#f2cf45',
+      viento: '#55a96b',
+      tierra: '#a66b3f',
+      luz: '#fff4a3',
+      oscuridad: '#673a91'
+    };
+
+    var found = [];
+
+    slots.forEach(function (slot) {
+      var itemId = h.equip[slot];
+      if (!itemId) return;
+
+      var equipped = items.filter(function (item) {
+        return item.id === itemId;
+      })[0];
+
+      if (!equipped || !equipped.element) return;
+
+      var values = Array.isArray(equipped.element)
+        ? equipped.element
+        : String(equipped.element).split(';');
+
+      values.forEach(function (value) {
+        var element = String(value || '').trim().toLowerCase();
+
+        if (colors[element] && found.indexOf(element) < 0) {
+          found.push(element);
+        }
+      });
+    });
+
+    if (!found.length) return '';
+
+    return found.map(function (element) {
+      var label = element.charAt(0).toUpperCase() + element.slice(1);
+
+      return '<span class="chip"><span style="display:inline-block;width:8px;height:8px;min-width:8px;border-radius:50%;background:' +
+        colors[element] + ';margin-right:5px;vertical-align:middle"></span>' +
+        label + '</span>';
+    }).join('');
+  }
+
   function heroCard(h, i) {
   var o = 'h:' + i;
   var cl = H.cls(h.classId);
@@ -732,6 +800,7 @@ function enemyDefeated(e) {
       '<span class="chip">MAG ' + stats.mag + ' · ' + stats.dM + 'd</span>' +
       '<span class="chip">RES ' + stats.res + ' · ' + stats.dR + 'd</span>' +
       '<span class="chip">Fase: ' + PHASES[H.phase(h) - 1] + '</span>' +
+      elementChips(h) +
       '</div>';
   }
 
@@ -775,6 +844,7 @@ function enemyDefeated(e) {
     statsHtml +
     '<div class="sub">' + psBlock(o, h.hp, H.maxHp(h), 'var(--mod)') + '</div>' +
 '<div class="sub">' + xpBlock(o, h) + '</div>' +
+    '<div class="sub">' + reactionsBlock(heroKey) + '</div>' +
     '<div class="sub">' + statesBlock(o, h.states) + '</div>' +
     (sk ? '<div class="sub"><span class="label">Habilidades</span>' +
     sk + '</div>' : '') + '</div>';
@@ -1035,6 +1105,7 @@ function enemyDefeated(e) {
     C.enemigos.forEach(function (e) { pasa(e.nombre, e.states); });
 
     C.ronda += 1;
+    C.reacciones = {};
     C.aviso = av;
     C.avisoTitulo = 'En esta ronda ' + C.ronda;
     C.pendingStart = true;
@@ -1084,6 +1155,16 @@ function enemyDefeated(e) {
       case 'editAction':
         editAction(key, +round);
         return;
+
+      case 'reaction':
+        if (SESSION && !isDirector()) return;
+        if (!/^J[1-4]$/.test(key || '') ||
+            ['contraatacar', 'bloquear', 'esquivar'].indexOf(ar) < 0) return;
+        C.reacciones = C.reacciones || {};
+        C.reacciones[key] = C.reacciones[key] || {};
+        if (C.reacciones[key][ar]) return;
+        C.reacciones[key][ar] = true;
+        break;
 
       case 'ps':
         var hpAnterior = u.hp;

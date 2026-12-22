@@ -15,10 +15,10 @@ SCHEMAS={
  ['ID','Nombre','Tipo','Clases permitidas','Nivel mínimo',
   'Mod. ATQ','Mod. DEF','Mod. MAG','Mod. RES',
   'Mod. D.ATQ','Mod. D.DEF','Mod. D.MAG','Mod. D.RES',
-  'Mod. fase','Mod. Crítico','Notas'],
+  'Mod. fase','Mod. Crítico','Elemento','Notas'],
  ['id','name','slot','allowedClasses','minLevel',
   'atq','def','mag','res','dA','dD','dM','dR',
-  'phaseMod','critical','note']),
+  'phaseMod','critical','element','note']),
 'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
 'Configuracion.csv':('config',['ID','Valor JSON','Descripción'],['id','value','description']),
 'Familias.csv':('familias',['Familia','Máximo','Rango de XP'],['id','max','xpRango']),
@@ -153,6 +153,19 @@ def convert():
 
  skills=rows('Habilidades.csv','skills',SCHEMAS['Habilidades.csv'][2],types)
  items=rows('Equipamiento.csv','items',SCHEMAS['Equipamiento.csv'][2],types)
+
+ for item in items:
+  # Elementos de gemas, armas, armaduras o cualquier otro equipo.
+  # Se admiten varios elementos separados por punto y coma.
+  raw_elements = str(item.get('element') or '').strip()
+  if raw_elements:
+   item['element'] = [
+    value.strip().casefold()
+    for value in raw_elements.split(';')
+    if value.strip()
+   ]
+  else:
+   item.pop('element', None)
 
  for item in items:
   item['allowedClasses'] = [
