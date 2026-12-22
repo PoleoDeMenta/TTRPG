@@ -8,6 +8,8 @@ JRPG.info = (function () {
   var channel = null;
   var missionState = {};
   var currentTab = 'mision';
+  var currentMapIndex = 0;
+  var currentMapMissionId = null;
   var saving = false;
   var saveQueue = Promise.resolve();
 
@@ -312,6 +314,58 @@ JRPG.info = (function () {
     return h;
   }
 
+    // Muestra los mapas asociados a la misión activa.
+  function renderMap() {
+    var el = ui.$('info-mapa');
+    if (!el) return;
+
+    var m = missionActual();
+    var mapas = DB.mapasMisiones &&
+      Array.isArray(DB.mapasMisiones[m.id])
+      ? DB.mapasMisiones[m.id]
+      : [];
+
+    if (currentMapMissionId !== m.id) {
+      currentMapMissionId = m.id;
+      currentMapIndex = 0;
+    }
+
+    if (!mapas.length) {
+      el.innerHTML =
+        '<div class="label">MAPAS DE LA MISIÓN</div>' +
+        '<p class="muted">Esta misión todavía no tiene mapas disponibles.</p>';
+      return;
+    }
+
+    if (currentMapIndex >= mapas.length) currentMapIndex = 0;
+
+    var mapa = mapas[currentMapIndex];
+    var h = '<div class="label">MAPAS DE LA MISIÓN</div>';
+
+    if (mapas.length > 1) {
+      h += '<div class="acts">';
+
+      mapas.forEach(function (item, i) {
+        h += '<button class="btn ' +
+          (i === currentMapIndex ? 'gold' : '') + '" ' +
+          'data-info-map="' + i + '">' +
+          ui.esc(item.nombre || ('Mapa ' + (i + 1))) +
+          '</button>';
+      });
+
+      h += '</div>';
+    }
+
+    h += '<h2>' + ui.esc(mapa.nombre || 'Mapa') + '</h2>';
+    h += '<div style="width:100%; overflow:auto; text-align:center;">';
+    h += '<img src="' + ui.esc(mapa.url) + '" ' +
+      'alt="' + ui.esc(mapa.nombre || 'Mapa de la misión') + '" ' +
+      'style="display:block; max-width:100%; height:auto; margin:0 auto; border-radius:12px;">';
+    h += '</div>';
+
+    el.innerHTML = h;
+  }
+
   function renderMission() {
     var el = ui.$('info-mision');
     if (!el) return;
@@ -344,12 +398,14 @@ JRPG.info = (function () {
     el.innerHTML = h;
   }
 
-  function render() {
+    function render() {
     var mission = ui.$('info-mision');
     var bestiary = ui.$('bestiario');
+    var map = ui.$('info-mapa');
 
     if (mission) mission.hidden = currentTab !== 'mision';
     if (bestiary) bestiary.hidden = currentTab !== 'bestiario';
+    if (map) map.hidden = currentTab !== 'mapa';
 
     document.querySelectorAll('[data-info]').forEach(function (b) {
       b.setAttribute(
@@ -360,6 +416,7 @@ JRPG.info = (function () {
 
     if (currentTab === 'mision') renderMission();
     if (currentTab === 'bestiario') JRPG.bestiario.render();
+    if (currentTab === 'mapa') renderMap();
   }
 
   function selectTab(tab) {
@@ -664,11 +721,19 @@ JRPG.info = (function () {
     render();
   }
 
-  document.addEventListener('click', function (event) {
+    document.addEventListener('click', function (event) {
     var tab = event.target.closest('[data-info]');
 
     if (tab) {
       selectTab(tab.getAttribute('data-info'));
+      return;
+    }
+
+    var mapButton = event.target.closest('[data-info-map]');
+
+    if (mapButton) {
+      currentMapIndex = Number(mapButton.getAttribute('data-info-map'));
+      renderMap();
       return;
     }
 

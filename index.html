@@ -52,12 +52,14 @@
   </main>
 
   <main class="view" id="vista-informacion" hidden>
-  <nav class="heroes" id="info-tabs" aria-label="Información">
-    <button class="tab" data-info="mision" aria-pressed="true">Misión</button>
-    <button class="tab" data-info="bestiario" aria-pressed="false">Bestiario</button>
-  </nav>
-  <section class="card" id="info-mision"></section>
-  <section class="card" id="bestiario" hidden aria-label="Bestiario de enemigos"></section>
+<nav class="heroes" id="info-tabs" aria-label="Información">
+  <button class="tab" data-info="mision" aria-pressed="true">Misión</button>
+  <button class="tab" data-info="bestiario" aria-pressed="false">Bestiario</button>
+  <button class="tab" data-info="mapa" aria-pressed="false">Mapas</button>
+</nav>
+<section class="card" id="info-mision"></section>
+<section class="card" id="bestiario" hidden aria-label="Bestiario de enemigos"></section>
+<section class="card" id="info-mapa" hidden aria-label="Mapas de la misión"></section>
 </main>
   </div>
 </div>
@@ -76,6 +78,7 @@
 <script src="datos/estados.js"></script>
 <script src="datos/bestiario.js"></script>
 <script src="datos/mundo.js"></script>
+<script src="datos/mapas.js"></script>
 
 <!-- Conexión con Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

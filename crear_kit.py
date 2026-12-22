@@ -1,6 +1,6 @@
-
 import json,csv,os,re,shutil,sys
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT=Path(__file__).resolve().parent
 CSV=ROOT/'CSV'; OUT=ROOT/'SALIDA'; BACK=ROOT/'COPIAS_SEGURIDAD'
@@ -22,7 +22,8 @@ SCHEMAS={
 'Estados.csv':('states',['ID','Estado','Descripción'],['id','name','note']),
 'Configuracion.csv':('config',['ID','Valor JSON','Descripción'],['id','value','description']),
 'Familias.csv':('familias',['Familia','Máximo','Rango de XP'],['id','max','xpRango']),
-'Enemigos.csv':('enemigos',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune','Nº mínimo','Nº máximo'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune','nMin','nMax']),'Jefes.csv':('jefes',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
+'Enemigos.csv':('enemigos',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune','Nº mínimo','Nº máximo'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune','nMin','nMax']),
+'Jefes.csv':('jefes',['Familia','Variante','Rango','Fase','PS','ATQ','DEF','MAG','RES','D.ATQ','D.DEF','D.MAG','D.RES','Débil','Resiste','Absorbe','Inmune'],['familia','nombre','rango','fase','ps','atq','def','mag','res','dA','dD','dM','dR','debil','resiste','absorbe','inmune']),
 'Ataques enemigos.csv':('ataques_enemigos',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
 'Ataques jefes.csv':('ataques_jefes',['Familia','d10','Ataque','Tipo','Objetivo y movimiento','Alcance','Dados base','Extra R1','Extra R2','Extra R3','Extra R4','Efecto'],['familia','d10','ataque','tipo','objetivo','alcance','dados','extra0','extra1','extra2','extra3','efecto']),
 'Terrenos.csv':('terrenos',['ID','Terreno','Tipo de encuentro','Familias y rangos (JSON)'],['id','nombre','encuentro','familias']),
@@ -44,6 +45,11 @@ SCHEMAS={
      'Rango 2 desde','Rango 3 desde','Rango 4 desde'],
     ['mision','id','nombre','nota','familia','rango','n',
      'rango2Desde','rango3Desde','rango4Desde']
+),
+'Mapas.csv':(
+    'mapas',
+    ['ID misión','Nombre del mapa','Archivo'],
+    ['mision','nombre','archivo']
 )}
 
 def val(v):
@@ -101,7 +107,12 @@ def parse_cell(s,kind):
 
 def load_table(fn):
  with (CSV/fn).open(encoding='utf-8-sig',newline='') as f:
-  r=csv.DictReader(f); return list(r)
+  # Detectar automáticamente si el CSV usa comas o punto y coma.
+  primera_linea=f.readline()
+  delimitador=';' if primera_linea.count(';')>primera_linea.count(',') else ','
+  f.seek(0)
+  r=csv.DictReader(f,delimiter=delimitador)
+  return list(r)
 
 def rows(fn,key,keys,types=None):
  data=load_table(fn);out=[]
@@ -207,6 +218,7 @@ def convert():
  families=rows('Familias.csv','familias',SCHEMAS['Familias.csv'][2],types)
  enemigos_normales=rows('Enemigos.csv','enemigos',SCHEMAS['Enemigos.csv'][2],types)
  enemies=enemigos_normales+rows('Jefes.csv','jefes',SCHEMAS['Jefes.csv'][2],types)
+
  def attacks(fn):
   a=rows(fn,'ataques',SCHEMAS[fn][2],types)
   for x in a:x['extra']=[x.pop(f'extra{i}',0) for i in range(4)]
@@ -333,6 +345,7 @@ def convert():
 
   elif disponible or subtipo or encuentro or objeto or desde is not None:
    raise ValueError(f"Misión {m.get('id')}: los campos de secundaria solo se utilizan en misiones secundarias.")
+
  # Las etapas se editan como intervalos sencillos separados por punto y coma: 1-9;10-16;17-23.
  for m in misiones:
   raw=str(m.get('etapas') or '').strip()
@@ -433,6 +446,45 @@ def convert():
       f"en ninguna de sus misiones principales disponibles ({', '.join(disponibles)})."
      )
 
+ # Mapas asociados a cada misión.
+ mapas_rows=rows('Mapas.csv','mapas',SCHEMAS['Mapas.csv'][2],types)
+ mapas_misiones={}
+
+ base_mapas='https://dhzodmmfwrmnpgknrjxr.supabase.co/storage/v1/object/public/mapas/'
+
+ for num, mapa in enumerate(mapas_rows,2):
+  mid=str(mapa.get('mision') or '').strip()
+  nombre=str(mapa.get('nombre') or '').strip()
+  archivo=str(mapa.get('archivo') or '').strip()
+
+  if mid not in misiones_por_id:
+   raise ValueError(
+    f"Mapas.csv, fila {num}: no existe la misión '{mid}'."
+   )
+
+  if not nombre:
+   raise ValueError(f"Mapas.csv, fila {num}: falta el nombre del mapa.")
+
+  if not archivo:
+   raise ValueError(f"Mapas.csv, fila {num}: falta el archivo de imagen.")
+
+  if Path(archivo).name != archivo or archivo in ('.','..'):
+   raise ValueError(
+    f"Mapas.csv, fila {num}: indica solo el nombre del archivo, sin carpetas."
+   )
+
+  extension=Path(archivo).suffix.lower()
+
+  if extension not in ('.jpg','.jpeg','.png','.webp'):
+   raise ValueError(
+    f"Mapas.csv, fila {num}: formato no válido. Usa JPG, PNG o WEBP."
+   )
+
+  mapas_misiones.setdefault(mid,[]).append({
+   'nombre':nombre,
+   'url':base_mapas+quote(archivo)
+  })
+
  # Basic integrity checks
  for label,arr in [('Clases',classes),('Habilidades',skills),('Equipamiento',items),('Familias',families),('Terrenos',terrenos),('Misiones',misiones)]:
   ids=[x.get('id') for x in arr if x.get('id')]
@@ -494,6 +546,7 @@ def convert():
  emit('estados.js',{'states':states})
  emit('bestiario.js',{'familias':families,'enemigos':enemies,'mazos':mazos})
  emit('mundo.js',{'config':config,'terrenos':terrenos,'misiones':misiones})
+ emit('mapas.js',{'mapasMisiones':mapas_misiones})
  print('Conversión correcta. Archivos generados en SALIDA.')
 
 if __name__=='__main__':
