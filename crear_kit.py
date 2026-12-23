@@ -32,11 +32,11 @@ SCHEMAS={
     ['ID','Registro','ID misión','Nº nodo','Nombre nodo',
      'Misión','Tipo','Disponible en','Tipo secundaria',
      'ID encuentro','Objeto','Descripción','Objetivo',
-     'Disponible desde','Límite','Etapas'],
+     'Disponible desde','Límite','Etapas','Al interactuar','Desbloquea'],
     ['id','registro','idMision','nodo','nombreNodo',
      'nombre','tipo','disponibleEn','tipoSecundaria',
      'idEncuentro','objeto','descripcion','objetivo',
-     'disponibleDesde','limite','etapas']
+     'disponibleDesde','limite','etapas','alInteractuar','desbloquea']
 ),
 'Encuentros de misión.csv':(
     'encuentros_mision',
@@ -74,10 +74,10 @@ def seed():
    for row in rows:
     if isinstance(row.get('critical'),list):
      row['critical']=';'.join(str(v) for v in row['critical'])
-  elif key=='jefes': rows=[x for x in DB['enemigos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
-  elif key=='enemigos': rows=[x for x in DB['enemigos'] if not next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
-  elif key=='ataques_jefes': rows=[x for x in DB['mazos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
-  elif key=='ataques_enemigos': rows=[x for x in DB['mazos'] if not next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None)]
+  elif key=='jefes': rows=[x for x in DB['enemigos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None) is not None]
+  elif key=='enemigos': rows=[x for x in DB['enemigos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None) is None]
+  elif key=='ataques_jefes': rows=[x for x in DB['mazos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None) is not None]
+  elif key=='ataques_enemigos': rows=[x for x in DB['mazos'] if next((f.get('xpRango') for f in DB['familias'] if f['id']==x['familia']),None) is None]
   else: rows=DB.get(key,[])
   if key in ('enemigos','jefes'):
    for row in rows:
@@ -282,7 +282,9 @@ def convert():
    'nodo':int(nodo['nodo']),
    'nombre':nodo['nombreNodo'],
    'descripcion':nodo.get('descripcion',''),
-   'objetivo':nodo.get('objetivo','')
+   'objetivo':nodo.get('objetivo',''),
+   'alInteractuar':nodo.get('alInteractuar',''),
+   'desbloquea':[v.strip() for v in str(nodo.get('desbloquea') or '').split(';') if v.strip()]
   })
 
  for mision in misiones:
@@ -290,6 +292,16 @@ def convert():
 
  # Validar tipos y relaciones entre misiones.
  misiones_por_id={m.get('id'):m for m in misiones}
+
+ # Cada misión que desbloquea un nodo debe ser una secundaria de su principal.
+ for m in misiones:
+  for n in m['nodos']:
+   for sid in n['desbloquea']:
+    sec=misiones_por_id.get(sid)
+    if not sec or str(sec.get('tipo') or '').strip().lower()!='secundaria':
+     raise ValueError(f"Nodo {n['id']}: '{sid}' no es una misión secundaria.")
+    if m['id'] not in [v.strip() for v in str(sec.get('disponibleEn') or '').split(';')]:
+     raise ValueError(f"Nodo {n['id']}: la misión {sid} no está disponible en {m['id']}.")
 
  for m in misiones:
   tipo=str(m.get('tipo') or '').strip().lower()

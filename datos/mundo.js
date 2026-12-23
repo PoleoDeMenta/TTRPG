@@ -146,6 +146,8 @@ DB.misiones = [
     "objetivo": "",
     "limite": 50,
     "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   },
@@ -174,27 +176,37 @@ DB.misiones = [
         23
       ]
     ],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [
       {
         "id": "AN01",
         "nodo": 1,
         "nombre": "Ciudad de las hadas",
         "descripcion": "Los habitantes de la ciudad nos cuentan que el bosque está perdiendo su magia.",
-        "objetivo": "Investiga qué está provocando la corrupción."
+        "objetivo": "Investiga qué está provocando la corrupción.",
+        "alInteractuar": "",
+        "desbloquea": []
       },
       {
         "id": "AN03",
         "nodo": 5,
         "nombre": "Aldea Karik",
         "descripcion": "Los héroes llegan a la pequeña aldea Karik, al pie de la montaña, donde deciden descansar. Algunos habitantes están inquietos, quizás deberían preguntar a los aldeanos…",
-        "objetivo": ""
+        "objetivo": "",
+        "alInteractuar": "Una anciana os cuenta que la serpiente del lago Hessa, antes pacífica, ahora ataca a quien se acerca.",
+        "desbloquea": [
+          "A01"
+        ]
       },
       {
         "id": "AN02",
         "nodo": 7,
         "nombre": "Lago Hessa",
         "descripcion": "El agua del lago está oscura y su guardián parece haberse vuelto hostil.",
-        "objetivo": "Descubre qué le ha ocurrido al guardián."
+        "objetivo": "Descubre qué le ha ocurrido al guardián.",
+        "alInteractuar": "",
+        "desbloquea": []
       }
     ],
     "fijos": [
@@ -217,7 +229,7 @@ DB.misiones = [
       },
       {
         "id": "A02",
-        "nombre": "Jefe: Ancestro marchito (nodo 4)",
+        "nombre": "Ancestro marchito",
         "nota": "Jefe misión A",
         "enemigos": [
           {
@@ -228,6 +240,16 @@ DB.misiones = [
               6,
               12,
               17
+            ]
+          },
+          {
+            "familia": "Tocón maldito",
+            "rango": 1,
+            "n": 2,
+            "rangosDesde": [
+              8,
+              14,
+              18
             ]
           }
         ]
@@ -246,6 +268,8 @@ DB.misiones = [
     "objetivo": "Enfréntate y derrota a Nessa, guardián del lago.",
     "limite": 12,
     "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   },
@@ -278,6 +302,8 @@ DB.misiones = [
         40
       ]
     ],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": [
       {
@@ -327,6 +353,8 @@ DB.misiones = [
     "descripcion": "Hay una mina abandonada en la ladera sur de la montaña maldita. Hay rumores que dicen que alberga grandes tesoros en ella… Pero es peligroso adentrarse en ella…",
     "objetivo": "Investiga la mina abandonada.",
     "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   },
@@ -342,6 +370,8 @@ DB.misiones = [
     "objetivo": "Derrota al fénix de la montaña abandonada.",
     "disponibleDesde": 3,
     "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   },
@@ -374,6 +404,8 @@ DB.misiones = [
         36
       ]
     ],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   }

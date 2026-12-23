@@ -210,12 +210,77 @@ JRPG.info = (function () {
           ui.esc(n.objetivo) + '</span>';
       }
 
+      if (puedeInteractuar(n)) {
+        if ((missionState.interactedNodes || []).indexOf(n.id) >= 0) {
+          if (n.alInteractuar) {
+            h += '<span class="small"><b>Al interactuar:</b> ' +
+              ui.esc(n.alInteractuar) + '</span>';
+          }
+        } else if (!esJugador()) {
+          h += '<div class="acts"><button class="btn gold" ' +
+            'data-info-action="interactuar" data-id="' +
+            ui.esc(n.id) + '">Interactuar</button></div>';
+        }
+      }
+
       h += '</div></div>';
     });
 
     h += '</div>';
 
     return h;
+  }
+
+  function puedeInteractuar(n) {
+    return !!(n.alInteractuar || (n.desbloquea && n.desbloquea.length));
+  }
+
+  // Muestra la pista del nodo y descubre las secundarias asociadas.
+  async function interactuar(id) {
+    if (!session || esJugador() || saving) return;
+
+    var n = nodosDesbloqueados(missionActual()).filter(function (x) {
+      return x.id === id;
+    })[0];
+
+    if (!n || !puedeInteractuar(n) ||
+        (missionState.interactedNodes || []).indexOf(id) >= 0) return;
+
+    var previous = JSON.parse(JSON.stringify(missionState));
+    var nuevas = [];
+
+    guardarLista('interactedNodes', id);
+
+    secundariasDisponibles().forEach(function (m) {
+      if ((n.desbloquea || []).indexOf(m.id) < 0) return;
+      if (estaDescubierta(m.id) || estaCompletada(m.id) ||
+          estaNoCompletada(m.id)) return;
+
+      guardarLista('unlockedSideMissions', m.id);
+      nuevas.push(m.nombre);
+    });
+
+    saving = true;
+    renderMission();
+
+    try {
+      await saveState();
+
+      if (nuevas.length) {
+        ui.openSheet({
+          title: 'Nueva misión secundaria',
+          hint: nuevas.join(' | '),
+          opts: [],
+          onPick: function () {}
+        });
+      }
+    } catch (error) {
+      missionState = previous;
+      renderMission();
+      alert('No se ha podido interactuar: ' + error.message);
+    } finally {
+      saving = false;
+    }
   }
 
     function renderSecundarias() {
@@ -289,9 +354,18 @@ JRPG.info = (function () {
         h += '<span class="muted small">Todavía no está disponible.</span>';
       }
 
+      var lugares = (missionActual().nodos || []).filter(function (n) {
+        return (n.desbloquea || []).indexOf(m.id) >= 0;
+      }).map(function (n) { return n.nombre; });
+
+      if (!descubierta && !esJugador() && !noCompletada && lugares.length) {
+        h += '<span class="muted small">Se descubre al interactuar en: ' +
+          ui.esc(lugares.join(', ')) + '.</span>';
+      }
+
       h += '</div>';
 
-      if (!descubierta && !esJugador() && !noCompletada) {
+      if (!descubierta && !esJugador() && !noCompletada && !lugares.length) {
         h += '<div class="acts"><button class="btn gold" ' +
           'data-info-action="descubrir" data-id="' +
           ui.esc(m.id) + '">Descubrir misión</button></div>';
@@ -299,7 +373,7 @@ JRPG.info = (function () {
         if (m.tipoSecundaria === 'combate') {
           h += '<div class="acts"><button class="btn gold" ' +
             'data-info-action="iniciar-combate" data-id="' +
-            ui.esc(m.id) + '">Iniciar misión</button></div>';
+            ui.esc(m.id) + '">Iniciar combate</button></div>';
         } else if (m.tipoSecundaria === 'objeto') {
           h += '<div class="acts"><button class="btn gold" ' +
             'data-info-action="obtener-objeto" data-id="' +
@@ -748,6 +822,10 @@ JRPG.info = (function () {
 
     if (action.getAttribute('data-info-action') === 'desbloquear-nodo') {
       desbloquearNodo(id);
+    }
+
+    if (action.getAttribute('data-info-action') === 'interactuar') {
+      interactuar(id);
     }
 
     if (action.getAttribute('data-info-action') === 'descubrir') {

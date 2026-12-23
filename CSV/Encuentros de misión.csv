@@ -1,5 +1,6 @@
 ﻿ID misión,ID encuentro,Nombre del encuentro,Nota,Familia enemiga,Rango,Cantidad,Rango 2 desde,Rango 3 desde,Rango 4 desde
 A,A01,"Semijefe: Nessa, serpiente del Lago Hessa (nodo 7)",Jefe misión secundaria a1,Serpiente Hessa,1,1,4,8,12
-A,A02,Jefe: Ancestro marchito (nodo 4),Jefe misión A,Árbol marchito,1,1,6,12,17
+A,A02,Ancestro marchito,Jefe misión A,Árbol marchito,1,1,6,12,17
 B,B01,Jefe: Gólem de cristal,Jefe misión B,Gólem de cristal,1,1,11,21,31
 B,B02,Fénix,Jefe misión secundaria b1,Fénix ancestral,1,1,4,8,12
+A,A02,Ancestro marchito,Jefe misión A,Tocón maldito,1,2,8,14,18

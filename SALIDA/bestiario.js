@@ -24,32 +24,36 @@ DB.familias = [
   {
     "id": "Fénix ancestral",
     "max": 1,
-    "xpRango": 4
+    "xpRango": 3
   },
   {
     "id": "Cenizas de fénix",
     "max": 1,
-    "xpRango": 4
+    "xpRango": 3
   },
   {
     "id": "Fénix renacido",
     "max": 1,
-    "xpRango": 4
+    "xpRango": 3
   },
   {
     "id": "Árbol marchito",
     "max": 1,
-    "xpRango": 4
+    "xpRango": 3
   },
   {
     "id": "Serpiente Hessa",
     "max": 1,
-    "xpRango": 4
+    "xpRango": 2
   },
   {
     "id": "Gólem de cristal",
     "max": 1,
-    "xpRango": 4
+    "xpRango": 3
+  },
+  {
+    "id": "Tocón maldito",
+    "max": 3
   }
 ];
 
@@ -389,6 +393,90 @@ DB.enemigos = [
     "inmune": "",
     "nMin": 1,
     "nMax": 1
+  },
+  {
+    "familia": "Tocón maldito",
+    "nombre": "Tocón maldito",
+    "rango": 1,
+    "fase": "Lenta",
+    "ps": 7,
+    "atq": 7,
+    "def": 7,
+    "mag": 2,
+    "res": 5,
+    "dA": 3,
+    "dD": 3,
+    "dM": 1,
+    "dR": 2,
+    "debil": "Fuego",
+    "resiste": "",
+    "absorbe": "",
+    "inmune": "",
+    "nMin": 2,
+    "nMax": 2
+  },
+  {
+    "familia": "Tocón maldito",
+    "nombre": "Tocón maldito",
+    "rango": 2,
+    "fase": "Lenta",
+    "ps": 12,
+    "atq": 10,
+    "def": 11,
+    "mag": 3,
+    "res": 8,
+    "dA": 4,
+    "dD": 3,
+    "dM": 1,
+    "dR": 2,
+    "debil": "Fuego",
+    "resiste": "",
+    "absorbe": "",
+    "inmune": "",
+    "nMin": 2,
+    "nMax": 2
+  },
+  {
+    "familia": "Tocón maldito",
+    "nombre": "Tocón maldito",
+    "rango": 3,
+    "fase": "Lenta",
+    "ps": 16,
+    "atq": 12,
+    "def": 13,
+    "mag": 3,
+    "res": 10,
+    "dA": 4,
+    "dD": 4,
+    "dM": 1,
+    "dR": 3,
+    "debil": "Fuego",
+    "resiste": "",
+    "absorbe": "",
+    "inmune": "",
+    "nMin": 2,
+    "nMax": 2
+  },
+  {
+    "familia": "Tocón maldito",
+    "nombre": "Tocón maldito",
+    "rango": 4,
+    "fase": "Lenta",
+    "ps": 24,
+    "atq": 14,
+    "def": 15,
+    "mag": 4,
+    "res": 13,
+    "dA": 5,
+    "dD": 4,
+    "dM": 2,
+    "dR": 3,
+    "debil": "Fuego",
+    "resiste": "",
+    "absorbe": "",
+    "inmune": "",
+    "nMin": 2,
+    "nMax": 2
   },
   {
     "familia": "Fénix ancestral",

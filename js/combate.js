@@ -226,7 +226,16 @@ function enemyDefeated(e) {
       return;
     }
 
-    var xp = Number(e.rango) || 1;
+    // Familias.xpRango multiplica el rango: vacío 1, 2 semijefe, 3 jefe, 0 sin XP.
+    var fam = M.familia(e.fam);
+    var mult = fam && fam.xpRango != null ? Number(fam.xpRango) : 1;
+    var xp = (Number(e.rango) || 1) * mult;
+
+    // Multiplicador 0: ni XP ni golpe final.
+    if (!xp) {
+      save();
+      return;
+    }
     var vivos = heroes().filter(function (h) {
       return h.hp > 0;
     });
@@ -417,17 +426,6 @@ function enemyDefeated(e) {
       if (s.id === 'veneno') d.dM = Math.max(0, (d.dM || 0) - 1);
     });
     return d;
-  }
-
-  function xpTotal() {
-    var l = C.enemigos.filter(function (e) { return !e.sinXp; });
-    if (!l.length) return 0;
-    var sum = 0;
-    l.forEach(function (e) {
-      var f = M.familia(e.fam);
-      sum += (f && f.xpRango) || e.rango;
-    });
-    return Math.max(1, Math.round(sum / l.length));
   }
 
   // ---- Acciones compartidas ----
@@ -928,17 +926,8 @@ function enemyDefeated(e) {
   }
 
   function finHtml() {
-    var xp = C.fin.xp;
-    var rec = heroes().filter(function (h) { return h.hp > 0; });
-    return '<section class="card"><h2>Fin del combate</h2><div class="muted">XP por media de rangos de los enemigos (mínimo 1; jefes y semijefes según datos). Revísala antes de aplicarla.</div>' +
-      '<div class="sub"><div class="stepper" style="justify-content:center"><button class="btn dark" data-b="xpAdj" data-d="-1">−</button>' +
-      '<div class="val"><span class="label">XP por héroe</span><b>' + xp +
-      '</b></div><button class="btn dark" data-b="xpAdj" data-d="1">+</button></div>' +
-      '<div class="muted small" style="text-align:center">La reciben: ' +
-      (rec.length ? rec.map(function (h) { return ui.esc(h.name || 'Héroe'); }).join(', ') : 'nadie (todos caídos)') +
-      '. Los caídos no ganan XP de combate.</div></div><div class="acts">' +
-      '<button class="btn gold" data-b="finOk">Aplicar XP y cerrar</button>' +
-      '<button class="btn dark" data-b="finNo">Cerrar sin XP</button>' +
+    return '<section class="card"><h2>Terminar combate</h2><div class="muted">Se cerrará el combate y las habilidades quedarán listas.</div>' +
+      '<div class="acts"><button class="btn gold" data-b="finOk">Cerrar combate</button>' +
       '<button class="btn dark" data-b="finBack">Volver al combate</button></div></section>';
   }
 
@@ -1285,11 +1274,7 @@ case 'xp':
         return;
 
       case 'fin':
-        C.fin = {xp: xpTotal()};
-        break;
-
-      case 'xpAdj':
-        C.fin.xp = Math.max(0, C.fin.xp + (+d));
+        C.fin = true;
         break;
 
       case 'finBack':
@@ -1297,12 +1282,6 @@ case 'xp':
         break;
 
       case 'finOk':
-        resetRecargas();
-        C = nuevo();
-        H.save();
-        break;
-
-      case 'finNo':
         resetRecargas();
         C = nuevo();
         break;

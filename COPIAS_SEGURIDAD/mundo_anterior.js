@@ -217,7 +217,7 @@ DB.misiones = [
       },
       {
         "id": "A02",
-        "nombre": "Jefe: Ancestro marchito (nodo 4)",
+        "nombre": "Ancestro marchito",
         "nota": "Jefe misión A",
         "enemigos": [
           {
@@ -228,6 +228,16 @@ DB.misiones = [
               6,
               12,
               17
+            ]
+          },
+          {
+            "familia": "Tocón maldito",
+            "rango": 1,
+            "n": 2,
+            "rangosDesde": [
+              8,
+              14,
+              18
             ]
           }
         ]
