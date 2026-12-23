@@ -146,6 +146,8 @@ DB.misiones = [
     "objetivo": "",
     "limite": 50,
     "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   },
@@ -174,27 +176,37 @@ DB.misiones = [
         23
       ]
     ],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [
       {
         "id": "AN01",
         "nodo": 1,
         "nombre": "Ciudad de las hadas",
         "descripcion": "Los habitantes de la ciudad nos cuentan que el bosque está perdiendo su magia.",
-        "objetivo": "Investiga qué está provocando la corrupción."
+        "objetivo": "Investiga qué está provocando la corrupción.",
+        "alInteractuar": "",
+        "desbloquea": []
       },
       {
         "id": "AN03",
         "nodo": 5,
         "nombre": "Aldea Karik",
         "descripcion": "Los héroes llegan a la pequeña aldea Karik, al pie de la montaña, donde deciden descansar. Algunos habitantes están inquietos, quizás deberían preguntar a los aldeanos…",
-        "objetivo": ""
+        "objetivo": "",
+        "alInteractuar": "Una anciana os cuenta que la serpiente del lago Hessa, antes pacífica, ahora ataca a quien se acerca.",
+        "desbloquea": [
+          "A01"
+        ]
       },
       {
         "id": "AN02",
         "nodo": 7,
         "nombre": "Lago Hessa",
         "descripcion": "El agua del lago está oscura y su guardián parece haberse vuelto hostil.",
-        "objetivo": "Descubre qué le ha ocurrido al guardián."
+        "objetivo": "Descubre qué le ha ocurrido al guardián.",
+        "alInteractuar": "",
+        "desbloquea": []
       }
     ],
     "fijos": [
@@ -256,6 +268,8 @@ DB.misiones = [
     "objetivo": "Enfréntate y derrota a Nessa, guardián del lago.",
     "limite": 12,
     "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   },
@@ -288,7 +302,21 @@ DB.misiones = [
         40
       ]
     ],
-    "nodos": [],
+    "alInteractuar": "",
+    "desbloquea": "",
+    "nodos": [
+      {
+        "id": "BN01",
+        "nodo": 10,
+        "nombre": "Cantera",
+        "descripcion": "",
+        "objetivo": "",
+        "alInteractuar": "En la cantera en lo alto de la montaña os encontráis con un joven aventurero. Os advierte que la mina abandonada est´acumulando una enorme cantidad de calor y cree saber el por qué. Aun así os advierte del peligro de entrar en ella.",
+        "desbloquea": [
+          "B02"
+        ]
+      }
+    ],
     "fijos": [
       {
         "id": "B01",
@@ -337,6 +365,8 @@ DB.misiones = [
     "descripcion": "Hay una mina abandonada en la ladera sur de la montaña maldita. Hay rumores que dicen que alberga grandes tesoros en ella… Pero es peligroso adentrarse en ella…",
     "objetivo": "Investiga la mina abandonada.",
     "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   },
@@ -352,6 +382,8 @@ DB.misiones = [
     "objetivo": "Derrota al fénix de la montaña abandonada.",
     "disponibleDesde": 3,
     "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   },
@@ -384,6 +416,8 @@ DB.misiones = [
         36
       ]
     ],
+    "alInteractuar": "",
+    "desbloquea": "",
     "nodos": [],
     "fijos": []
   }
