@@ -228,21 +228,6 @@ JRPG.encuentros = (function () {
       .toString().replace('.', ',') + ' %';
   }
 
-  // Devuelve el rango del enemigo fijo según la casilla actual.
-  function rangoFijo(en) {
-    if (!en.rangosDesde) return en.rango;
-
-    var rango = Number(en.rango) || 1;
-
-    en.rangosDesde.forEach(function (desde, i) {
-      if (desde != null && G.casilla >= Number(desde)) {
-        rango = i + 2;
-      }
-    });
-
-    return rango;
-  }
-
   // ---- pantalla ----
   function resumenEnemigo(e) {
     if (!e) return '';
@@ -395,54 +380,6 @@ JRPG.encuentros = (function () {
 
     G._ps = ps;
 
-    if (m.fijos && m.fijos.length) {
-      h += '<div class="sub"><div class="label">Combates fijos de la misión</div>' +
-        m.fijos.map(function (f, i) {
-          var key = m.id + ':' + i;
-          var listo = f.enemigos.length > 0;
-          var rk = '';
-
-          f.enemigos.forEach(function (en) {
-            var disp = DB.enemigos.filter(function (x) {
-              return x.familia === en.familia && M.completo(x);
-            }).map(function (x) { return x.rango; });
-
-            if (!disp.length) {
-              listo = false;
-            } else if (en.rango == null) {
-              rk += '<div class="chipgrid">' +
-                disp.map(function (rg) {
-                  return '<button class="hbtn" data-g="frango" data-a="' +
-                    key + '" data-b="' + rg +
-                    '" aria-pressed="' + (G.fr[key] === rg) + '">' +
-                    '<span class="nm">Rango ' + rg + '</span></button>';
-                }).join('') + '</div>';
-
-              if (!G.fr[key]) listo = false;
-            } else {
-              var rangoActual = rangoFijo(en);
-              if (disp.indexOf(rangoActual) < 0) listo = false;
-
-              rk += '<div class="muted small">Rango actual: ' +
-                rangoActual + (en.rangosDesde
-                  ? ' (según casilla ' + G.casilla + ')'
-                  : '') + '</div>';
-            }
-          });
-
-          return '<div class="item"><div class="body">' +
-            '<span class="t">' + ui.esc(f.nombre) + '</span>' +
-            (f.nota
-              ? '<span class="muted small">' + ui.esc(f.nota) + '</span>'
-              : '') +
-            rk + '</div><div class="acts">' +
-            '<button class="btn gold" data-g="fijo" data-a="' + i + '"' +
-            (listo ? '' : ' disabled') + '>' +
-            (listo ? 'Iniciar combate' : 'Datos pendientes') +
-            '</button></div></div>';
-        }).join('') + '</div>';
-    }
-
     el.innerHTML = h;
     save();
   }
@@ -513,22 +450,6 @@ JRPG.encuentros = (function () {
         }
         return;
 
-      case 'frango':
-        G.fr[x] = +y;
-        break;
-
-      case 'fijo':
-        var f = m.fijos[+x];
-        JRPG.combate.iniciar(f.enemigos.map(function (en) {
-          return {
-            familia: en.familia,
-            rango: en.rango == null
-              ? G.fr[m.id + ':' + x]
-              : rangoFijo(en),
-            n: en.n
-          };
-        }), f.nombre);
-        return;
     }
 
     render();

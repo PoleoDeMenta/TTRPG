@@ -148,6 +148,11 @@ DB.misiones = [
     "etapas": [],
     "alInteractuar": "",
     "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "",
+    "textoFinal": "",
+    "combate": "",
     "nodos": [],
     "fijos": []
   },
@@ -178,6 +183,11 @@ DB.misiones = [
     ],
     "alInteractuar": "",
     "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "A02",
+    "textoFinal": "La podredumbre retrocede y las luces de las hadas vuelven a encenderse en el bosque. Alba está a salvo.",
+    "combate": "",
     "nodos": [
       {
         "id": "AN01",
@@ -186,7 +196,18 @@ DB.misiones = [
         "descripcion": "Los habitantes de la ciudad nos cuentan que el bosque está perdiendo su magia.",
         "objetivo": "Investiga qué está provocando la corrupción.",
         "alInteractuar": "",
-        "desbloquea": []
+        "desbloquea": [],
+        "combate": ""
+      },
+      {
+        "id": "AN04",
+        "nodo": 4,
+        "nombre": "Corazón de Lumen",
+        "descripcion": "El aire huele a podredumbre. En el centro del bosque se alza el árbol de las hadas, marchito.",
+        "objetivo": "",
+        "alInteractuar": "",
+        "desbloquea": [],
+        "combate": "A02"
       },
       {
         "id": "AN03",
@@ -197,7 +218,8 @@ DB.misiones = [
         "alInteractuar": "Una anciana os cuenta que la serpiente del lago Hessa, antes pacífica, ahora ataca a quien se acerca.",
         "desbloquea": [
           "A01"
-        ]
+        ],
+        "combate": ""
       },
       {
         "id": "AN02",
@@ -206,7 +228,8 @@ DB.misiones = [
         "descripcion": "El agua del lago está oscura y su guardián parece haberse vuelto hostil.",
         "objetivo": "Descubre qué le ha ocurrido al guardián.",
         "alInteractuar": "",
-        "desbloquea": []
+        "desbloquea": [],
+        "combate": ""
       }
     ],
     "fijos": [
@@ -270,6 +293,11 @@ DB.misiones = [
     "etapas": [],
     "alInteractuar": "",
     "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "",
+    "textoFinal": "",
+    "combate": "",
     "nodos": [],
     "fijos": []
   },
@@ -304,6 +332,11 @@ DB.misiones = [
     ],
     "alInteractuar": "",
     "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "B01",
+    "textoFinal": "El Gólem se deshace en mil fragmentos y el aura de la montaña se apaga.",
+    "combate": "",
     "nodos": [
       {
         "id": "BN01",
@@ -314,7 +347,18 @@ DB.misiones = [
         "alInteractuar": "En la cantera en lo alto de la montaña os encontráis con un joven aventurero. Os advierte que la mina abandonada est´acumulando una enorme cantidad de calor y cree saber el por qué. Aun así os advierte del peligro de entrar en ella.",
         "desbloquea": [
           "B02"
-        ]
+        ],
+        "combate": ""
+      },
+      {
+        "id": "BN11",
+        "nodo": 11,
+        "nombre": "La cueva",
+        "descripcion": "La cueva brilla con un resplandor de cristal. Algo enorme se mueve en el fondo.",
+        "objetivo": "",
+        "alInteractuar": "",
+        "desbloquea": [],
+        "combate": "B01"
       }
     ],
     "fijos": [
@@ -356,17 +400,22 @@ DB.misiones = [
   },
   {
     "id": "B01",
-    "nombre": "La mina abandonada",
+    "nombre": "El lago espejo",
     "tipo": "secundaria",
     "disponibleEn": "B",
     "tipoSecundaria": "objeto",
     "idEncuentro": "B01",
     "objeto": "Gema arcana",
-    "descripcion": "Hay una mina abandonada en la ladera sur de la montaña maldita. Hay rumores que dicen que alberga grandes tesoros en ella… Pero es peligroso adentrarse en ella…",
+    "descripcion": "En la ladera sur de la montaña maldita hay un gran lago conocido como el Lago Espejo. Hay rumores que dicen que alberga grandes tesoros… Pero es peligroso adentrarse en él.",
     "objetivo": "Investiga la mina abandonada.",
     "etapas": [],
     "alInteractuar": "",
     "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "",
+    "textoFinal": "",
+    "combate": "",
     "nodos": [],
     "fijos": []
   },
@@ -384,6 +433,11 @@ DB.misiones = [
     "etapas": [],
     "alInteractuar": "",
     "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "",
+    "textoFinal": "",
+    "combate": "",
     "nodos": [],
     "fijos": []
   },
@@ -418,6 +472,11 @@ DB.misiones = [
     ],
     "alInteractuar": "",
     "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "",
+    "textoFinal": "",
+    "combate": "",
     "nodos": [],
     "fijos": []
   }

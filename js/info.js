@@ -216,6 +216,15 @@ JRPG.info = (function () {
             h += '<span class="small"><b>Al interactuar:</b> ' +
               ui.esc(n.alInteractuar) + '</span>';
           }
+          if (n.combate) {
+            if (encuentroVencido(m, n.combate)) {
+              h += '<span class="chip">Combate vencido</span>';
+            } else if (!esJugador()) {
+              h += '<div class="acts"><button class="btn gold" ' +
+                'data-info-action="combate-nodo" data-id="' +
+                ui.esc(n.id) + '">Iniciar combate</button></div>';
+            }
+          }
         } else if (!esJugador()) {
           h += '<div class="acts"><button class="btn gold" ' +
             'data-info-action="interactuar" data-id="' +
@@ -232,7 +241,102 @@ JRPG.info = (function () {
   }
 
   function puedeInteractuar(n) {
-    return !!(n.alInteractuar || (n.desbloquea && n.desbloquea.length));
+    return !!(n.alInteractuar || n.combate ||
+      (n.desbloquea && n.desbloquea.length));
+  }
+
+  function claveEncuentro(m, id) {
+    return m.id + ':' + id;
+  }
+
+  function encuentroVencido(m, id) {
+    return (missionState.defeatedEncounters || [])
+      .indexOf(claveEncuentro(m, id)) >= 0;
+  }
+
+  // Aviso que verán todos (director y jugadores) al sincronizar.
+  function crearAviso(titulo, texto) {
+    missionState.notice = {id: Date.now(), title: titulo, text: texto};
+  }
+
+  // Ventana propia: queda por debajo de las hojas (p. ej. golpe final).
+  function mostrarAviso() {
+    var a = missionState.notice;
+    if (!a || !session) return;
+
+    var key = 'jrpg-aviso-' + session.gameId;
+    if (JRPG.store.get(key) === a.id) return;
+
+    var el = ui.$('aviso-mision');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'aviso-mision';
+      el.className = 'sheet';
+      el.style.zIndex = '45';
+      document.body.appendChild(el);
+    }
+
+    el.innerHTML = '<div class="sheet-panel" role="dialog" aria-modal="true">' +
+      '<h2>' + ui.esc(a.title) + '</h2>' +
+      '<p style="white-space:pre-line">' + ui.esc(a.text) + '</p>' +
+      '<button class="btn gold">Continuar</button></div>';
+    el.hidden = false;
+    el.querySelector('button').onclick = function () {
+      JRPG.store.set(key, a.id);
+      el.hidden = true;
+    };
+  }
+
+  function iniciarCombateNodo(id) {
+    if (!session || esJugador()) return;
+
+    var m = missionActual();
+    var n = nodosDesbloqueados(m).filter(function (x) {
+      return x.id === id;
+    })[0];
+
+    if (!n || !n.combate || encuentroVencido(m, n.combate)) return;
+
+    var encuentro = (m.fijos || []).filter(function (e) {
+      return e.id === n.combate;
+    })[0];
+
+    iniciarEncuentro(encuentro, n.nombre, 'nodo:' + n.combate);
+  }
+
+  // Victoria en un combate de nodo; si es el final, cierra la misión.
+  async function vencerEncuentro(id) {
+    if (!session || esJugador()) return;
+
+    var m = missionActual();
+    if (encuentroVencido(m, id)) return;
+
+    var previous = JSON.parse(JSON.stringify(missionState));
+    guardarLista('defeatedEncounters', claveEncuentro(m, id));
+
+    if (m.encuentroFinal === id) {
+      crearAviso('Misión completada',
+        m.textoFinal || ('Habéis completado «' + m.nombre + '».'));
+    } else {
+      crearAviso('Victoria', 'Habéis vencido.');
+    }
+
+    try {
+      await saveState();
+      renderMission();
+      mostrarAviso();
+    } catch (error) {
+      missionState = previous;
+      renderMission();
+      alert('No se ha podido guardar la victoria: ' + error.message);
+    }
+  }
+
+  // Los combates usan 'nodo:ID'; las secundarias, el ID de la misión.
+  function combateDerrotado(ref) {
+    return String(ref).indexOf('nodo:') === 0
+      ? vencerEncuentro(String(ref).slice(5))
+      : completarMision(ref);
   }
 
   // Muestra la pista del nodo y descubre las secundarias asociadas.
@@ -328,6 +432,11 @@ JRPG.info = (function () {
         } else if (m.tipoSecundaria === 'objeto') {
           h += '<span class="muted small">Objeto: ' +
             ui.esc(m.objeto || '') + '</span>';
+        }
+
+        if (m.tipoSecundaria === 'combate' && m.objeto) {
+          h += '<span class="muted small">Recompensa: ' +
+            ui.esc(m.objeto) + '</span>';
         }
 
         if (m.disponibleDesde) {
@@ -458,6 +567,11 @@ JRPG.info = (function () {
         '<p>' + ui.esc(m.objetivo) + '</p></div>';
     }
 
+    if (m.objetosIniciales) {
+      h += '<div class="sub"><div class="label">Objetos iniciales</div>' +
+        '<p>' + ui.esc(m.objetosIniciales) + '</p></div>';
+    }
+
     h += '<div class="sub"><div class="label">Límite del reloj</div>' +
       '<p>' + (m.limite ? 'Casilla ' + m.limite : 'Sin límite definido') + '</p></div>';
 
@@ -491,6 +605,7 @@ JRPG.info = (function () {
     if (currentTab === 'mision') renderMission();
     if (currentTab === 'bestiario') JRPG.bestiario.render();
     if (currentTab === 'mapa') renderMap();
+    mostrarAviso();
   }
 
   function selectTab(tab) {
@@ -632,11 +747,20 @@ JRPG.info = (function () {
 
     var previous = JSON.parse(JSON.stringify(missionState));
     guardarLista('completedSideMissions', id);
+    if (m.objeto) {
+      crearAviso(
+        m.tipoSecundaria === 'combate' ? '¡Habéis vencido!' : 'Objeto conseguido',
+        'Recompensa: ' + m.objeto
+      );
+    } else {
+      crearAviso('Misión secundaria completada', m.nombre);
+    }
     saving = true;
     renderMission();
 
     try {
       await saveState();
+      mostrarAviso();
     } catch (error) {
       missionState = previous;
       renderMission();
@@ -659,13 +783,15 @@ JRPG.info = (function () {
 
     if (!m || !estaDescubierta(id)) return;
 
-    var encuentro = encuentroSecundario(m);
+    iniciarEncuentro(encuentroSecundario(m), m.nombre, id);
+  }
 
+  function iniciarEncuentro(encuentro, nombre, ref) {
     if (!encuentro || !encuentro.enemigos || !encuentro.enemigos.length) {
       ui.openSheet({
         title: 'Encuentro no disponible',
         hint: 'No se ha encontrado el encuentro fijo ' +
-          (m.idEncuentro || '') + ' en la misión principal.',
+          'fijo en Encuentros de misión.csv.',
         opts: [],
         onPick: function () {}
       });
@@ -694,8 +820,8 @@ JRPG.info = (function () {
 
     JRPG.combate.iniciar(
       lista,
-      encuentro.nombre || m.nombre,
-      id
+      encuentro.nombre || nombre,
+      ref
     );
   }
 
@@ -828,6 +954,10 @@ JRPG.info = (function () {
       interactuar(id);
     }
 
+    if (action.getAttribute('data-info-action') === 'combate-nodo') {
+      iniciarCombateNodo(id);
+    }
+
     if (action.getAttribute('data-info-action') === 'descubrir') {
       descubrirMision(id);
     }
@@ -846,6 +976,6 @@ JRPG.info = (function () {
     render: render,
     refresh: load,
     guardarEstadoEncuentros: guardarEstadoEncuentros,
-    combateSecundarioDerrotado: completarMision
+    combateSecundarioDerrotado: combateDerrotado
   };
 })();

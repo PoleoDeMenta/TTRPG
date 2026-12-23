@@ -32,11 +32,13 @@ SCHEMAS={
     ['ID','Registro','ID misión','Nº nodo','Nombre nodo',
      'Misión','Tipo','Disponible en','Tipo secundaria',
      'ID encuentro','Objeto','Descripción','Objetivo',
-     'Disponible desde','Límite','Etapas','Al interactuar','Desbloquea'],
+     'Disponible desde','Límite','Etapas','Al interactuar','Desbloquea',
+     'Introducción','Objetos iniciales','Encuentro final','Texto final','Combate'],
     ['id','registro','idMision','nodo','nombreNodo',
      'nombre','tipo','disponibleEn','tipoSecundaria',
      'idEncuentro','objeto','descripcion','objetivo',
-     'disponibleDesde','limite','etapas','alInteractuar','desbloquea']
+     'disponibleDesde','limite','etapas','alInteractuar','desbloquea',
+     'introduccion','objetosIniciales','encuentroFinal','textoFinal','combate']
 ),
 'Encuentros de misión.csv':(
     'encuentros_mision',
@@ -284,7 +286,8 @@ def convert():
    'descripcion':nodo.get('descripcion',''),
    'objetivo':nodo.get('objetivo',''),
    'alInteractuar':nodo.get('alInteractuar',''),
-   'desbloquea':[v.strip() for v in str(nodo.get('desbloquea') or '').split(';') if v.strip()]
+   'desbloquea':[v.strip() for v in str(nodo.get('desbloquea') or '').split(';') if v.strip()],
+   'combate':str(nodo.get('combate') or '').strip()
   })
 
  for mision in misiones:
@@ -334,9 +337,6 @@ def convert():
 
    if subtipo=='objeto' and not objeto:
     raise ValueError(f"Misión secundaria {m.get('id')}: indica el objeto que hay que conseguir.")
-
-   if subtipo=='combate' and objeto:
-    raise ValueError(f"Misión secundaria {m.get('id')}: no rellenes Objeto en una secundaria de combate.")
 
    if desde is not None and int(desde)<1:
     raise ValueError(f"Misión secundaria {m.get('id')}: Disponible desde debe ser una casilla igual o superior a 1.")
@@ -440,6 +440,16 @@ def convert():
 
   elif e.get('rango') is not None or e.get('n') is not None:
    raise ValueError(f"Encuentros de misión.csv, fila {rownum}: no indiques Rango ni Cantidad si Familia enemiga está vacía.")
+
+ # Los combates de nodo y el encuentro final deben existir y tener enemigos.
+ for m in misiones:
+  usados=[(n['combate'],f"Nodo {n['id']}") for n in m['nodos'] if n['combate']]
+  final=str(m.get('encuentroFinal') or '').strip()
+  if final: usados.append((final,f"Misión {m.get('id')} (Encuentro final)"))
+  for eid,origen in usados:
+   grupo=encuentros_por_clave.get((m.get('id'),eid))
+   if not grupo or not grupo['enemigos']:
+    raise ValueError(f"{origen}: no hay enemigos para el encuentro '{eid}' en Encuentros de misión.csv.")
 
  # Comprobar que los encuentros de las secundarias existen
  # dentro de alguna de sus misiones principales disponibles.

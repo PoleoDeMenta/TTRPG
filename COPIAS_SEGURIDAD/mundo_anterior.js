@@ -153,7 +153,7 @@ DB.misiones = [
   },
   {
     "id": "A",
-    "nombre": "A · El bosque que se apaga",
+    "nombre": "El bosque que se apaga",
     "tipo": "principal",
     "disponibleEn": "",
     "tipoSecundaria": "",
@@ -258,7 +258,7 @@ DB.misiones = [
   },
   {
     "id": "A01",
-    "nombre": "A01 · El misterio del lago Hessa",
+    "nombre": "El misterio del lago Hessa",
     "tipo": "secundaria",
     "disponibleEn": "A",
     "tipoSecundaria": "combate",
@@ -275,7 +275,7 @@ DB.misiones = [
   },
   {
     "id": "B",
-    "nombre": "B. La montaña maldita",
+    "nombre": "La montaña maldita",
     "tipo": "principal",
     "disponibleEn": "",
     "tipoSecundaria": "",
@@ -356,7 +356,7 @@ DB.misiones = [
   },
   {
     "id": "B01",
-    "nombre": "B01. La mina abandonada",
+    "nombre": "La mina abandonada",
     "tipo": "secundaria",
     "disponibleEn": "B",
     "tipoSecundaria": "objeto",
@@ -372,7 +372,7 @@ DB.misiones = [
   },
   {
     "id": "B02",
-    "nombre": "B02. Las llamas eternas",
+    "nombre": "Las llamas eternas",
     "tipo": "secundaria",
     "disponibleEn": "B",
     "tipoSecundaria": "combate",
@@ -389,7 +389,7 @@ DB.misiones = [
   },
   {
     "id": "T1",
-    "nombre": "Test · Prueba de misión",
+    "nombre": "Prueba de misión",
     "tipo": "principal",
     "disponibleEn": "",
     "tipoSecundaria": "",

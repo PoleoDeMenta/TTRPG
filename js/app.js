@@ -133,11 +133,52 @@ JRPG.app = (function () {
     go('informacion');
   }
 
-  function showApp() {
+  // Presentación de la misión antes de configurar los héroes.
+  async function showApp() {
     var session = JRPG.store.get(SESSION);
-    if (!session) return;
+    if (!session || busy) return;
 
-    startPreparation(session);
+    busy = true;
+    var id = null;
+
+    try {
+      var result = await JRPG.supabase.from('jrpg_games')
+        .select('mission_state').eq('id', session.gameId).single();
+      if (result.error) throw result.error;
+      id = (result.data.mission_state || {}).activeMissionId;
+    } catch (error) {
+      console.error('No se ha podido leer la misión:', error.message || error);
+    } finally {
+      busy = false;
+    }
+
+    if (!id) {
+      startPreparation(session);
+      return;
+    }
+
+    showIntro(JRPG.misiones.get(id));
+  }
+
+  function showIntro(m) {
+    function bloque(titulo, texto) {
+      return texto
+        ? '<div class="sub"><div class="label">' + titulo + '</div>' +
+          '<p style="white-space:pre-line">' + ui.esc(texto) + '</p></div>'
+        : '';
+    }
+
+    ui.$('welcome').innerHTML =
+      '<div class="welcome-brand"><div class="label">VUESTRA AVENTURA</div>' +
+      '<h1>' + ui.esc(m.nombre) + '</h1></div>' +
+      bloque('Historia', m.introduccion || m.descripcion) +
+      bloque('Objetivo', m.objetivo) +
+      bloque('Objetos iniciales', m.objetosIniciales) +
+      bloque('Límite del reloj', m.limite ? 'Casilla ' + m.limite : '') +
+      '<div class="acts"><button class="btn gold" data-start="intro-ok">' +
+      'Preparar los héroes</button></div>';
+
+    window.scrollTo(0, 0);
   }
 
   function leaveGame() {
@@ -405,6 +446,7 @@ JRPG.app = (function () {
     else if (action === 'home') welcomeHome();
     else if (action === 'leave') leaveGame();
     else if (action === 'enter') showApp();
+    else if (action === 'intro-ok') startPreparation(JRPG.store.get(SESSION));
     else if (action === 'begin-adventure') startAdventure();
     else if (action === 'create') createGame();
     else if (action === 'join') joinGame();
