@@ -185,7 +185,7 @@ DB.misiones = [
     "alInteractuar": "",
     "desbloquea": "",
     "introduccion": "",
-    "objetosIniciales": "Espada de madera, Bastón de aprendiz, Daga de cobre, Nudilleras de bronce, Ropa de viajero, Armadura básica, Ropajes de peleador, Túnica de aprendiz, Gema de fuego, Gema de hielo, Gema de rayo.",
+    "objetosIniciales": "Armas: Espada de madera, Bastón de aprendiz, Daga de cobre, Nudilleras de bronce.\nArmaduras: Ropa de viajero, Armadura básica, Ropajes de peleador, Túnica de aprendiz.\nAccesorios y otros: Brazalete de guerrero, Collar de canalización, Visor certero, Gema de fuego, Gema de hielo, Gema de rayo.",
     "encuentroFinal": "AE02",
     "textoFinal": "La podredumbre retrocede y las luces de las hadas vuelven a encenderse en el bosque. Alba está a salvo.",
     "combate": "",

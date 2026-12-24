@@ -6,10 +6,19 @@ JRPG.ui = (function () {
   function d10() { return Math.floor(Math.random() * 10) + 1; }
   function $(id) { return document.getElementById(id); }
 
+  // Equipo en bloques: cada línea del CSV «Título: objetos» es un bloque.
+  function equipo(texto) {
+    return String(texto || '').split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) {
+      var p = l.indexOf(':');
+      if (p < 0) return '<p>' + esc(l.trim()) + '</p>';
+      return '<p><b>' + esc(l.slice(0, p).trim()) + '</b><br>' + esc(l.slice(p + 1).trim()) + '</p>';
+    }).join('');
+  }
+
   // opts: [{id,t,s,cur,dis}] o [{head:'Título de grupo'}]
   function openSheet(cfg) {
     cb = cfg.onPick; cbCancel = cfg.onCancel || null;
-    var h = '<div class="row" style="align-items:center"><h2>' + esc(cfg.title) + '</h2><button class="btn" data-ui="close">Cancelar</button></div>' +
+    var h = '<div class="row" style="align-items:center"><h2>' + esc(cfg.title) + '</h2><button class="btn" data-ui="close">' + esc(cfg.closeText || 'Cancelar') + '</button></div>' +
       (cfg.hint ? '<div class="muted small">' + esc(cfg.hint) + '</div>' : '') +
       cfg.opts.map(function (o) {
         if (o.head) return '<div class="label" style="padding-top:8px">' + esc(o.head) + '</div>';
@@ -41,5 +50,5 @@ JRPG.ui = (function () {
     });
     return out;
   }
-  return { valores: valores, esc: esc, d10: d10, $: $, openSheet: openSheet, closeSheet: closeSheet };
+  return { valores: valores, equipo: equipo, esc: esc, d10: d10, $: $, openSheet: openSheet, closeSheet: closeSheet };
 })();

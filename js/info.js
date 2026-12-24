@@ -210,6 +210,8 @@ JRPG.info = (function () {
           ui.esc(n.objetivo) + '</span>';
       }
 
+      var esFinal = !!n.combate && n.combate === m.encuentroFinal;
+
       if (puedeInteractuar(n)) {
         if ((missionState.interactedNodes || []).indexOf(n.id) >= 0) {
           if (n.alInteractuar) {
@@ -220,15 +222,17 @@ JRPG.info = (function () {
             if (encuentroVencido(m, n.combate)) {
               h += '<span class="chip">Combate vencido</span>';
             } else if (!esJugador()) {
-              h += '<div class="acts"><button class="btn gold" ' +
-                'data-info-action="combate-nodo" data-id="' +
-                ui.esc(n.id) + '">Iniciar combate</button></div>';
+              h += esFinal ? botonFinal(n)
+                : '<div class="acts"><button class="btn gold" ' +
+                  'data-info-action="combate-nodo" data-id="' +
+                  ui.esc(n.id) + '">Iniciar combate</button></div>';
             }
           }
         } else if (!esJugador()) {
-          h += '<div class="acts"><button class="btn gold" ' +
-            'data-info-action="interactuar" data-id="' +
-            ui.esc(n.id) + '">Interactuar</button></div>';
+          h += esFinal ? botonFinal(n)
+            : '<div class="acts"><button class="btn gold" ' +
+              'data-info-action="interactuar" data-id="' +
+              ui.esc(n.id) + '">Interactuar</button></div>';
         }
       }
 
@@ -240,6 +244,36 @@ JRPG.info = (function () {
     h += '</div>';
 
     return h;
+  }
+
+  function botonFinal(n) {
+    return '<div class="acts"><button class="btn gold" ' +
+      'data-info-action="final" data-id="' + ui.esc(n.id) +
+      '">Iniciar enfrentamiento final</button></div>';
+  }
+
+  // Muestra el texto del nodo y pide confirmación antes del jefe.
+  function enfrentamientoFinal(id) {
+    if (!session || esJugador()) return;
+
+    var n = nodosDesbloqueados(missionActual()).filter(function (x) {
+      return x.id === id;
+    })[0];
+
+    if (!n) return;
+
+    ui.openSheet({
+      title: 'Enfrentamiento final',
+      hint: n.alInteractuar || '',
+      closeText: 'Cerrar',
+      opts: [{id: 'empezar', t: '¡Empezar el combate!'}],
+      onPick: async function () {
+        await interactuar(id);
+        if ((missionState.interactedNodes || []).indexOf(id) >= 0) {
+          iniciarCombateNodo(id);
+        }
+      }
+    });
   }
 
   // Secundarias ya descubiertas que se resuelven en este nodo.
@@ -412,8 +446,10 @@ JRPG.info = (function () {
 
       if (nuevas.length) {
         ui.openSheet({
-          title: 'Nueva misión secundaria',
+          title: nuevas.length > 1
+            ? 'Nuevas misiones secundarias' : 'Nueva misión secundaria',
           hint: nuevas.join(' | '),
+          closeText: 'Cerrar',
           opts: [],
           onPick: function () {}
         });
@@ -506,11 +542,6 @@ JRPG.info = (function () {
       var lugares = (missionActual().nodos || []).filter(function (n) {
         return (n.desbloquea || []).indexOf(m.id) >= 0;
       }).map(function (n) { return n.nombre; });
-
-      if (!descubierta && !esJugador() && !noCompletada && lugares.length) {
-        h += '<span class="muted small">Se descubre al interactuar en: ' +
-          ui.esc(lugares.join(', ')) + '.</span>';
-      }
 
       var sitio = (missionActual().nodos || []).filter(function (n) {
         return n.id === m.lugar;
@@ -618,7 +649,7 @@ JRPG.info = (function () {
 
     if (m.objetosIniciales) {
       h += '<div class="sub"><div class="label">Equipo disponible</div>' +
-        '<p>' + ui.esc(m.objetosIniciales) + '</p></div>';
+        ui.equipo(m.objetosIniciales) + '</div>';
     }
 
     h += '<div class="sub"><div class="label">Límite del reloj</div>' +
@@ -1002,6 +1033,10 @@ JRPG.info = (function () {
 
     if (action.getAttribute('data-info-action') === 'interactuar') {
       interactuar(id);
+    }
+
+    if (action.getAttribute('data-info-action') === 'final') {
+      enfrentamientoFinal(id);
     }
 
     if (action.getAttribute('data-info-action') === 'combate-nodo') {
