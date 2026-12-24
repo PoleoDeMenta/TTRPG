@@ -173,7 +173,7 @@ JRPG.app = (function () {
       '<h1>' + ui.esc(m.nombre) + '</h1></div>' +
       bloque('Historia', m.introduccion || m.descripcion) +
       bloque('Objetivo', m.objetivo) +
-      bloque('Objetos iniciales', m.objetosIniciales) +
+      bloque('Equipo disponible', m.objetosIniciales) +
       bloque('Límite del reloj', m.limite ? 'Casilla ' + m.limite : '') +
       '<div class="acts"><button class="btn gold" data-start="intro-ok">' +
       'Preparar los héroes</button></div>';

@@ -253,7 +253,8 @@ function enemyDefeated(e) {
 
     finalBlowQueue.push({
       enemigo: e,
-      heroes: vivos
+      heroes: vivos,
+      indices: vivos.map(function (h) { return heroes().indexOf(h); })
     });
 
     procesarFinalBlowQueue();
@@ -283,7 +284,9 @@ function enemyDefeated(e) {
       })),
       onPick: function (id) {
         if (id !== 'none') {
-          var h = vivos[Number(id)];
+          // Se busca de nuevo: la sincronización puede haber
+          // sustituido al héroe mientras la ventana estaba abierta.
+          var h = heroes()[item.indices[Number(id)]];
 
           if (h) {
             h.xp = (Number(h.xp) || 0) + 1;

@@ -11,7 +11,7 @@
   var SESSION=null;
   var supabase=JRPG.supabase;
   var remoteReady=false;
-  var remoteSaving={};
+  var remoteSaving={},remotePending={},remoteVersion={};
   var remoteRows=[];
   var remotePlayers=[];
   var channel=null;
@@ -349,25 +349,36 @@
     if(index<0) return;
 
     var key='J'+(index+1);
-    if(remoteSaving[key]) return;
-
     var allowed=isDirector()||remoteRows.some(function(row){
       return row.hero_key===key&&row.assigned_player_id===SESSION.playerId;
     });
     if(!allowed) return;
 
+    remoteVersion[key]=(remoteVersion[key]||0)+1;
+
+    // Si ya hay un guardado en curso, se repite al terminar.
+    if(remoteSaving[key]){
+      remotePending[key]=true;
+      return;
+    }
+
     remoteSaving[key]=true;
     try{
-      var result=await supabase.rpc('jrpg_save_hero',{
-        p_game_id:SESSION.gameId,
-        p_hero_key:key,
-        p_hero_data:heroData(h)
-      });
-      if(result.error) throw result.error;
+      do{
+        remotePending[key]=false;
+        var result=await supabase.rpc('jrpg_save_hero',{
+          p_game_id:SESSION.gameId,
+          p_hero_key:key,
+          p_hero_data:heroData(S.heroes[index])
+        });
+        if(result.error) throw result.error;
+      }while(remotePending[key]);
     }catch(error){
       console.error('Error guardando '+key+' en Supabase:',error.message||error);
     }finally{
       remoteSaving[key]=false;
+      // Invalida las lecturas lanzadas mientras se guardaba.
+      remoteVersion[key]++;
     }
   }
 
@@ -375,6 +386,7 @@
     if(!SESSION||!supabase) return;
 
     try{
+      var versiones=Object.assign({},remoteVersion);
       var results=await Promise.all([
         supabase.from('jrpg_heroes')
           .select('hero_key, display_name, assigned_player_id, hero_data')
@@ -400,7 +412,9 @@
         if(index<0||index>3) return;
 
         var incoming=normaliseHero(row.hero_data,index,row.display_name);
-        if(remoteSaving[row.hero_key]) return;
+        // No pisar cambios locales posteriores a esta lectura.
+        if(remoteSaving[row.hero_key]||
+          remoteVersion[row.hero_key]!==versiones[row.hero_key]) return;
 
         if(JSON.stringify(heroData(S.heroes[index]))!==JSON.stringify(heroData(incoming))){
           S.heroes[index]=incoming;

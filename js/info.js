@@ -617,7 +617,7 @@ JRPG.info = (function () {
     }
 
     if (m.objetosIniciales) {
-      h += '<div class="sub"><div class="label">Objetos iniciales</div>' +
+      h += '<div class="sub"><div class="label">Equipo disponible</div>' +
         '<p>' + ui.esc(m.objetosIniciales) + '</p></div>';
     }
 
