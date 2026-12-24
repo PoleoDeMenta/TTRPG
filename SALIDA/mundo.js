@@ -153,6 +153,7 @@ DB.misiones = [
     "encuentroFinal": "",
     "textoFinal": "",
     "combate": "",
+    "lugar": "",
     "nodos": [],
     "fijos": []
   },
@@ -185,9 +186,10 @@ DB.misiones = [
     "desbloquea": "",
     "introduccion": "",
     "objetosIniciales": "",
-    "encuentroFinal": "A02",
+    "encuentroFinal": "AE02",
     "textoFinal": "La podredumbre retrocede y las luces de las hadas vuelven a encenderse en el bosque. Alba está a salvo.",
     "combate": "",
+    "lugar": "",
     "nodos": [
       {
         "id": "AN01",
@@ -207,7 +209,7 @@ DB.misiones = [
         "objetivo": "",
         "alInteractuar": "",
         "desbloquea": [],
-        "combate": "A02"
+        "combate": "AE02"
       },
       {
         "id": "AN03",
@@ -215,9 +217,10 @@ DB.misiones = [
         "nombre": "Aldea Karik",
         "descripcion": "Los héroes llegan a la pequeña aldea Karik, al pie de la montaña, donde deciden descansar. Algunos habitantes están inquietos, quizás deberían preguntar a los aldeanos…",
         "objetivo": "",
-        "alInteractuar": "Una anciana os cuenta que la serpiente del lago Hessa, antes pacífica, ahora ataca a quien se acerca.",
+        "alInteractuar": "Una anciana os cuenta que la serpiente del lago Hessa, antes pacífica, ahora ataca a quien se acerca. También os habla de un objeto muy preciado escondido en Juncal.",
         "desbloquea": [
-          "A01"
+          "A01",
+          "A03"
         ],
         "combate": ""
       },
@@ -230,11 +233,21 @@ DB.misiones = [
         "alInteractuar": "",
         "desbloquea": [],
         "combate": ""
+      },
+      {
+        "id": "AN05",
+        "nodo": 8,
+        "nombre": "Juncal",
+        "descripcion": "Una pequeña aldea entre juncos, junto al lago.",
+        "objetivo": "",
+        "alInteractuar": "",
+        "desbloquea": [],
+        "combate": ""
       }
     ],
     "fijos": [
       {
-        "id": "A01",
+        "id": "AE01",
         "nombre": "Semijefe: Nessa, serpiente del Lago Hessa (nodo 7)",
         "nota": "Jefe misión secundaria a1",
         "enemigos": [
@@ -251,7 +264,7 @@ DB.misiones = [
         ]
       },
       {
-        "id": "A02",
+        "id": "AE02",
         "nombre": "Ancestro marchito",
         "nota": "Jefe misión A",
         "enemigos": [
@@ -285,8 +298,8 @@ DB.misiones = [
     "tipo": "secundaria",
     "disponibleEn": "A",
     "tipoSecundaria": "combate",
-    "idEncuentro": "A01",
-    "objeto": "",
+    "idEncuentro": "AE01",
+    "objeto": "Anillo del pescador",
     "descripcion": "El espíritu guardián del lago Hessa, la serpiente Nessa, se ha enfurecido debido a la corrupción del bosque. Debemos calmar su ira antes de que sea demasiado tarde.",
     "objetivo": "Enfréntate y derrota a Nessa, guardián del lago.",
     "limite": 12,
@@ -298,6 +311,31 @@ DB.misiones = [
     "encuentroFinal": "",
     "textoFinal": "",
     "combate": "",
+    "lugar": "AN02",
+    "xp": 5,
+    "nodos": [],
+    "fijos": []
+  },
+  {
+    "id": "A03",
+    "nombre": "El objeto escondido",
+    "tipo": "secundaria",
+    "disponibleEn": "A",
+    "tipoSecundaria": "objeto",
+    "idEncuentro": "",
+    "objeto": "Objeto preciado",
+    "descripcion": "Dicen que en Juncal se guarda un objeto muy preciado.",
+    "objetivo": "Encuentra el objeto en Juncal.",
+    "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "",
+    "textoFinal": "",
+    "combate": "",
+    "lugar": "AN05",
+    "xp": 4,
     "nodos": [],
     "fijos": []
   },
@@ -334,9 +372,10 @@ DB.misiones = [
     "desbloquea": "",
     "introduccion": "",
     "objetosIniciales": "",
-    "encuentroFinal": "B01",
+    "encuentroFinal": "BE01",
     "textoFinal": "El Gólem se deshace en mil fragmentos y el aura de la montaña se apaga.",
     "combate": "",
+    "lugar": "",
     "nodos": [
       {
         "id": "BN01",
@@ -358,12 +397,12 @@ DB.misiones = [
         "objetivo": "",
         "alInteractuar": "",
         "desbloquea": [],
-        "combate": "B01"
+        "combate": "BE01"
       }
     ],
     "fijos": [
       {
-        "id": "B01",
+        "id": "BE01",
         "nombre": "Jefe: Gólem de cristal",
         "nota": "Jefe misión B",
         "enemigos": [
@@ -380,7 +419,7 @@ DB.misiones = [
         ]
       },
       {
-        "id": "B02",
+        "id": "BE02",
         "nombre": "Fénix",
         "nota": "Jefe misión secundaria b1",
         "enemigos": [
@@ -404,7 +443,7 @@ DB.misiones = [
     "tipo": "secundaria",
     "disponibleEn": "B",
     "tipoSecundaria": "objeto",
-    "idEncuentro": "B01",
+    "idEncuentro": "BE01",
     "objeto": "Gema arcana",
     "descripcion": "En la ladera sur de la montaña maldita hay un gran lago conocido como el Lago Espejo. Hay rumores que dicen que alberga grandes tesoros… Pero es peligroso adentrarse en él.",
     "objetivo": "Investiga la mina abandonada.",
@@ -416,6 +455,7 @@ DB.misiones = [
     "encuentroFinal": "",
     "textoFinal": "",
     "combate": "",
+    "lugar": "",
     "nodos": [],
     "fijos": []
   },
@@ -425,7 +465,7 @@ DB.misiones = [
     "tipo": "secundaria",
     "disponibleEn": "B",
     "tipoSecundaria": "combate",
-    "idEncuentro": "B02",
+    "idEncuentro": "BE02",
     "objeto": "",
     "descripcion": "El fénix de la montaña maldita ha despertado. Solo los verdaderos héroes son capaces de enfrentarse a sus llamas y derrotarlo.",
     "objetivo": "Derrota al fénix de la montaña abandonada.",
@@ -438,6 +478,7 @@ DB.misiones = [
     "encuentroFinal": "",
     "textoFinal": "",
     "combate": "",
+    "lugar": "",
     "nodos": [],
     "fijos": []
   },
@@ -477,6 +518,7 @@ DB.misiones = [
     "encuentroFinal": "",
     "textoFinal": "",
     "combate": "",
+    "lugar": "",
     "nodos": [],
     "fijos": []
   }

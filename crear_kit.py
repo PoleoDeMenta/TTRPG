@@ -33,12 +33,12 @@ SCHEMAS={
      'Misión','Tipo','Disponible en','Tipo secundaria',
      'ID encuentro','Objeto','Descripción','Objetivo',
      'Disponible desde','Límite','Etapas','Al interactuar','Desbloquea',
-     'Introducción','Objetos iniciales','Encuentro final','Texto final','Combate'],
+     'Introducción','Objetos iniciales','Encuentro final','Texto final','Combate','Lugar','XP'],
     ['id','registro','idMision','nodo','nombreNodo',
      'nombre','tipo','disponibleEn','tipoSecundaria',
      'idEncuentro','objeto','descripcion','objetivo',
      'disponibleDesde','limite','etapas','alInteractuar','desbloquea',
-     'introduccion','objetosIniciales','encuentroFinal','textoFinal','combate']
+     'introduccion','objetosIniciales','encuentroFinal','textoFinal','combate','lugar','xp']
 ),
 'Encuentros de misión.csv':(
     'encuentros_mision',
@@ -144,7 +144,7 @@ def convert():
 
  # Build and validate every table before writing any output.
  types={}
- for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','phaseMod','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','disponibleDesde','nodo','extra0','extra1','extra2','extra3','cantidad','n','nMin','nMax','rango2Desde','rango3Desde','rango4Desde']:
+ for k in ['lvl','hp','atq','def','mag','res','dA','dD','dM','dR','phaseMod','cd','alc','rango','ps','max','xpRango','alcance','encuentro','limite','disponibleDesde','nodo','extra0','extra1','extra2','extra3','cantidad','n','nMin','nMax','xp','rango2Desde','rango3Desde','rango4Desde']:
   types[k]='num'
 
  types.update({'dax':'str','ddx':'str','charged':'bool','familias':'json','value':'json'})
@@ -450,6 +450,17 @@ def convert():
    grupo=encuentros_por_clave.get((m.get('id'),eid))
    if not grupo or not grupo['enemigos']:
     raise ValueError(f"{origen}: no hay enemigos para el encuentro '{eid}' en Encuentros de misión.csv.")
+
+ # El lugar de una secundaria es un nodo de alguna de sus principales.
+ for m in misiones:
+  lugar=str(m.get('lugar') or '').strip()
+  if not lugar: continue
+  if str(m.get('tipo') or '').strip().lower()!='secundaria':
+   raise ValueError(f"Misión {m.get('id')}: Lugar solo se usa en secundarias.")
+  for mid in str(m.get('disponibleEn') or '').split(';'):
+   principal=misiones_por_id.get(mid.strip())
+   if not principal or not any(n['id']==lugar for n in principal['nodos']):
+    raise ValueError(f"Misión {m.get('id')}: el Lugar '{lugar}' no es un nodo de la misión {mid.strip()}.")
 
  # Comprobar que los encuentros de las secundarias existen
  # dentro de alguna de sus misiones principales disponibles.

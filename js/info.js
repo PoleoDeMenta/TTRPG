@@ -232,12 +232,52 @@ JRPG.info = (function () {
         }
       }
 
+      h += renderSecundariasDelLugar(n);
+
       h += '</div></div>';
     });
 
     h += '</div>';
 
     return h;
+  }
+
+  // Secundarias ya descubiertas que se resuelven en este nodo.
+  function renderSecundariasDelLugar(n) {
+    return secundariasDisponibles().filter(function (s) {
+      return s.lugar === n.id && estaDescubierta(s.id);
+    }).map(function (s) {
+      var h = '<span class="small"><b>Misión:</b> ' + ui.esc(s.nombre) + '</span>';
+
+      if (estaCompletada(s.id)) {
+        h += '<span class="chip">Completada</span>';
+      } else if (estaNoCompletada(s.id)) {
+        h += '<span class="chip warnchip">No completada</span>';
+      } else if (!puedeRealizarse(s)) {
+        h += '<span class="muted small">Todavía no está disponible.</span>';
+      } else if (!esJugador()) {
+        var combate = s.tipoSecundaria === 'combate';
+        h += '<div class="acts"><button class="btn gold" data-info-action="' +
+          (combate ? 'iniciar-combate' : 'obtener-objeto') +
+          '" data-id="' + ui.esc(s.id) + '">' +
+          (combate ? 'Iniciar combate' : 'Interactuar') + '</button></div>';
+      }
+
+      return h;
+    }).join('');
+  }
+
+  // Suma la XP fija de la misión a los héroes en pie.
+  function darXpMision(xp) {
+    if (!xp || !JRPG.heroes) return;
+
+    JRPG.heroes.list().forEach(function (h) {
+      if (h.hp <= 0) return;
+      h.xp = (Number(h.xp) || 0) + Number(xp);
+      JRPG.heroes.saveRemote(h);
+    });
+
+    JRPG.heroes.save();
   }
 
   function puedeInteractuar(n) {
@@ -472,13 +512,22 @@ JRPG.info = (function () {
           ui.esc(lugares.join(', ')) + '.</span>';
       }
 
+      var sitio = (missionActual().nodos || []).filter(function (n) {
+        return n.id === m.lugar;
+      })[0];
+
+      if (descubierta && sitio && !completada && !noCompletada) {
+        h += '<span class="muted small">Se realiza en: ' +
+          ui.esc(sitio.nombre) + '.</span>';
+      }
+
       h += '</div>';
 
       if (!descubierta && !esJugador() && !noCompletada && !lugares.length) {
         h += '<div class="acts"><button class="btn gold" ' +
           'data-info-action="descubrir" data-id="' +
           ui.esc(m.id) + '">Descubrir misión</button></div>';
-      } else if (descubierta && puede && !esJugador()) {
+      } else if (descubierta && puede && !esJugador() && !sitio) {
         if (m.tipoSecundaria === 'combate') {
           h += '<div class="acts"><button class="btn gold" ' +
             'data-info-action="iniciar-combate" data-id="' +
@@ -747,19 +796,20 @@ JRPG.info = (function () {
 
     var previous = JSON.parse(JSON.stringify(missionState));
     guardarLista('completedSideMissions', id);
-    if (m.objeto) {
-      crearAviso(
-        m.tipoSecundaria === 'combate' ? '¡Habéis vencido!' : 'Objeto conseguido',
-        'Recompensa: ' + m.objeto
-      );
-    } else {
-      crearAviso('Misión secundaria completada', m.nombre);
-    }
+    var premio = [m.objeto, m.xp ? m.xp + ' XP' : ''].filter(Boolean);
+    crearAviso(
+      m.tipoSecundaria === 'combate' ? '¡Habéis vencido!' : '¡Objeto conseguido!',
+      premio.length
+        ? 'Recompensa de misión: ' + premio.join(' · ')
+        : 'Misión «' + m.nombre + '» completada.'
+    );
     saving = true;
     renderMission();
 
     try {
       await saveState();
+      darXpMision(m.xp);
+      renderMission();
       mostrarAviso();
     } catch (error) {
       missionState = previous;
