@@ -20,7 +20,7 @@
   <div id="app-ui">
   <nav class="tabs" id="tabs" aria-label="Secciones">
     <button class="tab" data-nav="heroes" aria-pressed="true">Héroes</button>
-    <button class="tab" data-nav="generador" aria-pressed="false">Generador</button>
+    <button class="tab" data-nav="generador" aria-pressed="false">Encuentros</button>
     <button class="tab" data-nav="batalla" aria-pressed="false">Batalla <span id="badge" class="badge-t"></span></button>
     <button class="tab" data-nav="informacion" aria-pressed="false">Información</button>  </nav>
 
@@ -30,7 +30,6 @@
     <div class="cols">
       <div class="col">
         <section class="card" id="clase" aria-label="Clase y atributos"></section>
-        <section class="card" id="estados" aria-label="Estados"></section>
       </div>
       <div class="col">
         <section class="card" id="habilidades" aria-label="Habilidades"></section>
@@ -38,13 +37,13 @@
       </div>
     </div>
     <div class="foot">
-      <span>Los estados Prisa y Freno cambian la fase solos; el resto de estados son una nota.</span>
+      <span>Rondas, estados, recargas y dados se llevan en mesa.</span>
       <button class="btn ghost" id="reset" data-act="reset">Restaurar héroes de ejemplo</button>
     </div>
   </main>
 
   <main class="view" id="vista-generador" hidden>
-    <section class="card" id="gen" aria-label="Generador de encuentros"></section>
+    <section class="card" id="gen" aria-label="Tabla de encuentros"></section>
   </main>
 
   <main class="view" id="vista-batalla" hidden>
