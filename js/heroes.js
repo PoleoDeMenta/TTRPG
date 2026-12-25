@@ -16,9 +16,6 @@
   var remotePlayers=[];
   var channel=null;
   var nameTimer=null;
-  var actionNotice='';
-  var remoteActions = [];
-  var actionChannel = null;
   var onSetupStatus = null;
   var combatModifiers = {
     J1: [],
@@ -273,8 +270,9 @@
     h.hp=Number(data.hp)||0;
     h.equip=Object.assign(h.equip,data.equip||{});
     h.skills=Array.isArray(data.skills)?data.skills.slice(0,4):h.skills;
-    h.cd=Array.isArray(data.cd)?data.cd.slice(0,4):h.cd;
-    h.states=Array.isArray(data.states)?data.states:[];
+    // Recargas y estados se llevan en mesa.
+    h.cd=[0,0,0,0];
+    h.states=[];
     while(h.skills.length<4) h.skills.push(null);
     while(h.cd.length<4) h.cd.push(0);
     return h;
@@ -393,19 +391,14 @@
           .eq('game_id',SESSION.gameId),
         supabase.from('jrpg_players')
           .select('id, display_name, role')
-          .eq('game_id',SESSION.gameId),
-        supabase.from('jrpg_actions')
-          .select('hero_key, skill_id, status')
           .eq('game_id',SESSION.gameId)
       ]);
 
       if(results[0].error) throw results[0].error;
       if(results[1].error) throw results[1].error;
-      if(results[2].error) throw results[2].error;
 
       remoteRows=results[0].data||[];
       remotePlayers=results[1].data||[];
-      remoteActions=results[2].data||[];
 
       remoteRows.forEach(function(row){
         var index=parseInt(String(row.hero_key).replace('J',''),10)-1;
@@ -446,11 +439,6 @@
       channel=null;
     }
 
-    if(actionChannel){
-      supabase.removeChannel(actionChannel);
-      actionChannel=null;
-    }
-
     loadRemote();
     loadCombatModifiers();
 
@@ -484,26 +472,12 @@
         console.log('Realtime héroes:',status,error||'');
       });
 
-    actionChannel=supabase
-      .channel('jrpg-hero-actions-'+session.gameId)
-      .on('postgres_changes',{
-        event:'*',
-        schema:'public',
-        table:'jrpg_actions',
-        filter:'game_id=eq.'+session.gameId
-      },function(){
-        loadRemote();
-      })
-      .subscribe(function(status,error){
-        console.log('Realtime acciones héroes:',status,error||'');
-      });
   }
 
   function renderEmptyAccess(){
     $('heroes').innerHTML='';
     $('general').innerHTML='<div class="sub"><h2>Esperando héroes</h2><p class="muted">Todavía no tienes ningún héroe reservado. Cuando reserves uno aparecerá aquí.</p></div>';
     $('clase').innerHTML='';
-    $('estados').innerHTML='';
     $('habilidades').innerHTML='';
     $('equipo').innerHTML='';
     $('sheet').hidden=true;
@@ -670,52 +644,21 @@
       '<div class="legend"><span><i class="up"></i>Valor incrementado</span><span><i class="down"></i>Valor disminuido</span></div>';
   }
 
-  function renderEstados(){
-    var h=hero(), full=h.states.length>=MAXST;
-    var list=h.states.length?h.states.map(function(s,i){
-      var d=stDef(s.id);
-      if(!d) return '';
-      return '<div class="state"><div class="body"><div class="t">'+esc(d.name)+'</div><div class="muted small">'+esc(d.note)+'</div></div>'+
-        '<div class="stepper"><button class="btn dark" data-act="stR" data-a="'+i+'" data-b="-1" aria-label="Una ronda menos de '+esc(d.name)+'">−</button>'+
-        '<div class="val"><span class="label">Rondas</span><b>'+s.r+'</b></div>'+
-        '<button class="btn dark" data-act="stR" data-a="'+i+'" data-b="1" aria-label="Una ronda más de '+esc(d.name)+'">+</button>'+
-        '<button class="btn dark" data-act="stDel" data-a="'+i+'" aria-label="Quitar '+esc(d.name)+'">✕</button></div></div>';
-    }).join(''):'<div class="muted">Sin estados activos.</div>';
-
-    $('estados').innerHTML=
-      '<div class="row"><h2>Estados <span class="muted small">'+h.states.length+'/'+MAXST+'</span></h2>'+
-      '<button class="btn" data-act="pickState"'+(full?' disabled':'')+'>Añadir estado</button></div>'+list;
-  }
-
   function renderHabilidades(){
     var h=hero(), c=cls(h.classId);
-    var heroKey='J'+(S.heroes.indexOf(h)+1);
 
     $('habilidades').innerHTML='<h2>Habilidades equipadas</h2>'+
-      (actionNotice?'<p class="muted">'+esc(actionNotice)+'</p>':'')+
       (!c?'<p class="muted">Elige primero una clase para aprender habilidades.</p>':'')+
       h.skills.map(function(id,i){
-        var s=skill(id), left=(h.cd&&h.cd[i])||0;
-        var charging=remoteActions.some(function(a){
-          return a.hero_key===heroKey&&
-            a.skill_id===id&&
-            a.status==='charging';
-        });
-
-        var action='';
-        if(s&&SESSION&&!isDirector()){
-          action='<button class="btn gold" data-act="prepareSkill" data-a="'+i+'"'+(left||charging?' disabled':'')+'>Preparar acción</button>';
-        }else if(s&&!SESSION){
-          action='<button class="btn gold" data-act="useSkill" data-a="'+i+'">Usada</button>';
-        }
+        var s=skill(id);
 
         return '<div class="item"><div style="display:flex;gap:10px;flex:1 1 200px;min-width:0"><span class="badge">'+(i+1)+'</span>'+
           '<div class="body"><span class="t">'+(s?esc(s.name):'Ranura vacía')+'</span>'+
           '<span class="small" style="color:var(--gold)">'+(s?esc(skillMeta(s)):'Sin habilidad')+'</span>'+
           '<span class="muted">'+(s?esc(s.note):'Elige una habilidad de la base de datos.')+'</span>'+
-          (s?chipsHtml(skillChips(s),false)+(charging?'<div class="chips"><span class="chip cool">En carga</span></div>':(left?'<div class="chips"><span class="chip cool">En recarga · '+left+(left===1?' ronda':' rondas')+'</span></div>':'')):'')+
+          (s?chipsHtml(skillChips(s),false):'')+
           '</div></div>'+
-          '<div class="acts">'+action+
+          '<div class="acts">'+
           (c?'<button class="btn dark" data-act="pickSkill" data-a="'+i+'">Cambiar</button>'+
           (s?'<button class="btn dark" data-act="clrSkill" data-a="'+i+'">Quitar</button>':''):'')+'</div></div>';
       }).join('');
@@ -820,7 +763,6 @@
     renderHeroes();
     renderGeneral();
     renderClase();
-    renderEstados();
     renderHabilidades();
     renderEquipo();
     renderSheet();
@@ -828,52 +770,6 @@
     var rb=$('reset');
     if(rb) rb.textContent=resetArmed?'¿Seguro? Pulsa otra vez':'Restaurar héroes de ejemplo';
     save();
-  }
-
-  async function prepareSkill(slot){
-    var h=hero();
-    var id=h.skills[slot];
-    var s=skill(id);
-
-    if(!s||!SESSION||isDirector()) return;
-
-    if((h.cd[slot]||0)>0){
-      actionNotice='Esta habilidad todavía está en recarga.';
-      render();
-      return;
-    }
-
-    actionNotice='Enviando acción...';
-    render();
-
-    try{
-      var game=await supabase.from('jrpg_games')
-        .select('combat_round')
-        .eq('id',SESSION.gameId)
-        .single();
-
-      if(game.error) throw game.error;
-
-      var result=await supabase.rpc('jrpg_save_action',{
-        p_game_id:SESSION.gameId,
-        p_hero_key:'J'+(S.heroes.indexOf(h)+1),
-        p_round:game.data.combat_round,
-        p_action_type:s.charged?'charged':'skill',
-        p_skill_id:id,
-        p_target:''
-      });
-
-      if(result.error) throw result.error;
-
-      actionNotice=s.charged
-        ?'Habilidad cargada preparada. Esperando al director.'
-        :'Acción preparada. Esperando al director.';
-    }catch(error){
-      console.error('Error preparando acción:',error);
-      actionNotice='No se pudo preparar la acción: '+(error.message||error);
-    }
-
-    render();
   }
 
   function act(a,x,y){
@@ -906,28 +802,11 @@
       case 'pickStart':
         picker={type:'start'};
         break;
-      case 'prepareSkill':
-        prepareSkill(+x);
-        return;
-      case 'useSkill':
-        if(h.skills[+x]){h.cd[+x]=skill(h.skills[+x]).cd;changed=true;}
-        break;
-      case 'cdMinus':
-        h.cd[+x]=Math.max(0,h.cd[+x]-1);
-        changed=true;
-        break;
-      case 'cdReset':
-        h.cd[+x]=0;
-        changed=true;
-        break;
       case 'pickSkill':
         picker={type:'skill',slot:+x};
         break;
       case 'pickEquip':
         picker={type:'equip',slot:x};
-        break;
-      case 'pickState':
-        if(h.states.length<MAXST) picker={type:'state'};
         break;
       case 'clrSkill':
         h.skills[+x]=null;
@@ -936,18 +815,6 @@
         break;
       case 'clrEquip':
         h.equip[x]=null;
-        changed=true;
-        break;
-      case 'stR':
-        var st=h.states[+x];
-        if(st){
-          st.r+=(+y);
-          if(st.r<1) h.states.splice(+x,1);
-          changed=true;
-        }
-        break;
-      case 'stDel':
-        h.states.splice(+x,1);
         changed=true;
         break;
       case 'close':
