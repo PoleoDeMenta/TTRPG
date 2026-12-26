@@ -10,7 +10,7 @@ Todo se edita en `CSV/`. No toques `datos/` ni `SALIDA/` a mano.
 | Semijefe o jefe | `Familias` → `Jefes` → `Ataques jefes` → `Encuentros de misión` |
 | Lugar de una misión | `Misiones` (fila `nodo`) |
 | Combate en un lugar | `Encuentros de misión` → `Misiones` (columna `Combate` del nodo) |
-| Misión principal | `Misiones` → `Encuentros de misión` → filas `nodo` → `Mapas` |
+| Misión principal | `Misiones` → `Encuentros de misión` → filas `nodo` |
 | Secundaria | `Misiones` → (`Encuentros de misión` si es de combate) → `Desbloquea` en un nodo |
 
 ## 2. Nombres que deben coincidir
@@ -20,7 +20,7 @@ Se escriben **exactamente igual** (tildes y mayúsculas incluidas).
 | Dato | Se define en | Se usa en |
 |---|---|---|
 | Familia | `Familias` · Familia | `Enemigos`, `Jefes`, `Ataques…`, `Encuentros de misión`, `Terrenos` |
-| ID de misión | `Misiones` · ID (filas `mision`) | `ID misión` de nodos, encuentros y mapas; `Disponible en` |
+| ID de misión | `Misiones` · ID (filas `mision`) | `ID misión` de nodos y encuentros; `Disponible en` |
 | ID de encuentro | `Encuentros de misión` · ID encuentro | `Combate` del nodo, `Encuentro final`, `ID encuentro` de la secundaria |
 | ID de secundaria | `Misiones` · ID | `Desbloquea` del nodo |
 

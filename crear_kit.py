@@ -1,6 +1,5 @@
 import json,csv,os,re,shutil,sys
 from pathlib import Path
-from urllib.parse import quote
 
 ROOT=Path(__file__).resolve().parent
 CSV=ROOT/'CSV'; OUT=ROOT/'SALIDA'; BACK=ROOT/'COPIAS_SEGURIDAD'
@@ -47,11 +46,6 @@ SCHEMAS={
      'Rango 2 desde','Rango 3 desde','Rango 4 desde'],
     ['mision','id','nombre','nota','familia','rango','n',
      'rango2Desde','rango3Desde','rango4Desde']
-),
-'Mapas.csv':(
-    'mapas',
-    ['ID misión','Nombre del mapa','Archivo'],
-    ['mision','nombre','archivo']
 )}
 
 def val(v):
@@ -479,45 +473,6 @@ def convert():
       f"en ninguna de sus misiones principales disponibles ({', '.join(disponibles)})."
      )
 
- # Mapas asociados a cada misión.
- mapas_rows=rows('Mapas.csv','mapas',SCHEMAS['Mapas.csv'][2],types)
- mapas_misiones={}
-
- base_mapas='https://dhzodmmfwrmnpgknrjxr.supabase.co/storage/v1/object/public/mapas/'
-
- for num, mapa in enumerate(mapas_rows,2):
-  mid=str(mapa.get('mision') or '').strip()
-  nombre=str(mapa.get('nombre') or '').strip()
-  archivo=str(mapa.get('archivo') or '').strip()
-
-  if mid not in misiones_por_id:
-   raise ValueError(
-    f"Mapas.csv, fila {num}: no existe la misión '{mid}'."
-   )
-
-  if not nombre:
-   raise ValueError(f"Mapas.csv, fila {num}: falta el nombre del mapa.")
-
-  if not archivo:
-   raise ValueError(f"Mapas.csv, fila {num}: falta el archivo de imagen.")
-
-  if Path(archivo).name != archivo or archivo in ('.','..'):
-   raise ValueError(
-    f"Mapas.csv, fila {num}: indica solo el nombre del archivo, sin carpetas."
-   )
-
-  extension=Path(archivo).suffix.lower()
-
-  if extension not in ('.jpg','.jpeg','.png','.webp'):
-   raise ValueError(
-    f"Mapas.csv, fila {num}: formato no válido. Usa JPG, PNG o WEBP."
-   )
-
-  mapas_misiones.setdefault(mid,[]).append({
-   'nombre':nombre,
-   'url':base_mapas+quote(archivo)
-  })
-
  # Basic integrity checks
  for label,arr in [('Clases',classes),('Habilidades',skills),('Equipamiento',items),('Familias',families),('Terrenos',terrenos),('Misiones',misiones)]:
   ids=[x.get('id') for x in arr if x.get('id')]
@@ -579,7 +534,6 @@ def convert():
  emit('estados.js',{'states':states})
  emit('bestiario.js',{'familias':families,'enemigos':enemies,'mazos':mazos})
  emit('mundo.js',{'config':config,'terrenos':terrenos,'misiones':misiones})
- emit('mapas.js',{'mapasMisiones':mapas_misiones})
  print('Conversión correcta. Archivos generados en SALIDA.')
 
 if __name__=='__main__':
