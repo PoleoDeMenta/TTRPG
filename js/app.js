@@ -1,20 +1,15 @@
-
-// Navegación, inicio de sesión y gestión de partidas.
+// Menú de inicio, creación de partida y navegación. Un solo dispositivo, sin conexión a servidores.
 window.JRPG = window.JRPG || {};
 
 JRPG.app = (function () {
-  var ui = JRPG.ui;
-  var KEY = 'jrpg-tab-v1';
-  var SESSION = 'jrpg-session-v1';
+  var ui = JRPG.ui, H = JRPG.heroes;
+  var TAB = 'jrpg-tab-v1';
+  var META = 'jrpg-partida-v1';
+  // Todo lo que forma una partida guardada.
+  var CLAVES = [META, 'panel-heroes-v4', 'jrpg-mision-v1', 'jrpg-gen-v1',
+    'jrpg-combate-v1', 'jrpg-bestiario-descubierto-v1', 'jrpg-aviso-v1', TAB];
   var VISTAS = ['heroes', 'generador', 'batalla', 'informacion'];
-  var busy = false;
-  var heroesComplete = false;
-  var heroesConfigured = false;
-  var preparing = false;
-  var adventureStarted = false;
-
-  var cur = JRPG.store.get(KEY);
-  if (VISTAS.indexOf(cur) < 0) cur = 'heroes';
+  var borrador = null; // partida que se está preparando
 
   function badge() {
     var b = ui.$('badge');
@@ -23,13 +18,7 @@ JRPG.app = (function () {
 
   function go(v) {
     if (VISTAS.indexOf(v) < 0) v = 'heroes';
-
-    if (preparing && !adventureStarted && v !== 'heroes') {
-      v = 'heroes';
-    }
-
-    cur = v;
-    JRPG.store.set(KEY, v);
+    JRPG.store.set(TAB, v);
 
     VISTAS.forEach(function (n) {
       ui.$('vista-' + n).hidden = n !== v;
@@ -48,119 +37,143 @@ JRPG.app = (function () {
     window.scrollTo(0, 0);
   }
 
-  function updateNavigation() {
-    var session = JRPG.store.get(SESSION);
-
-    document.querySelectorAll('[data-nav]').forEach(function (b) {
-      var view = b.getAttribute('data-nav');
-
-      if (preparing && !adventureStarted) {
-        b.hidden = view !== 'heroes';
-        return;
-      }
-
-      b.hidden = session.role !== 'director' &&
-        view !== 'heroes' && view !== 'informacion';
-    });
+  // ---- Pantallas previas al juego ----
+  function pantalla(html, ancha) {
+    var w = ui.$('welcome');
+    ui.$('app-ui').hidden = true;
+    ui.$('menu').hidden = true;
+    w.hidden = false;
+    w.className = 'card welcome' + (ancha ? ' wide' : '');
+    w.innerHTML = html;
+    window.scrollTo(0, 0);
   }
 
-  function createSetupBar() {
-    var view = ui.$('vista-heroes');
-    if (!view) return null;
-
-    var bar = document.getElementById('hero-setup-status');
-
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'hero-setup-status';
-      bar.className = 'sub';
-      view.insertBefore(bar, view.firstChild);
-    }
-
-    return bar;
-  }
-
-  function updateHeroesSetup(complete) {
-    heroesConfigured = !!complete;
-
-    var bar = createSetupBar();
-    if (!bar || adventureStarted) return;
-
-    bar.innerHTML =
-      '<div class="label">PREPARACIÓN DE PARTIDA</div>' +
-      '<h2>Configuración de héroes</h2>' +
-      '<p class="muted">' +
-        (heroesConfigured
-          ? 'Los cuatro héroes tienen nombre y clase inicial. Ya podéis comenzar la aventura.'
-          : 'Cada jugador debe asignar un nombre y una clase inicial a sus héroes.') +
-      '</p>' +
-      '<button class="btn gold" data-start="begin-adventure"' +
-        (heroesConfigured ? '' : ' disabled') + '>' +
-        (heroesConfigured ? 'Comenzar aventura' : 'Esperando a que se configuren los 4 héroes') +
-      '</button>';
-  }
-
-  function startPreparation(session) {
-    preparing = true;
-    adventureStarted = false;
-    heroesConfigured = false;
-
+  function entrar(vista) {
     ui.$('welcome').hidden = true;
     ui.$('app-ui').hidden = false;
-
-    updateNavigation();
-
-    JRPG.heroes.mount(session, updateHeroesSetup);
-    JRPG.bestiario.mount(session);
-    JRPG.combate.mount(session);
-    JRPG.info.mount(session);
-
-    createSetupBar();
-    updateHeroesSetup(false);
-    go('heroes');
+    ui.$('menu').hidden = false;
+    go(vista);
   }
 
-  function startAdventure() {
-    if (!heroesConfigured || adventureStarted) return;
-
-    adventureStarted = true;
-    preparing = false;
-
-    var bar = document.getElementById('hero-setup-status');
-    if (bar) bar.remove();
-
-    updateNavigation();
-    go('informacion');
+  function hayPartida() {
+    return !!JRPG.store.get(META);
   }
 
-  // Presentación de la misión antes de configurar los héroes.
-  async function showApp() {
-    var session = JRPG.store.get(SESSION);
-    if (!session || busy) return;
+  function cabecera(etiqueta, titulo, texto) {
+    return '<div class="welcome-brand"><div class="label">' + etiqueta + '</div>' +
+      '<h1>' + titulo + '</h1>' +
+      (texto ? '<p class="muted">' + texto + '</p>' : '') + '</div>';
+  }
 
-    busy = true;
-    var id = null;
+  function resumenPartida() {
+    if (!hayPartida()) return 'No hay ninguna partida guardada en este dispositivo.';
+    var mision = JRPG.store.get('jrpg-mision-v1') || {};
+    var gen = JRPG.store.get('jrpg-gen-v1') || {};
+    return ui.esc(JRPG.misiones.get(mision.activeMissionId).nombre) +
+      ' · casilla ' + (gen.casilla || 1) + '<br>' +
+      H.list().map(function (h) {
+        var c = H.cls(h.classId);
+        return ui.esc(h.name) + (c ? ' (' + ui.esc(c.name) + ')' : '');
+      }).join(', ');
+  }
 
-    try {
-      var result = await JRPG.supabase.from('jrpg_games')
-        .select('mission_state').eq('id', session.gameId).single();
-      if (result.error) throw result.error;
-      id = (result.data.mission_state || {}).activeMissionId;
-    } catch (error) {
-      console.error('No se ha podido leer la misión:', error.message || error);
-    } finally {
-      busy = false;
+  function inicio() {
+    var hay = hayPartida();
+    pantalla(
+      cabecera('AYUDA DE MESA', 'JRPG · Aventura', '') +
+      '<button class="welcome-choice" data-start="resume"' + (hay ? '' : ' disabled') + '>' +
+        '<b>Reanudar partida</b><span class="muted small">' + resumenPartida() + '</span></button>' +
+      '<button class="welcome-choice" data-start="new">' +
+        '<b>Nueva partida</b><span class="muted small">Elegir misión y crear el grupo.</span></button>' +
+      '<div class="sub"><div class="label">Copia de seguridad</div>' +
+        '<p class="muted small">La partida se guarda sola en este dispositivo. ' +
+        'La copia sirve para recuperarla si se borran los datos del navegador o para pasarla a otro.</p>' +
+        '<div class="acts">' +
+          '<button class="btn" data-start="export"' + (hay ? '' : ' disabled') + '>Guardar copia</button>' +
+          '<button class="btn" data-start="import">Cargar copia</button>' +
+        '</div>' +
+        '<input type="file" id="copia" accept=".json,application/json" hidden>' +
+      '</div>'
+    );
+  }
+
+  function elegirMision() {
+    var misiones = JRPG.misiones.lista().filter(function (m) {
+      return m.tipo === 'principal';
+    });
+
+    pantalla(
+      cabecera('NUEVA PARTIDA · 1 de 2', 'Elige misión',
+        hayPartida() ? 'Al comenzar la aventura se sustituirá la partida guardada.' : '') +
+      misiones.map(function (m) {
+        return '<button class="welcome-choice" data-start="mission" data-id="' + ui.esc(m.id) + '">' +
+          '<b>' + ui.esc(m.nombre) + '</b>' +
+          (m.descripcion ? '<span class="muted small">' + ui.esc(m.descripcion) + '</span>' : '') +
+          '<span class="small">' + (m.limite ? 'Límite: casilla ' + m.limite : 'Sin límite definido') + '</span>' +
+          '</button>';
+      }).join('') +
+      '<div class="acts"><button class="btn" data-start="home">Volver</button></div>'
+    );
+  }
+
+  function clasesIniciales() {
+    return DB.classes.filter(function (c) { return c.lvl === 1; });
+  }
+
+  function fichaClase(id) {
+    var c = H.cls(id);
+    function tile(k, v, s) {
+      return '<div class="tile"><span class="k">' + k + '</span><span class="v">' + v +
+        '</span><span class="s">' + s + '</span></div>';
     }
-
-    if (!id) {
-      startPreparation(session);
-      return;
-    }
-
-    showIntro(JRPG.misiones.get(id));
+    return '<div class="grid4">' +
+        tile('ATQ', c.atq, c.dA + ' dados') + tile('DEF', c.def, c.dD + ' dados') +
+        tile('MAG', c.mag, c.dM + ' dados') + tile('RES', c.res, c.dR + ' dados') +
+      '</div>' +
+      '<div class="chips">' +
+        '<span class="chip">PS ' + c.hp + '</span>' +
+        '<span class="chip">Fase: ' + H.PHASES[c.phase - 1] + '</span>' +
+        '<span class="chip">Movimiento ' + H.MOVE[c.phase - 1] + '</span>' +
+      '</div>' +
+      '<div class="small">' + H.passiveHtml(c.passive) + '</div>';
   }
 
-  function showIntro(m) {
+  function prepararGrupo() {
+    var clases = clasesIniciales();
+
+    pantalla(
+      cabecera('NUEVA PARTIDA · 2 de 2', 'Héroes y jugadores',
+        ui.esc(JRPG.misiones.get(borrador.mision).nombre)) +
+      '<div class="setup-heroes">' +
+      borrador.heroes.map(function (h, i) {
+        return '<div class="sub setup-hero">' +
+          '<div class="label">Héroe ' + (i + 1) + '</div>' +
+          '<div class="field"><label class="label" for="n' + i + '">Nombre del héroe</label>' +
+            '<input id="n' + i + '" data-hero="' + i + '" data-field="name" maxlength="20" autocomplete="off" ' +
+            'placeholder="Héroe ' + (i + 1) + '" value="' + ui.esc(h.name) + '"></div>' +
+          '<div class="field"><label class="label" for="p' + i + '">Jugador</label>' +
+            '<input id="p' + i + '" data-hero="' + i + '" data-field="player" maxlength="30" autocomplete="off" ' +
+            'placeholder="¿Quién lo controla?" value="' + ui.esc(h.player) + '"></div>' +
+          '<div class="field"><label class="label" for="c' + i + '">Clase inicial</label>' +
+            '<select id="c' + i + '" data-hero="' + i + '" data-field="classId">' +
+            clases.map(function (c) {
+              return '<option value="' + c.id + '"' + (c.id === h.classId ? ' selected' : '') + '>' +
+                ui.esc(c.name) + '</option>';
+            }).join('') +
+          '</select></div>' +
+          '<div class="sub" id="ficha' + i + '">' + fichaClase(h.classId) + '</div>' +
+        '</div>';
+      }).join('') +
+      '</div>' +
+      '<div class="acts"><button class="btn" data-start="new">Volver</button>' +
+      '<button class="btn gold" data-start="intro">Continuar</button></div>',
+      true
+    );
+  }
+
+  function mostrarIntro() {
+    var m = JRPG.misiones.get(borrador.mision);
+
     function bloque(titulo, texto) {
       return texto
         ? '<div class="sub"><div class="label">' + titulo + '</div>' +
@@ -168,9 +181,8 @@ JRPG.app = (function () {
         : '';
     }
 
-    ui.$('welcome').innerHTML =
-      '<div class="welcome-brand"><div class="label">VUESTRA AVENTURA</div>' +
-      '<h1>' + ui.esc(m.nombre) + '</h1></div>' +
+    pantalla(
+      cabecera('VUESTRA AVENTURA', ui.esc(m.nombre), '') +
       bloque('Historia', m.introduccion || m.descripcion) +
       bloque('Objetivo', m.objetivo) +
       (m.objetosIniciales
@@ -178,262 +190,87 @@ JRPG.app = (function () {
           ui.equipo(m.objetosIniciales) + '</div>'
         : '') +
       bloque('Límite del reloj', m.limite ? 'Casilla ' + m.limite : '') +
-      '<div class="acts"><button class="btn gold" data-start="intro-ok">' +
-      'Preparar los héroes</button></div>';
-
-    window.scrollTo(0, 0);
-  }
-
-  function leaveGame() {
-    JRPG.store.set(SESSION, null);
-    JRPG.store.set('jrpg-bestiario-descubierto-v1', {});
-    window.location.reload();
-  }
-
-  function welcomeHome() {
-    var session = JRPG.store.get(SESSION);
-
-    ui.$('app-ui').hidden = true;
-    ui.$('welcome').hidden = false;
-
-    if (session && session.gameId) {
-      renderLobby(session);
-      return;
-    }
-
-    ui.$('welcome').innerHTML =
-      '<div class="welcome-brand">' +
-        '<div class="label">AYUDA DE MESA</div>' +
-        '<h1>JRPG · Aventura</h1>' +
-        '<p class="muted">Prepara tu grupo y comienza una aventura.</p>' +
-      '</div>' +
-      '<button class="welcome-choice" data-start="create-form">' +
-        '<b>Crear partida</b>' +
-        '<span class="muted small">Crear una partida nueva como director.</span>' +
-      '</button>' +
-      '<button class="welcome-choice" data-start="join-form">' +
-        '<b>Unirse a partida</b>' +
-        '<span class="muted small">Entrar en una partida mediante un código.</span>' +
-      '</button>';
-  }
-
-  function showForm(mode) {
-    var creating = mode === 'create';
-    var missionOptions = '';
-
-    if (creating) {
-      var missions = JRPG.misiones.lista().filter(function (m) {
-        return m.tipo === 'principal';
-      });
-
-      missions.forEach(function (m, i) {
-        missionOptions +=
-          '<option value="' + ui.esc(m.id) + '"' +
-          (i === 0 ? ' selected' : '') + '>' +
-          ui.esc(m.nombre) +
-          '</option>';
-      });
-    }
-
-    ui.$('welcome').innerHTML =
-      '<div class="welcome-brand">' +
-        '<div class="label">' + (creating ? 'NUEVA PARTIDA' : 'UNIRSE A UNA PARTIDA') + '</div>' +
-        '<h1>' + (creating ? 'Crear partida' : 'Entrar en partida') + '</h1>' +
-        '<p class="muted">' +
-          (creating ? 'Serás el director de la aventura.' : 'Introduce el código que te ha facilitado el director.') +
-        '</p>' +
-      '</div>' +
-
-      (creating ? '' :
-        '<div class="field">' +
-          '<label class="label" for="game-code">Código de partida</label>' +
-          '<input id="game-code" maxlength="8" autocomplete="off" placeholder="Ej. BADB4D4D" style="text-transform:uppercase">' +
-        '</div>'
-      ) +
-
-      '<div class="field">' +
-        '<label class="label" for="player-name">Tu nombre</label>' +
-        '<input id="player-name" maxlength="30" autocomplete="off" placeholder="¿Quién eres?">' +
-      '</div>' +
-
-      (creating ?
-        '<div class="field">' +
-          '<label class="label" for="initial-mission">Misión principal</label>' +
-          '<select id="initial-mission">' +
-            missionOptions +
-          '</select>' +
-        '</div>'
-        : ''
-      ) +
-
-      '<div id="auth-error" class="muted small" style="color:var(--danger);margin-top:10px"></div>' +
-
-      '<div class="acts">' +
-        '<button class="btn" data-start="home">Volver</button>' +
-        '<button class="btn gold" data-start="' + (creating ? 'create' : 'join') + '">' +
-          (creating ? 'Crear partida' : 'Unirse') +
-        '</button>' +
-      '</div>';
-  }
-
-  function updateEnterButton(complete) {
-    heroesComplete = complete;
-
-    var button = ui.$('welcome').querySelector('[data-start="enter"]');
-    if (!button) return;
-
-    button.disabled = !complete;
-    button.textContent = complete
-      ? 'Configurar héroes'
-      : 'Esperando a que se seleccionen los 4 héroes';
-  }
-
-  function renderLobby(session) {
-    heroesComplete = false;
-
-    ui.$('welcome').innerHTML =
-      '<div class="welcome-brand">' +
-        '<div class="label">PARTIDA CONECTADA</div>' +
-        '<h1>' + ui.esc(session.displayName) + '</h1>' +
-        '<p class="muted">' +
-          (session.role === 'director'
-            ? 'Eres el director de esta aventura.'
-            : 'Te has unido como jugador.') +
-        '</p>' +
-      '</div>' +
-      '<div class="sub">' +
-        '<div class="label">Código de partida</div>' +
-        '<h2 style="text-align:center;letter-spacing:4px">' +
-          ui.esc(session.code) +
-        '</h2>' +
-        '<p class="muted small" style="text-align:center">' +
-          'Comparte este código con los demás jugadores.' +
-        '</p>' +
-      '</div>' +
-      '<div id="selection-root"></div>' +
-      '<div class="acts">' +
-        '<button class="btn" data-start="leave">Salir de la partida</button>' +
-        '<button class="btn gold" data-start="enter" disabled>' +
-          'Esperando a que se seleccionen los 4 héroes' +
-        '</button>' +
-      '</div>';
-
-    JRPG.seleccion.mount(
-      session,
-      ui.$('selection-root'),
-      updateEnterButton
+      '<div class="acts"><button class="btn" data-start="group">Volver</button>' +
+      '<button class="btn gold" data-start="begin">Comenzar aventura</button></div>'
     );
   }
 
-  function showError(message) {
-    var el = ui.$('auth-error');
-    if (el) el.textContent = message;
+  function comenzar() {
+    H.nuevaPartida(borrador.heroes);
+    JRPG.combate.nuevaPartida();
+    JRPG.bestiario.nuevaPartida();
+    JRPG.info.nuevaPartida(borrador.mision);
+    JRPG.store.set(META, {creada: new Date().toISOString()});
+    borrador = null;
+    entrar('informacion');
   }
 
-  async function createGame() {
-    if (busy) return;
-
-    var name = ui.$('player-name').value.trim();
-    var missionId = ui.$('initial-mission').value;
-
-    if (!name) {
-      showError('Escribe tu nombre para continuar.');
-      return;
-    }
-
-    if (!missionId) {
-      showError('Selecciona una misión principal.');
-      return;
-    }
-
-    busy = true;
-    showError('Creando partida...');
-
-    try {
-      await JRPG.authReady;
-
-      var result = await JRPG.supabase.rpc('jrpg_create_game', {
-        p_display_name: name
-      });
-
-      if (result.error) throw result.error;
-
-      var row = Array.isArray(result.data) ? result.data[0] : result.data;
-
-      var session = {
-        gameId: row.game_id,
-        code: row.game_code,
-        playerId: row.player_id,
-        displayName: name,
-        role: 'director'
-      };
-
-      var missionResult = await JRPG.supabase.rpc('jrpg_set_mission_state', {
-        p_game_id: session.gameId,
-        p_mission_state: {
-          activeMissionId: missionId
-        }
-      });
-
-      if (missionResult.error) throw missionResult.error;
-
-      JRPG.store.set(SESSION, session);
-      renderLobby(session);
-
-    } catch (error) {
-      showError(error.message || 'No se ha podido crear la partida.');
-    } finally {
-      busy = false;
-    }
+  function reanudar() {
+    var vista = JRPG.store.get(TAB);
+    JRPG.info.load();
+    entrar(vista);
   }
 
-  async function joinGame() {
-    if (busy) return;
+  // ---- Copia de seguridad en archivo ----
+  function exportar() {
+    var datos = {};
+    CLAVES.forEach(function (k) { datos[k] = JRPG.store.get(k); });
 
-    var name = ui.$('player-name').value.trim();
-    var code = ui.$('game-code').value.trim().toUpperCase();
+    var url = URL.createObjectURL(new Blob(
+      [JSON.stringify({app: 'jrpg', version: 1, datos: datos})],
+      {type: 'application/json'}
+    ));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'partida-jrpg-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
 
-    if (!name || !code) {
-      showError('Introduce tu nombre y el código de partida.');
+  function importar(archivo) {
+    var lector = new FileReader();
+    lector.onload = function () {
+      var copia = null;
+      try { copia = JSON.parse(lector.result); } catch (e) {}
+
+      var heroes = copia && copia.datos && copia.datos['panel-heroes-v4'];
+      if (!copia || copia.app !== 'jrpg' || !heroes || !heroes.heroes || !copia.datos[META]) {
+        alert('Ese archivo no es una copia de partida válida.');
+        return;
+      }
+
+      if (hayPartida() && !window.confirm('Se sustituirá la partida guardada. ¿Continuar?')) return;
+
+      CLAVES.forEach(function (k) { JRPG.store.set(k, copia.datos[k]); });
+      window.location.reload();
+    };
+    lector.readAsText(archivo);
+  }
+
+  // ---- Eventos ----
+  function guardarCampo(e) {
+    var el = e.target;
+    if (!borrador || !el.getAttribute || !el.getAttribute('data-field')) return;
+    var i = +el.getAttribute('data-hero'), campo = el.getAttribute('data-field');
+    borrador.heroes[i][campo] = el.value;
+    if (campo === 'classId') ui.$('ficha' + i).innerHTML = fichaClase(el.value);
+  }
+
+  document.addEventListener('input', guardarCampo);
+
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'copia') {
+      if (e.target.files[0]) importar(e.target.files[0]);
+      e.target.value = '';
       return;
     }
-
-    busy = true;
-    showError('Conectando con la partida...');
-
-    try {
-      await JRPG.authReady;
-
-      var result = await JRPG.supabase.rpc('jrpg_join_game', {
-        p_code: code,
-        p_display_name: name
-      });
-
-      if (result.error) throw result.error;
-
-      var row = Array.isArray(result.data) ? result.data[0] : result.data;
-
-      var session = {
-        gameId: row.game_id,
-        code: row.game_code,
-        playerId: row.player_id,
-        displayName: name,
-        role: 'player'
-      };
-
-      JRPG.store.set(SESSION, session);
-      renderLobby(session);
-
-    } catch (error) {
-      showError(error.message || 'No se ha podido entrar en la partida.');
-    } finally {
-      busy = false;
-    }
-  }
+    guardarCampo(e);
+  });
 
   document.addEventListener('click', function (e) {
     var nav = e.target.closest('[data-nav]');
-
     if (nav) {
       go(nav.getAttribute('data-nav'));
       return;
@@ -444,18 +281,28 @@ JRPG.app = (function () {
 
     var action = s.getAttribute('data-start');
 
-    if (action === 'create-form') showForm('create');
-    else if (action === 'join-form') showForm('join');
-    else if (action === 'home') welcomeHome();
-    else if (action === 'leave') leaveGame();
-    else if (action === 'enter') showApp();
-    else if (action === 'intro-ok') startPreparation(JRPG.store.get(SESSION));
-    else if (action === 'begin-adventure') startAdventure();
-    else if (action === 'create') createGame();
-    else if (action === 'join') joinGame();
+    if (action === 'home') { borrador = null; inicio(); }
+    else if (action === 'resume') reanudar();
+    else if (action === 'new') elegirMision();
+    else if (action === 'mission') {
+      var clases = clasesIniciales();
+      var anteriores = borrador ? borrador.heroes : null;
+      borrador = {
+        mision: s.getAttribute('data-id'),
+        heroes: anteriores || [0, 1, 2, 3].map(function (i) {
+          return {name: '', player: '', classId: clases[i % clases.length].id};
+        })
+      };
+      prepararGrupo();
+    }
+    else if (action === 'group') prepararGrupo();
+    else if (action === 'intro') mostrarIntro();
+    else if (action === 'begin') comenzar();
+    else if (action === 'export') exportar();
+    else if (action === 'import') ui.$('copia').click();
   });
 
-  welcomeHome();
+  inicio();
 
   return {
     go: go,

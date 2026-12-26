@@ -4,18 +4,14 @@ window.JRPG = window.JRPG || {};
 
 JRPG.info = (function () {
   var ui = JRPG.ui;
-  var session = null;
-  var channel = null;
-  var missionState = {};
+  var KEY = 'jrpg-mision-v1';
+  var AVISO = 'jrpg-aviso-v1';
+  var missionState = JRPG.store.get(KEY) || {};
   var currentTab = 'mision';
   var currentMapIndex = 0;
   var currentMapMissionId = null;
   var saving = false;
   var saveQueue = Promise.resolve();
-
-  function esJugador() {
-    return session && session.role === 'player';
-  }
 
   function defaultMissionId() {
     var gen = JRPG.store.get('jrpg-gen-v1');
@@ -156,7 +152,7 @@ JRPG.info = (function () {
     var nodos = Array.isArray(m.nodos) ? m.nodos.slice() : [];
     var h = '';
 
-    if (!nodos.length || esJugador()) return '';
+    if (!nodos.length) return '';
 
     nodos.sort(function (a, b) {
       return Number(a.nodo) - Number(b.nodo);
@@ -221,14 +217,14 @@ JRPG.info = (function () {
           if (n.combate) {
             if (encuentroVencido(m, n.combate)) {
               h += '<span class="chip">Combate vencido</span>';
-            } else if (!esJugador()) {
+            } else {
               h += esFinal ? botonFinal(n)
                 : '<div class="acts"><button class="btn gold" ' +
                   'data-info-action="combate-nodo" data-id="' +
                   ui.esc(n.id) + '">Iniciar combate</button></div>';
             }
           }
-        } else if (!esJugador()) {
+        } else {
           h += esFinal ? botonFinal(n)
             : '<div class="acts"><button class="btn gold" ' +
               'data-info-action="interactuar" data-id="' +
@@ -254,8 +250,6 @@ JRPG.info = (function () {
 
   // Muestra el texto del nodo y pide confirmación antes del jefe.
   function enfrentamientoFinal(id) {
-    if (!session || esJugador()) return;
-
     var n = nodosDesbloqueados(missionActual()).filter(function (x) {
       return x.id === id;
     })[0];
@@ -289,7 +283,7 @@ JRPG.info = (function () {
         h += '<span class="chip warnchip">No completada</span>';
       } else if (!puedeRealizarse(s)) {
         h += '<span class="muted small">Todavía no está disponible.</span>';
-      } else if (!esJugador()) {
+      } else {
         var combate = s.tipoSecundaria === 'combate';
         h += '<div class="acts"><button class="btn gold" data-info-action="' +
           (combate ? 'iniciar-combate' : 'obtener-objeto') +
@@ -308,7 +302,6 @@ JRPG.info = (function () {
     JRPG.heroes.list().forEach(function (h) {
       if (h.hp <= 0) return;
       h.xp = (Number(h.xp) || 0) + Number(xp);
-      JRPG.heroes.saveRemote(h);
     });
 
     JRPG.heroes.save();
@@ -328,7 +321,7 @@ JRPG.info = (function () {
       .indexOf(claveEncuentro(m, id)) >= 0;
   }
 
-  // Aviso que verán todos (director y jugadores) al sincronizar.
+  // Aviso de resultado, para leer en mesa.
   function crearAviso(titulo, texto) {
     missionState.notice = {id: Date.now(), title: titulo, text: texto};
   }
@@ -336,10 +329,7 @@ JRPG.info = (function () {
   // Ventana propia: queda por debajo de las hojas (p. ej. golpe final).
   function mostrarAviso() {
     var a = missionState.notice;
-    if (!a || !session) return;
-
-    var key = 'jrpg-aviso-' + session.gameId;
-    if (JRPG.store.get(key) === a.id) return;
+    if (!a || JRPG.store.get(AVISO) === a.id) return;
 
     var el = ui.$('aviso-mision');
     if (!el) {
@@ -356,14 +346,12 @@ JRPG.info = (function () {
       '<button class="btn gold">Continuar</button></div>';
     el.hidden = false;
     el.querySelector('button').onclick = function () {
-      JRPG.store.set(key, a.id);
+      JRPG.store.set(AVISO, a.id);
       el.hidden = true;
     };
   }
 
   function iniciarCombateNodo(id) {
-    if (!session || esJugador()) return;
-
     var m = missionActual();
     var n = nodosDesbloqueados(m).filter(function (x) {
       return x.id === id;
@@ -380,8 +368,6 @@ JRPG.info = (function () {
 
   // Victoria en un combate de nodo; si es el final, cierra la misión.
   async function vencerEncuentro(id) {
-    if (!session || esJugador()) return;
-
     var m = missionActual();
     if (encuentroVencido(m, id)) return;
 
@@ -415,7 +401,7 @@ JRPG.info = (function () {
 
   // Muestra la pista del nodo y descubre las secundarias asociadas.
   async function interactuar(id) {
-    if (!session || esJugador() || saving) return;
+    if (saving) return;
 
     var n = nodosDesbloqueados(missionActual()).filter(function (x) {
       return x.id === id;
@@ -478,8 +464,6 @@ JRPG.info = (function () {
       var disponible = estaDisponible(m);
       var enPlazo = estaEnPlazo(m);
       var puede = puedeRealizarse(m);
-
-      if (!descubierta && esJugador()) return;
 
       var nombre = String(m.nombre || '')
         .replace(/^\s*(?:nodo\s*\d+|[a-z]\d+)\s*[·:–—-]?\s*/i, '')
@@ -554,11 +538,11 @@ JRPG.info = (function () {
 
       h += '</div>';
 
-      if (!descubierta && !esJugador() && !noCompletada && !lugares.length) {
+      if (!descubierta && !noCompletada && !lugares.length) {
         h += '<div class="acts"><button class="btn gold" ' +
           'data-info-action="descubrir" data-id="' +
           ui.esc(m.id) + '">Descubrir misión</button></div>';
-      } else if (descubierta && puede && !esJugador() && !sitio) {
+      } else if (descubierta && puede && !sitio) {
         if (m.tipoSecundaria === 'combate') {
           h += '<div class="acts"><button class="btn gold" ' +
             'data-info-action="iniciar-combate" data-id="' +
@@ -659,9 +643,7 @@ JRPG.info = (function () {
     h += renderDesarrolloHistoria(m);
     h += renderSecundarias();
 
-    if (session && !esJugador()) {
-      h += '<div class="acts"><button class="btn" data-info-action="cambiar">Cambiar misión</button></div>';
-    }
+    h += '<div class="acts"><button class="btn" data-info-action="cambiar">Cambiar misión</button></div>';
 
     el.innerHTML = h;
   }
@@ -694,16 +676,11 @@ JRPG.info = (function () {
   }
 
   async function saveState() {
-    var result = await JRPG.supabase.rpc('jrpg_set_mission_state', {
-      p_game_id: session.gameId,
-      p_mission_state: missionState
-    });
-
-    if (result.error) throw result.error;
+    JRPG.store.set(KEY, missionState);
   }
 
   function guardarEstadoEncuentros(state) {
-    if (!session || esJugador() || !state) return Promise.resolve();
+    if (!state) return Promise.resolve();
 
     missionState.encounters = state;
 
@@ -728,7 +705,7 @@ JRPG.info = (function () {
   }
 
   async function saveMission(id) {
-    if (!session || esJugador() || saving) return;
+    if (saving) return;
 
     var previous = JSON.parse(JSON.stringify(missionState));
     missionState.activeMissionId = id;
@@ -758,7 +735,7 @@ JRPG.info = (function () {
 
   // Desbloquea un nodo y comparte el cambio con todos los jugadores.
   async function desbloquearNodo(id) {
-    if (!session || esJugador() || saving) return;
+    if (saving) return;
     if (nodoDesbloqueado(id)) return;
 
     var m = missionActual();
@@ -788,7 +765,7 @@ JRPG.info = (function () {
   }
 
   async function descubrirMision(id) {
-    if (!session || esJugador() || saving || estaDescubierta(id) ||
+    if (saving || estaDescubierta(id) ||
         estaNoCompletada(id)) return;
 
     var m = secundariasDisponibles().filter(function (x) {
@@ -814,7 +791,7 @@ JRPG.info = (function () {
   }
 
   async function completarMision(id) {
-    if (!session || esJugador() || saving || estaCompletada(id) ||
+    if (saving || estaCompletada(id) ||
         estaNoCompletada(id)) return;
 
     if (!estaDescubierta(id)) return;
@@ -852,7 +829,7 @@ JRPG.info = (function () {
   }
 
   function iniciarCombateSecundario(id) {
-    if (!session || esJugador() || !puedeRealizarse(
+    if (!puedeRealizarse(
       secundariasDisponibles().filter(function (x) {
         return x.id === id;
       })[0] || {}
@@ -907,8 +884,6 @@ JRPG.info = (function () {
   }
 
   function chooseMission() {
-    if (!session || esJugador()) return;
-
     var missions = JRPG.misiones.lista().filter(function (m) {
       return m.tipo === 'principal';
     });
@@ -930,76 +905,28 @@ JRPG.info = (function () {
     });
   }
 
-  async function load() {
-    if (!session) return;
-
-    try {
-      var result = await JRPG.supabase
-        .from('jrpg_games')
-        .select('mission_state')
-        .eq('id', session.gameId)
-        .single();
-
-      if (result.error) throw result.error;
-
-      missionState = result.data.mission_state || {};
-
-      if (!missionState.activeMissionId) {
-        missionState.activeMissionId = defaultMissionId();
-
-        if (!esJugador()) {
-          await saveMission(missionState.activeMissionId);
-        }
-      } else if (JRPG.encuentros && JRPG.encuentros.setMision) {
-        JRPG.encuentros.setMision(missionState.activeMissionId);
-      }
-
-      aplicarEstadoEncuentros();
-
-      if (!esJugador() && actualizarLimitesSecundarias()) {
-        await saveState();
-      }
-
-      render();
-    } catch (error) {
-      console.error('Error cargando información de misión:', error);
-      render();
+  function load() {
+    missionState = JRPG.store.get(KEY) || {};
+    if (!missionState.activeMissionId) {
+      missionState.activeMissionId = defaultMissionId();
     }
+    JRPG.encuentros.setMision(missionState.activeMissionId);
+    aplicarEstadoEncuentros();
+    actualizarLimitesSecundarias();
+    saveState();
+    currentTab = 'mision';
+    render();
   }
 
-  function mount(currentSession) {
-    session = currentSession;
-
-    if (channel) {
-      JRPG.supabase.removeChannel(channel);
-      channel = null;
-    }
-
+  function nuevaPartida(id) {
+    JRPG.encuentros.nuevaPartida(id);
+    missionState = {
+      activeMissionId: id,
+      encounters: JRPG.encuentros.getEstadoCompartido()
+    };
+    JRPG.store.set(AVISO, null);
+    saveState();
     load();
-
-    channel = JRPG.supabase
-      .channel('jrpg-mission-info-' + session.gameId)
-      .on('postgres_changes', {
-        event: 'UPDATE',
-        schema: 'public',
-        table: 'jrpg_games',
-        filter: 'id=eq.' + session.gameId
-      }, function (payload) {
-        if (!payload.new) return;
-
-        missionState = payload.new.mission_state || {};
-
-        if (missionState.activeMissionId &&
-            JRPG.encuentros && JRPG.encuentros.setMision) {
-          JRPG.encuentros.setMision(missionState.activeMissionId);
-        }
-
-        aplicarEstadoEncuentros();
-        render();
-      })
-      .subscribe();
-
-    render();
   }
 
     document.addEventListener('click', function (event) {
@@ -1057,9 +984,9 @@ JRPG.info = (function () {
   });
 
   return {
-    mount: mount,
+    load: load,
+    nuevaPartida: nuevaPartida,
     render: render,
-    refresh: load,
     guardarEstadoEncuentros: guardarEstadoEncuentros,
     combateSecundarioDerrotado: combateDerrotado
   };

@@ -1,5 +1,5 @@
 
-// Panel de héroes y sincronización compartida con Supabase.
+// Panel de héroes. Todo se guarda en este dispositivo.
 (function(){
   var KEY='panel-heroes-v4', MAXST=3, XPS={1:30,2:40};
   var PHASES=['Muy rápida','Rápida','Normal','Lenta'], MOVE=[5,4,3,2];
@@ -8,42 +8,16 @@
   var SLOTS=[{id:'arma',label:'Arma'},{id:'armadura',label:'Armadura'},{id:'accesorio',label:'Accesorio'},{id:'gema',label:'Gema'},{id:'invocacion',label:'Invocación'}];
 
   var DB=window.DB;
-  var SESSION=null;
-  var supabase=JRPG.supabase;
-  var remoteReady=false;
-  var remoteSaving={},remotePending={},remoteVersion={};
-  var remoteRows=[];
-  var remotePlayers=[];
-  var channel=null;
-  var nameTimer=null;
-  var actionNotice='';
-  var remoteActions = [];
-  var actionChannel = null;
-  var onSetupStatus = null;
-  var combatModifiers = {
-    J1: [],
-    J2: [],
-    J3: [],
-    J4: []
-  };
-
-  function checkSetupStatus(){
-    var complete=S.heroes.length===4&&S.heroes.every(function(h,i){
-      var name=String(h.name||'').trim();
-      return !!h.classId&&!!name&&name!=='HÉROE '+(i+1);
-    });
-
-    if(typeof onSetupStatus==='function'){
-      onSetupStatus(complete);
-    }
-  }
+  function emptyMods(){return {J1:[],J2:[],J3:[],J4:[]};}
 
   function initial(){
     return {
       sel:0,
+      mods:emptyMods(),
       heroes:[1,2,3,4].map(function(n){
         return {
-          name:'HÉROE '+n,
+          name:'Héroe '+n,
+          player:'',
           classId:null,
           xp:0,
           hp:0,
@@ -56,7 +30,8 @@
     };
   }
 
-  var savedState=load(), S=savedState||initial(), picker=null, resetArmed=false;
+  var S=load()||initial(), picker=null;
+  S.mods=S.mods||emptyMods();
 
   function load(){
     try{
@@ -154,7 +129,7 @@
     var heroIndex=S.heroes.indexOf(h);
     var heroKey=heroIndex>=0?'J'+(heroIndex+1):null;
 
-    (heroKey&&combatModifiers[heroKey]?combatModifiers[heroKey]:[]).forEach(function(m){
+    (heroKey&&S.mods[heroKey]?S.mods[heroKey]:[]).forEach(function(m){
       if(Object.prototype.hasOwnProperty.call(b,m.stat)){
         b[m.stat]+=Number(m.amount)||0;
       }
@@ -229,302 +204,16 @@
     }).join('')+'</div>';
   }
 
-  // --- Sincronización remota ---
-
-  function isDirector(){
-    if(!SESSION) return false;
-    if(SESSION.role==='director'||SESSION.isDirector===true) return true;
-    var p=remotePlayers.filter(function(x){return x.id===SESSION.playerId;})[0];
-    return !!p&&p.role==='director';
-  }
-
-  function visibleIndexes(){
-    if(!SESSION||isDirector()) return [0,1,2,3];
-    var indexes=[];
-    remoteRows.forEach(function(row){
-      if(row.assigned_player_id===SESSION.playerId){
-        var n=parseInt(String(row.hero_key).replace('J',''),10)-1;
-        if(n>=0&&n<4) indexes.push(n);
-      }
-    });
-    return indexes;
-  }
-
-  function blankHero(index,name){
-    return {
-      name:name||'HÉROE '+(index+1),
-      classId:null,
-      xp:0,
-      hp:0,
-      equip:{arma:null,armadura:null,accesorio:null,gema:null,invocacion:null},
-      skills:[null,null,null,null],
-      cd:[0,0,0,0],
-      states:[]
-    };
-  }
-
-  function normaliseHero(data,index,displayName){
-    var h=blankHero(index,displayName);
-    if(!data||typeof data!=='object') return h;
-
-    h.name=data.name||displayName||h.name;
-    h.classId=data.classId||null;
-    h.xp=Number(data.xp)||0;
-    h.hp=Number(data.hp)||0;
-    h.equip=Object.assign(h.equip,data.equip||{});
-    h.skills=Array.isArray(data.skills)?data.skills.slice(0,4):h.skills;
-    h.cd=Array.isArray(data.cd)?data.cd.slice(0,4):h.cd;
-    h.states=Array.isArray(data.states)?data.states:[];
-    while(h.skills.length<4) h.skills.push(null);
-    while(h.cd.length<4) h.cd.push(0);
-    return h;
-  }
-
-  function heroData(h){
-    return {
-      name:h.name,
-      classId:h.classId,
-      xp:h.xp,
-      hp:h.hp,
-      equip:h.equip,
-      skills:h.skills,
-      cd:h.cd,
-      states:h.states
-    };
-  }
-
-  async function loadCombatModifiers(){
-    if(!SESSION||!supabase) return;
-
-    try{
-      var result=await supabase.from('jrpg_games')
-        .select('combat_data')
-        .eq('id',SESSION.gameId)
-        .single();
-
-      if(result.error) throw result.error;
-
-      var data=result.data.combat_data||{};
-      var mods=data.modifiers||{};
-
-      ['J1','J2','J3','J4'].forEach(function(key){
-        combatModifiers[key]=Array.isArray(mods[key])?mods[key]:[];
-      });
-
-      render();
-      if(JRPG.combate) JRPG.combate.render();
-    }catch(error){
-      console.error('Error cargando modificadores:',error.message||error);
-    }
-  }
-
-  async function saveCombatModifiers(h){
-    if(!SESSION||!supabase) return;
-
-    var heroIndex=S.heroes.indexOf(h);
-    if(heroIndex<0) return;
-
-    var heroKey='J'+(heroIndex+1);
-
-    try{
-      var result=await supabase.rpc('jrpg_set_combat_modifiers',{
-        p_game_id:SESSION.gameId,
-        p_hero_key:heroKey,
-        p_modifiers:combatModifiers[heroKey]
-      });
-
-      if(result.error) throw result.error;
-
-      render();
-    }catch(error){
-      console.error('Error guardando modificadores:',error.message||error);
-      alert('No se pudieron guardar los modificadores: '+(error.message||error));
-    }
-  }
-
-  async function saveRemote(h){
-    if(!SESSION||!remoteReady||!supabase||!h) return;
-
-    var index=S.heroes.indexOf(h);
-    if(index<0) return;
-
-    var key='J'+(index+1);
-    var allowed=isDirector()||remoteRows.some(function(row){
-      return row.hero_key===key&&row.assigned_player_id===SESSION.playerId;
-    });
-    if(!allowed) return;
-
-    remoteVersion[key]=(remoteVersion[key]||0)+1;
-
-    // Si ya hay un guardado en curso, se repite al terminar.
-    if(remoteSaving[key]){
-      remotePending[key]=true;
-      return;
-    }
-
-    remoteSaving[key]=true;
-    try{
-      do{
-        remotePending[key]=false;
-        var result=await supabase.rpc('jrpg_save_hero',{
-          p_game_id:SESSION.gameId,
-          p_hero_key:key,
-          p_hero_data:heroData(S.heroes[index])
-        });
-        if(result.error) throw result.error;
-      }while(remotePending[key]);
-    }catch(error){
-      console.error('Error guardando '+key+' en Supabase:',error.message||error);
-    }finally{
-      remoteSaving[key]=false;
-      // Invalida las lecturas lanzadas mientras se guardaba.
-      remoteVersion[key]++;
-    }
-  }
-
-  async function loadRemote(){
-    if(!SESSION||!supabase) return;
-
-    try{
-      var versiones=Object.assign({},remoteVersion);
-      var results=await Promise.all([
-        supabase.from('jrpg_heroes')
-          .select('hero_key, display_name, assigned_player_id, hero_data')
-          .eq('game_id',SESSION.gameId),
-        supabase.from('jrpg_players')
-          .select('id, display_name, role')
-          .eq('game_id',SESSION.gameId),
-        supabase.from('jrpg_actions')
-          .select('hero_key, skill_id, status')
-          .eq('game_id',SESSION.gameId)
-      ]);
-
-      if(results[0].error) throw results[0].error;
-      if(results[1].error) throw results[1].error;
-      if(results[2].error) throw results[2].error;
-
-      remoteRows=results[0].data||[];
-      remotePlayers=results[1].data||[];
-      remoteActions=results[2].data||[];
-
-      remoteRows.forEach(function(row){
-        var index=parseInt(String(row.hero_key).replace('J',''),10)-1;
-        if(index<0||index>3) return;
-
-        var incoming=normaliseHero(row.hero_data,index,row.display_name);
-        // No pisar cambios locales posteriores a esta lectura.
-        if(remoteSaving[row.hero_key]||
-          remoteVersion[row.hero_key]!==versiones[row.hero_key]) return;
-
-        if(JSON.stringify(heroData(S.heroes[index]))!==JSON.stringify(heroData(incoming))){
-          S.heroes[index]=incoming;
-        }
-      });
-
-      var visible=visibleIndexes();
-      if(visible.length&&!visible.includes(S.sel)) S.sel=visible[0];
-
-      remoteReady=true;
-      checkSetupStatus();
-
-      // No redibujar la ficha mientras se está editando el nombre.
-      if(document.activeElement.id!=='hname'){
-        render();
-      }
-    }catch(error){
-      console.error('Error cargando héroes:',error.message||error);
-    }
-  }
-
-  function mount(session,statusCallback){
-    SESSION=session;
-    onSetupStatus=statusCallback||null;
-    remoteReady=false;
-
-    if(channel){
-      supabase.removeChannel(channel);
-      channel=null;
-    }
-
-    if(actionChannel){
-      supabase.removeChannel(actionChannel);
-      actionChannel=null;
-    }
-
-    loadRemote();
-    loadCombatModifiers();
-
-    channel=supabase
-      .channel('jrpg-heroes-'+session.gameId)
-      .on('postgres_changes',{
-        event:'*',
-        schema:'public',
-        table:'jrpg_heroes',
-        filter:'game_id=eq.'+session.gameId
-      },function(){
-        loadRemote();
-      })
-      .on('postgres_changes',{
-        event:'*',
-        schema:'public',
-        table:'jrpg_players',
-        filter:'game_id=eq.'+session.gameId
-      },function(){
-        loadRemote();
-      })
-      .on('postgres_changes',{
-        event:'UPDATE',
-        schema:'public',
-        table:'jrpg_games',
-        filter:'id=eq.'+session.gameId
-      },function(){
-        loadCombatModifiers();
-      })
-      .subscribe(function(status,error){
-        console.log('Realtime héroes:',status,error||'');
-      });
-
-    actionChannel=supabase
-      .channel('jrpg-hero-actions-'+session.gameId)
-      .on('postgres_changes',{
-        event:'*',
-        schema:'public',
-        table:'jrpg_actions',
-        filter:'game_id=eq.'+session.gameId
-      },function(){
-        loadRemote();
-      })
-      .subscribe(function(status,error){
-        console.log('Realtime acciones héroes:',status,error||'');
-      });
-  }
-
-  function renderEmptyAccess(){
-    $('heroes').innerHTML='';
-    $('general').innerHTML='<div class="sub"><h2>Esperando héroes</h2><p class="muted">Todavía no tienes ningún héroe reservado. Cuando reserves uno aparecerá aquí.</p></div>';
-    $('clase').innerHTML='';
-    $('estados').innerHTML='';
-    $('habilidades').innerHTML='';
-    $('equipo').innerHTML='';
-    $('sheet').hidden=true;
-  }
-
   // --- Renderizado de fichas ---
 
   function renderHeroes(){
-    var indexes=visibleIndexes();
-    $('heroes').innerHTML=indexes.map(function(i){
+    $('heroes').innerHTML=[0,1,2,3].map(function(i){
       var h=S.heroes[i], c=cls(h.classId);
-      var row=remoteRows.filter(function(r){return r.hero_key==='J'+(i+1);})[0];
-      var owner=row&&row.assigned_player_id
-        ?remotePlayers.filter(function(p){return p.id===row.assigned_player_id;})[0]
-        :null;
-
       return '<button class="hbtn" data-act="hero" data-a="'+i+'" aria-pressed="'+(i===S.sel)+'">'+
         '<span class="n">HÉROE '+(i+1)+'</span>'+
         '<span class="nm" data-name="'+i+'">'+esc(h.name||'Sin nombre')+'</span>'+
         '<span class="cl">'+(c?esc(c.name)+' · '+h.hp+'/'+c.hp:'Sin clase')+'</span>'+
-        (isDirector()?'<span class="muted small">'+(owner?'Jugador: '+esc(owner.display_name):'Sin jugador asignado')+'</span>':'')+
+        (h.player?'<span class="cl">'+esc(h.player)+'</span>':'')+
         '</button>';
     }).join('');
   }
@@ -535,7 +224,9 @@
     if(!c){
       $('general').innerHTML=
         '<div class="row"><div class="field"><label class="label" for="hname">Nombre</label>'+
-        '<input id="hname" value="'+esc(h.name)+'" autocomplete="off"></div></div>'+
+        '<input id="hname" value="'+esc(h.name)+'" autocomplete="off"></div>'+
+        '<div class="field"><label class="label" for="hplayer">Jugador</label>'+
+      '<input id="hplayer" value="'+esc(h.player||'')+'" autocomplete="off" placeholder="Sin asignar"></div>'+'</div>'+
         '<div class="sub"><h3>Héroe sin clase</h3>'+
         '<p class="muted">Todavía no se ha elegido una clase para este héroe.</p>'+
         '<button class="btn gold" data-act="pickStart">Elegir clase inicial</button></div>';
@@ -549,6 +240,8 @@
     $('general').innerHTML=
       '<div class="row"><div class="field"><label class="label" for="hname">Nombre</label>'+
       '<input id="hname" value="'+esc(h.name)+'" autocomplete="off"></div>'+
+      '<div class="field"><label class="label" for="hplayer">Jugador</label>'+
+      '<input id="hplayer" value="'+esc(h.player||'')+'" autocomplete="off" placeholder="Sin asignar"></div>'+
       '<div class="stepper"><div class="val"><span class="label">Nivel de clase</span><b>'+c.lvl+'</b></div></div></div>'+
       '<div class="two">'+
       '<div class="sub"><div class="meter-head"><span class="label">Puntos de salud</span><b>'+h.hp+' <span class="muted small">/ '+c.hp+'</span></b></div>'+
@@ -577,7 +270,7 @@
     var r=calc(h);
     var heroIndex=S.heroes.indexOf(h);
     var heroKey=heroIndex>=0?'J'+(heroIndex+1):null;
-    var mods=heroKey?combatModifiers[heroKey]||[]:[];
+    var mods=heroKey?S.mods[heroKey]||[]:[];
 
     function totalMod(stat){
       return mods.reduce(function(total,m){
@@ -670,52 +363,21 @@
       '<div class="legend"><span><i class="up"></i>Valor incrementado</span><span><i class="down"></i>Valor disminuido</span></div>';
   }
 
-  function renderEstados(){
-    var h=hero(), full=h.states.length>=MAXST;
-    var list=h.states.length?h.states.map(function(s,i){
-      var d=stDef(s.id);
-      if(!d) return '';
-      return '<div class="state"><div class="body"><div class="t">'+esc(d.name)+'</div><div class="muted small">'+esc(d.note)+'</div></div>'+
-        '<div class="stepper"><button class="btn dark" data-act="stR" data-a="'+i+'" data-b="-1" aria-label="Una ronda menos de '+esc(d.name)+'">−</button>'+
-        '<div class="val"><span class="label">Rondas</span><b>'+s.r+'</b></div>'+
-        '<button class="btn dark" data-act="stR" data-a="'+i+'" data-b="1" aria-label="Una ronda más de '+esc(d.name)+'">+</button>'+
-        '<button class="btn dark" data-act="stDel" data-a="'+i+'" aria-label="Quitar '+esc(d.name)+'">✕</button></div></div>';
-    }).join(''):'<div class="muted">Sin estados activos.</div>';
-
-    $('estados').innerHTML=
-      '<div class="row"><h2>Estados <span class="muted small">'+h.states.length+'/'+MAXST+'</span></h2>'+
-      '<button class="btn" data-act="pickState"'+(full?' disabled':'')+'>Añadir estado</button></div>'+list;
-  }
-
   function renderHabilidades(){
     var h=hero(), c=cls(h.classId);
-    var heroKey='J'+(S.heroes.indexOf(h)+1);
 
     $('habilidades').innerHTML='<h2>Habilidades equipadas</h2>'+
-      (actionNotice?'<p class="muted">'+esc(actionNotice)+'</p>':'')+
       (!c?'<p class="muted">Elige primero una clase para aprender habilidades.</p>':'')+
       h.skills.map(function(id,i){
-        var s=skill(id), left=(h.cd&&h.cd[i])||0;
-        var charging=remoteActions.some(function(a){
-          return a.hero_key===heroKey&&
-            a.skill_id===id&&
-            a.status==='charging';
-        });
-
-        var action='';
-        if(s&&SESSION&&!isDirector()){
-          action='<button class="btn gold" data-act="prepareSkill" data-a="'+i+'"'+(left||charging?' disabled':'')+'>Preparar acción</button>';
-        }else if(s&&!SESSION){
-          action='<button class="btn gold" data-act="useSkill" data-a="'+i+'">Usada</button>';
-        }
+        var s=skill(id);
 
         return '<div class="item"><div style="display:flex;gap:10px;flex:1 1 200px;min-width:0"><span class="badge">'+(i+1)+'</span>'+
           '<div class="body"><span class="t">'+(s?esc(s.name):'Ranura vacía')+'</span>'+
           '<span class="small" style="color:var(--gold)">'+(s?esc(skillMeta(s)):'Sin habilidad')+'</span>'+
           '<span class="muted">'+(s?esc(s.note):'Elige una habilidad de la base de datos.')+'</span>'+
-          (s?chipsHtml(skillChips(s),false)+(charging?'<div class="chips"><span class="chip cool">En carga</span></div>':(left?'<div class="chips"><span class="chip cool">En recarga · '+left+(left===1?' ronda':' rondas')+'</span></div>':'')):'')+
+          (s?chipsHtml(skillChips(s),false):'')+
           '</div></div>'+
-          '<div class="acts">'+action+
+          '<div class="acts">'+
           (c?'<button class="btn dark" data-act="pickSkill" data-a="'+i+'">Cambiar</button>'+
           (s?'<button class="btn dark" data-act="clrSkill" data-a="'+i+'">Quitar</button>':''):'')+'</div></div>';
       }).join('');
@@ -802,15 +464,6 @@
   }
 
   function render(){
-    var indexes=visibleIndexes();
-    if(SESSION&&!isDirector()&&!indexes.length){
-      renderEmptyAccess();
-      save();
-      return;
-    }
-
-    if(indexes.length&&!indexes.includes(S.sel)) S.sel=indexes[0];
-
     S.heroes.forEach(function(x){
       if(!x.cd) x.cd=[0,0,0,0];
       if(!x.states) x.states=[];
@@ -820,60 +473,11 @@
     renderHeroes();
     renderGeneral();
     renderClase();
-    renderEstados();
     renderHabilidades();
     renderEquipo();
     renderSheet();
 
-    var rb=$('reset');
-    if(rb) rb.textContent=resetArmed?'¿Seguro? Pulsa otra vez':'Restaurar héroes de ejemplo';
     save();
-  }
-
-  async function prepareSkill(slot){
-    var h=hero();
-    var id=h.skills[slot];
-    var s=skill(id);
-
-    if(!s||!SESSION||isDirector()) return;
-
-    if((h.cd[slot]||0)>0){
-      actionNotice='Esta habilidad todavía está en recarga.';
-      render();
-      return;
-    }
-
-    actionNotice='Enviando acción...';
-    render();
-
-    try{
-      var game=await supabase.from('jrpg_games')
-        .select('combat_round')
-        .eq('id',SESSION.gameId)
-        .single();
-
-      if(game.error) throw game.error;
-
-      var result=await supabase.rpc('jrpg_save_action',{
-        p_game_id:SESSION.gameId,
-        p_hero_key:'J'+(S.heroes.indexOf(h)+1),
-        p_round:game.data.combat_round,
-        p_action_type:s.charged?'charged':'skill',
-        p_skill_id:id,
-        p_target:''
-      });
-
-      if(result.error) throw result.error;
-
-      actionNotice=s.charged
-        ?'Habilidad cargada preparada. Esperando al director.'
-        :'Acción preparada. Esperando al director.';
-    }catch(error){
-      console.error('Error preparando acción:',error);
-      actionNotice='No se pudo preparar la acción: '+(error.message||error);
-    }
-
-    render();
   }
 
   function act(a,x,y){
@@ -882,23 +486,19 @@
     var c=cls(h.classId);
     if(!h.cd) h.cd=[0,0,0,0];
 
-    var changed=false;
-
-    switch(a){
+        switch(a){
       case 'hero':
         S.sel=+x;
         picker=null;
         break;
       case 'lvl':
         h.level=Math.max(1,Math.min(10,h.level+(+x)));
-        changed=true;
         break;
       case 'hp':
-        if(c){h.hp=Math.max(0,Math.min(c.hp,h.hp+(+x)));changed=true;}
+        if(c){h.hp=Math.max(0,Math.min(c.hp,h.hp+(+x)));}
         break;
       case 'xp':
         h.xp=Math.max(0,h.xp+(+x));
-        changed=true;
         break;
       case 'pickClass':
         picker={type:'class'};
@@ -906,49 +506,18 @@
       case 'pickStart':
         picker={type:'start'};
         break;
-      case 'prepareSkill':
-        prepareSkill(+x);
-        return;
-      case 'useSkill':
-        if(h.skills[+x]){h.cd[+x]=skill(h.skills[+x]).cd;changed=true;}
-        break;
-      case 'cdMinus':
-        h.cd[+x]=Math.max(0,h.cd[+x]-1);
-        changed=true;
-        break;
-      case 'cdReset':
-        h.cd[+x]=0;
-        changed=true;
-        break;
       case 'pickSkill':
         picker={type:'skill',slot:+x};
         break;
       case 'pickEquip':
         picker={type:'equip',slot:x};
         break;
-      case 'pickState':
-        if(h.states.length<MAXST) picker={type:'state'};
-        break;
       case 'clrSkill':
         h.skills[+x]=null;
         h.cd[+x]=0;
-        changed=true;
         break;
       case 'clrEquip':
         h.equip[x]=null;
-        changed=true;
-        break;
-      case 'stR':
-        var st=h.states[+x];
-        if(st){
-          st.r+=(+y);
-          if(st.r<1) h.states.splice(+x,1);
-          changed=true;
-        }
-        break;
-      case 'stDel':
-        h.states.splice(+x,1);
-        changed=true;
         break;
       case 'close':
         picker=null;
@@ -964,42 +533,21 @@
             h.skills=[null,null,null,null];
             h.cd=[0,0,0,0];
           }
-          changed=true;
         }else if(picker.type==='equip'){
           h.equip[picker.slot]=x||null;
-          changed=true;
         }else if(picker.type==='skill'){
           h.skills[picker.slot]=x||null;
           h.cd[picker.slot]=0;
-          changed=true;
         }else if(picker.type==='state'){
           if(x&&h.states.length<MAXST){
             h.states.push({id:x,r:2});
-            changed=true;
           }
         }
         picker=null;
         break;
-      case 'reset':
-        if(SESSION) return;
-        if(!resetArmed){
-          resetArmed=true;
-          render();
-          setTimeout(function(){
-            if(resetArmed){resetArmed=false;render();}
-          },4000);
-          return;
-        }
-        S=initial();
-        picker=null;
-        resetArmed=false;
-        changed=true;
-        break;
     }
 
     render();
-    checkSetupStatus();
-    if(changed) saveRemote(h);
   }
 
   document.addEventListener('click',function(e){
@@ -1016,9 +564,9 @@
 
         if(!heroKey) return;
 
-        combatModifiers[heroKey]=combatModifiers[heroKey]||[];
+        S.mods[heroKey]=S.mods[heroKey]||[];
 
-        var mods=combatModifiers[heroKey];
+        var mods=S.mods[heroKey];
 
                 if(['atq','def','mag','res'].indexOf(stat)>=0){
           var currentClass=cls(h.classId);
@@ -1044,7 +592,7 @@
 
           if(existingCritical){
             if(nextCritical===0){
-              combatModifiers[heroKey]=mods.filter(function(m){
+              S.mods[heroKey]=mods.filter(function(m){
                 return m.stat!=='critical';
               });
             }else{
@@ -1060,7 +608,6 @@
           }
 
           render();
-          saveCombatModifiers(h);
           return;
         }
 
@@ -1074,7 +621,7 @@
             mods=mods.filter(function(m){
               return m.stat!==stat;
             });
-            combatModifiers[heroKey]=mods;
+            S.mods[heroKey]=mods;
           }
         }else{
           mods.push({
@@ -1086,7 +633,6 @@
         }
 
         render();
-        saveCombatModifiers(h);
         return;
       }
 
@@ -1104,16 +650,16 @@
     if(e.target.id==='hname'){
       hero().name=e.target.value;
       save();
-      checkSetupStatus();
-
       var el=document.querySelector('[data-name="'+S.sel+'"]');
       if(el) el.textContent=e.target.value||'Sin nombre';
-
-      if(nameTimer) clearTimeout(nameTimer);
-      nameTimer=setTimeout(function(){
-        saveRemote(hero());
-      },500);
+    }else if(e.target.id==='hplayer'){
+      hero().player=e.target.value;
+      save();
     }
+  });
+
+  document.addEventListener('change',function(e){
+    if(e.target.id==='hplayer') render();
   });
 
   document.addEventListener('keydown',function(e){
@@ -1123,36 +669,27 @@
     }
   });
 
-  function nuevaPartida(classIds){
-    if(SESSION) return;
-
-    S={
-      sel:0,
-      heroes:classIds.map(function(id,i){
-        var c=cls(id)||DB.classes.filter(function(x){return x.lvl===1;})[0];
-        return {
-          name:'HÉROE '+(i+1),
-          classId:c.id,
-          xp:0,
-          hp:c.hp,
-          equip:{arma:null,armadura:null,accesorio:null,gema:null,invocacion:null},
-          skills:[null,null,null,null],
-          cd:[0,0,0,0],
-          states:[]
-        };
-      })
-    };
+  // lista: cuatro objetos {name, player, classId}.
+  function nuevaPartida(lista){
+    S=initial();
+    lista.forEach(function(d,i){
+      var c=cls(d.classId), x=S.heroes[i];
+      x.name=String(d.name||'').trim()||'Héroe '+(i+1);
+      x.player=String(d.player||'').trim();
+      x.classId=c.id;
+      x.hp=c.hp;
+    });
     picker=null;
-    resetArmed=false;
     save();
     render();
-    checkSetupStatus();
   }
 
   window.JRPG=window.JRPG||{};
   window.JRPG.heroes={
     list:function(){return S.heroes;},
-    hadSaved:!!savedState,
+    passiveHtml:passiveHtml,
+    PHASES:PHASES,
+    MOVE:MOVE,
     nuevaPartida:nuevaPartida,
     cls:cls,
     skill:skill,
@@ -1181,9 +718,7 @@
       return c?(XPS[c.lvl]||0):0;
     },
     save:save,
-    saveRemote:function(h){return saveRemote(h);},
-    render:render,
-    mount:mount
+    render:render
   };
 
   render();

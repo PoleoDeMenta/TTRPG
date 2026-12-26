@@ -1,13 +1,9 @@
 
-// Bestiario descubierto: progreso compartido entre todos los jugadores.
+// Bestiario descubierto: enemigos que ya han aparecido en la partida.
 window.JRPG = window.JRPG || {};
 JRPG.bestiario = (function () {
   var KEY = 'jrpg-bestiario-descubierto-v1';
   var vistos = JRPG.store.get(KEY) || {};
-  var SESSION = null;
-  var channel = null;
-  var remoteReady = false;
-
   function key(familia, rango) {
     return String(familia) + '|' + String(rango);
   }
@@ -16,78 +12,9 @@ JRPG.bestiario = (function () {
     JRPG.store.set(KEY, vistos);
   }
 
-  async function guardarRemoto(familia, rango) {
-    if (!SESSION || !remoteReady || !JRPG.supabase) return;
-
-    var result = await JRPG.supabase.rpc('jrpg_discover_enemy', {
-      p_game_id: SESSION.gameId,
-      p_family: String(familia),
-      p_rank: Number(rango)
-    });
-
-    if (result.error) {
-      console.error('Error guardando descubrimiento:', result.error);
-    }
-  }
-
-  async function mount(session) {
-    SESSION = session || null;
-    remoteReady = false;
-
-    if (!SESSION || !JRPG.supabase) return;
-
-    try {
-      var result = await JRPG.supabase
-        .from('jrpg_games')
-        .select('discovered_enemies')
-        .eq('id', SESSION.gameId)
-        .single();
-
-      if (result.error) throw result.error;
-
-      var remoto = result.data.discovered_enemies || {};
-      var anteriores = Object.keys(vistos);
-
-      Object.keys(remoto).forEach(function (k) {
-        vistos[k] = true;
-      });
-
-      guardarLocal();
-      remoteReady = true;
-
-      // Compartir también los descubrimientos que ya tenía el director.
-      for (var i = 0; i < anteriores.length; i++) {
-        if (!remoto[anteriores[i]]) {
-          var partes = anteriores[i].split('|');
-          await guardarRemoto(partes[0], partes[1]);
-        }
-      }
-
-      if (channel) {
-        JRPG.supabase.removeChannel(channel);
-      }
-
-      channel = JRPG.supabase
-        .channel('bestiario-' + SESSION.gameId)
-        .on('postgres_changes', {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'jrpg_games',
-          filter: 'id=eq.' + SESSION.gameId
-        }, function (payload) {
-          var nuevos = payload.new.discovered_enemies || {};
-          Object.keys(nuevos).forEach(function (k) {
-            vistos[k] = true;
-          });
-          guardarLocal();
-          render();
-        })
-        .subscribe();
-
-      render();
-    } catch (error) {
-      console.error('Error cargando el bestiario compartido:', error);
-    }
+  function nuevaPartida() {
+    vistos = {};
+    guardarLocal();
   }
 
   function registrar(familia, rango) {
@@ -97,7 +24,6 @@ JRPG.bestiario = (function () {
       vistos[k] = true;
       guardarLocal();
       render();
-      guardarRemoto(familia, rango);
     }
   }
 
@@ -192,6 +118,6 @@ JRPG.bestiario = (function () {
   return {
     registrar: registrar,
     render: render,
-    mount: mount
+    nuevaPartida: nuevaPartida
   };
 })();
