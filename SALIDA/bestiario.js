@@ -3,57 +3,81 @@ window.DB = window.DB || {};
 DB.familias = [
   {
     "id": "Lobo",
-    "max": 3
+    "max": 3,
+    "comportamiento": "Va a por el héroe más cercano. +1 de movimiento si no tiene ninguno a su alcance.",
+    "fases": ""
   },
   {
     "id": "Limo",
-    "max": 4
+    "max": 4,
+    "comportamiento": "Va a por el héroe más cercano.",
+    "fases": ""
   },
   {
     "id": "Goblin",
-    "max": 3
+    "max": 3,
+    "comportamiento": "Va a por el héroe más cercano.",
+    "fases": ""
   },
   {
     "id": "Murciélago",
-    "max": 3
+    "max": 3,
+    "comportamiento": "",
+    "fases": ""
   },
   {
     "id": "Acuática",
-    "max": 3
+    "max": 3,
+    "comportamiento": "",
+    "fases": ""
   },
   {
     "id": "Fénix ancestral",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "Vuela. Renacer (1 vez): al caer deja Cenizas 2 rondas y Brasas alrededor. Si las Cenizas aguantan, renace.",
+    "fases": ""
   },
   {
     "id": "Cenizas de fénix",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "",
+    "fases": ""
   },
   {
     "id": "Fénix renacido",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "",
+    "fases": ""
   },
   {
     "id": "Árbol marchito",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "Ocupa 2×2 en el centro. Secuaces: 2 tocones malditos.",
+    "fases": ""
   },
   {
     "id": "Serpiente Hessa",
     "max": 1,
-    "xpRango": 2
+    "xpRango": 2,
+    "comportamiento": "Va a por el héroe más cercano.",
+    "fases": "100-51 %: una acción (d10) | 50-0 %: además, un segundo ataque (Enfurecimiento) con −1 dado"
   },
   {
     "id": "Gólem de cristal",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "Se repara 1 vez (10 % de PS).",
+    "fases": ""
   },
   {
     "id": "Tocón maldito",
-    "max": 3
+    "max": 3,
+    "comportamiento": "",
+    "fases": ""
   }
 ];
 

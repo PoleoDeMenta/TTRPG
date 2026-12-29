@@ -44,6 +44,28 @@ JRPG.bestiario = (function () {
   // Rango que se está viendo en la ficha de cada familia.
   var elegido = {};
 
+  // Filtro de arriba: '' todos, 'enemigo' o 'jefe' (incluye semijefes).
+  var tipoVer = '';
+
+  function datosFamilia(nombre) {
+    return DB.familias.filter(function (f) { return f.id === nombre; })[0] || {};
+  }
+
+  function tipoJefe(nombre) {
+    var xp = Number(datosFamilia(nombre).xpRango);
+    if (xp === 2) return 'Semijefe';
+    if (xp === 3) return 'Jefe';
+    return '';
+  }
+
+  // Orden: jefes, semijefes y enemigos; dentro de cada grupo, el de Familias.csv.
+  function orden(g) {
+    var tipo = tipoJefe(g.familia);
+    var base = tipo === 'Jefe' ? 0 : tipo === 'Semijefe' ? 1 : 2;
+    var pos = DB.familias.map(function (f) { return f.id; }).indexOf(g.familia);
+    return base * 1000 + pos;
+  }
+
   function grupos() {
     var out = [];
     var porFamilia = {};
@@ -63,6 +85,7 @@ JRPG.bestiario = (function () {
       g.rangos.sort(function (a, b) { return a.rango - b.rango; });
     });
 
+    out.sort(function (a, b) { return orden(a) - orden(b); });
     return out;
   }
 
@@ -79,7 +102,17 @@ JRPG.bestiario = (function () {
     })).join(' ').toLowerCase();
   }
 
+  function bloque(titulo, lineas) {
+    lineas = lineas.filter(Boolean);
+    if (!lineas.length) return '';
+    return '<div><div class="label">' + titulo + '</div>' + lineas.map(function (t) {
+      return '<div class="small">' + esc(t) + '</div>';
+    }).join('') + '</div>';
+  }
+
   function ficha(g) {
+    var f = datosFamilia(g.familia);
+    var tipo = tipoJefe(g.familia);
     var e = actual(g);
     var attacks = DB.mazos.filter(function (a) {
       return a.familia === g.familia;
@@ -95,7 +128,8 @@ JRPG.bestiario = (function () {
       ['Absorbe',e.absorbe],['Inmune',e.inmune]
     ].filter(function (x) { return x[1]; });
 
-    return '<div class="row"><div><div class="label">' + esc(g.familia) + '</div><div class="u-name">' + esc(e.nombre) + '</div></div><span class="chip cool">' + esc(e.fase || '—') + '</span></div>' +
+    return (tipo ? '<div class="best-banner">- ' + tipo + ' -</div>' : '') +
+      '<div class="row"><div><div class="label">' + esc(g.familia) + '</div><div class="u-name">' + esc(e.nombre) + '</div></div><span class="chip cool">' + esc(e.fase || '—') + '</span></div>' +
       '<div class="acts best-rangos"><span class="label">Rango:</span>' + g.rangos.map(function (r) {
         var on = r === e;
         return '<button class="btn' + (on ? ' gold' : '') + '" data-best-rango="' + esc(r.rango) + '" aria-pressed="' + on + '">' + esc(r.rango) + '</button>';
@@ -107,9 +141,10 @@ JRPG.bestiario = (function () {
       (effects.length ? '<div><div class="label">Afinidades elementales</div><div class="chips">' + effects.map(function (x) {
         return '<span class="chip">' + x[0] + ': ' + esc(x[1]) + '</span>';
       }).join('') + '</div></div>' : '') +
-      (attacks.length ? '<div><div class="label">Ataques</div>' + attacks.map(function (a) {
-        return '<div class="line"><div class="body"><b>' + esc(a.ataque) + '</b><div class="muted small">d10 ' + esc(a.d10) + ' · ' + esc(a.tipo || '') + ' · ' + esc(a.objetivo || '') + ' · Alc. ' + esc(a.alcance) + '</div>' + (a.efecto ? '<div class="small">' + esc(a.efecto) + '</div>' : '') + '</div></div>';
-      }).join('') + '</div>' : '<div class="muted small">No hay ataques registrados para esta familia.</div>');
+      bloque('Comportamiento y movimiento', [f.comportamiento].concat(String(f.fases || '').split('|').map(function (t) { return t.trim(); }))) +
+      (attacks.length ? '<div><div class="label">Ataques</div><div class="best-atks">' + attacks.map(function (a) {
+        return '<div class="line"><div class="body"><div><span class="best-dado">d10 ' + esc(a.d10) + '</span> · <b>' + esc(a.ataque) + '</b></div><div class="muted small">' + esc(a.tipo || '') + ' · ' + esc(a.objetivo || '') + ' · Alc. ' + esc(a.alcance) + '</div>' + (a.efecto ? '<div class="small">' + esc(a.efecto) + '</div>' : '') + '</div></div>';
+      }).join('') + '</div></div>' : '<div class="muted small">No hay ataques registrados para esta familia.</div>');
   }
 
   function render() {
@@ -126,15 +161,23 @@ JRPG.bestiario = (function () {
       return;
     }
 
+    h += '<div class="best-tipos">' + [['', 'Todos'], ['enemigo', 'Enemigos'], ['jefe', 'Jefes']].map(function (t) {
+      var on = tipoVer === t[0];
+      return '<button class="btn' + (on ? ' gold' : '') + '" data-best-tipo="' + t[0] + '" aria-pressed="' + on + '">' + t[1] + '</button>';
+    }).join('') + '</div>';
+
     h += '<div class="two"><div class="field"><label class="label" for="best-search">Buscar enemigo</label><input id="best-search" placeholder="Nombre o familia…" autocomplete="off"></div><div class="field"><label class="label" for="best-family">Familia</label><select id="best-family"><option value="">Todas las familias</option>' + fams.map(function (f) {
       return '<option value="' + esc(f) + '">' + esc(f) + '</option>';
     }).join('') + '</select></div></div>';
 
     h += '<div id="best-list">' + list.map(function (g) {
-      return '<article class="card best-entry" data-name="' + esc(textoBusqueda(g)) + '" data-family="' + esc(g.familia) + '">' + ficha(g) + '</article>';
+      var tipo = tipoJefe(g.familia);
+      return '<article class="card best-entry' + (tipo ? ' best-' + tipo.toLowerCase() : '') + '" data-tipo="' + (tipo ? 'jefe' : 'enemigo') + '" data-name="' + esc(textoBusqueda(g)) + '" data-family="' + esc(g.familia) + '">' + ficha(g) + '</article>';
     }).join('') + '</div>';
 
+    h += '<div id="best-vacio" class="muted small" hidden>No hay enemigos descubiertos con este filtro.</div>';
     el.innerHTML = h;
+    filtrar();
   }
 
   document.addEventListener('input', function (e) {
@@ -143,6 +186,19 @@ JRPG.bestiario = (function () {
 
   document.addEventListener('change', function (e) {
     if (e.target.id === 'best-family') filtrar();
+  });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-best-tipo]');
+    if (!b) return;
+    tipoVer = b.getAttribute('data-best-tipo');
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-best-tipo]'), function (x) {
+      var on = x === b;
+      x.classList.toggle('gold', on);
+      x.setAttribute('aria-pressed', on);
+    });
+    filtrar();
   });
 
   // Al pulsar un rango solo se redibuja esa ficha (se mantiene la búsqueda).
@@ -162,10 +218,16 @@ JRPG.bestiario = (function () {
     var q = (JRPG.ui.$('best-search') && JRPG.ui.$('best-search').value || '').toLowerCase();
     var f = JRPG.ui.$('best-family') && JRPG.ui.$('best-family').value || '';
 
+    var visibles = 0;
+
     Array.prototype.forEach.call(document.querySelectorAll('.best-entry'), function (el) {
-      el.hidden = (q && el.getAttribute('data-name').indexOf(q) < 0) ||
-        (f && el.getAttribute('data-family') !== f);
+      el.hidden = !!((q && el.getAttribute('data-name').indexOf(q) < 0) ||
+        (f && el.getAttribute('data-family') !== f) ||
+        (tipoVer && el.getAttribute('data-tipo') !== tipoVer));
+      if (!el.hidden) visibles++;
     });
+
+    if (JRPG.ui.$('best-vacio')) JRPG.ui.$('best-vacio').hidden = visibles > 0;
   }
 
   return {
