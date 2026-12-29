@@ -3,57 +3,81 @@ window.DB = window.DB || {};
 DB.familias = [
   {
     "id": "Lobo",
-    "max": 3
+    "max": 3,
+    "comportamiento": "Se mueve hacia el héroe más cercano. +1 de movimiento si no tiene ninguno a su alcance.",
+    "fases": ""
   },
   {
     "id": "Limo",
-    "max": 4
+    "max": 4,
+    "comportamiento": "Se mueve hacia el héroe más cercano.",
+    "fases": ""
   },
   {
     "id": "Goblin",
-    "max": 3
+    "max": 3,
+    "comportamiento": "Se mueve hacia el héroe más cercano.",
+    "fases": ""
   },
   {
     "id": "Murciélago",
-    "max": 3
+    "max": 3,
+    "comportamiento": "Vuela. Se mueve hacia el héroe más cercano.",
+    "fases": ""
   },
   {
-    "id": "Acuática",
-    "max": 3
+    "id": "Sapo",
+    "max": 3,
+    "comportamiento": "Nada. Se mueve hacia el héroe más cercano.",
+    "fases": ""
   },
   {
     "id": "Fénix ancestral",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "Vuela. Se mueve hacia el héroe más cercano.",
+    "fases": "0%: al caer en combate, deja caer cenizas alrededor durante dos rondas y se coloca una ficha de “Cenizas de Fénix”."
   },
   {
     "id": "Cenizas de fénix",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "No se mueve.",
+    "fases": ""
   },
   {
     "id": "Fénix renacido",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "",
+    "fases": ""
   },
   {
     "id": "Árbol marchito",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "No se mueve. Ataca al héroe con menos PS.",
+    "fases": "100-75%: una acción (d10) | 50-75%: al final de cada ronda, aplica esporas en todas las casillas adyacentes | 25-50%:  |  0-25%:"
   },
   {
     "id": "Serpiente Hessa",
     "max": 1,
-    "xpRango": 2
+    "xpRango": 2,
+    "comportamiento": "Se mueve hacia el héroe más cercano.",
+    "fases": "100-51 %: una acción (d10) | 50-0 %: además, un segundo ataque (Enfurecimiento) con −1 dado"
   },
   {
     "id": "Gólem de cristal",
     "max": 1,
-    "xpRango": 3
+    "xpRango": 3,
+    "comportamiento": "Se mueve hacia el héroe más cercano.",
+    "fases": ""
   },
   {
     "id": "Tocón maldito",
-    "max": 3
+    "max": 3,
+    "comportamiento": "",
+    "fases": ""
   }
 ];
 
@@ -477,6 +501,90 @@ DB.enemigos = [
     "inmune": "",
     "nMin": 2,
     "nMax": 2
+  },
+  {
+    "familia": "Sapo",
+    "nombre": "Sapo venenoso",
+    "rango": 1,
+    "fase": "Normal",
+    "ps": 8,
+    "atq": 7,
+    "def": 7,
+    "mag": 1,
+    "res": 7,
+    "dA": 1,
+    "dD": 3,
+    "dM": 1,
+    "dR": 3,
+    "debil": "Rayo",
+    "resiste": "Hielo",
+    "absorbe": "Agua",
+    "inmune": "",
+    "nMin": 2,
+    "nMax": 3
+  },
+  {
+    "familia": "Sapo",
+    "nombre": "Sapo venenoso",
+    "rango": 2,
+    "fase": "Normal",
+    "ps": 14,
+    "atq": 9,
+    "def": 10,
+    "mag": 2,
+    "res": 11,
+    "dA": 2,
+    "dD": 3,
+    "dM": 1,
+    "dR": 3,
+    "debil": "Rayo",
+    "resiste": "Hielo",
+    "absorbe": "Agua",
+    "inmune": "",
+    "nMin": 2,
+    "nMax": 2
+  },
+  {
+    "familia": "Sapo",
+    "nombre": "Sapo venenoso",
+    "rango": 3,
+    "fase": "Normal",
+    "ps": 21,
+    "atq": 10,
+    "def": 12,
+    "mag": 3,
+    "res": 13,
+    "dA": 2,
+    "dD": 4,
+    "dM": 1,
+    "dR": 4,
+    "debil": "Rayo",
+    "resiste": "Hielo",
+    "absorbe": "Agua",
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 2
+  },
+  {
+    "familia": "Sapo",
+    "nombre": "Sapo venenoso",
+    "rango": 4,
+    "fase": "Normal",
+    "ps": 30,
+    "atq": 12,
+    "def": 13,
+    "mag": 4,
+    "res": 14,
+    "dA": 3,
+    "dD": 4,
+    "dM": 1,
+    "dR": 4,
+    "debil": "Rayo",
+    "resiste": "Hielo",
+    "absorbe": "Agua",
+    "inmune": "",
+    "nMin": 1,
+    "nMax": 1
   },
   {
     "familia": "Fénix ancestral",
@@ -942,7 +1050,7 @@ DB.mazos = [
     "d10": "1-4",
     "ataque": "Mordisco",
     "tipo": "Físico",
-    "objetivo": "Se mueve hasta el héroe más cercano",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 1,
     "dados": "ATQ",
     "efecto": "",
@@ -956,12 +1064,12 @@ DB.mazos = [
   {
     "familia": "Lobo",
     "d10": "5-7",
-    "ataque": "Zarpazo",
+    "ataque": "Embiste",
     "tipo": "Físico",
-    "objetivo": "Héroe con menos PS que alcance",
-    "alcance": 1,
+    "objetivo": "Un héroe dentro del alcance",
+    "alcance": 2,
     "dados": "ATQ",
-    "efecto": "",
+    "efecto": "Empuja al objetivo 1 casilla en la dirección del movimiento",
     "extra": [
       -1,
       -1,
@@ -973,11 +1081,11 @@ DB.mazos = [
     "familia": "Lobo",
     "d10": "8-9",
     "ataque": "Aullido",
-    "tipo": "Apoyo",
-    "objetivo": "Lobos a 4 casillas o menos (él incluido) se mueven 2 casillas hacia él",
+    "tipo": "Otro",
+    "objetivo": "Lobos enemigos dentro del alcance",
     "alcance": 4,
     "dados": "-",
-    "efecto": "+1 DA durante 2 rondas (no se acumula). Si está solo, aparece un Lobo R1 (1 vez por lobo y combate; el invocado no da XP de combate).",
+    "efecto": "Aplica +1 dA a los aliados dentro del alcance durante 2 rondas (no se acumula)",
     "extra": [
       0,
       0,
@@ -990,10 +1098,10 @@ DB.mazos = [
     "d10": "10",
     "ataque": "Desgarro",
     "tipo": "Físico",
-    "objetivo": "Héroe más cercano",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 1,
     "dados": "ATQ",
-    "efecto": "El golpe más fuerte",
+    "efecto": "Aplica sangrado durante tantas rondas como éxitos netos (máx. 3 rondas)",
     "extra": [
       2,
       2,
@@ -1006,7 +1114,7 @@ DB.mazos = [
     "d10": "1-4",
     "ataque": "Placaje",
     "tipo": "Físico",
-    "objetivo": "Se mueve hasta el héroe más cercano",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 1,
     "dados": "ATQ",
     "efecto": "",
@@ -1022,10 +1130,10 @@ DB.mazos = [
     "d10": "5-7",
     "ataque": "Ácido",
     "tipo": "Mágico",
-    "objetivo": "Se mueve hasta tener a alcance al héroe más cercano",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 3,
     "dados": "MAG",
-    "efecto": "Con 1 éxito neto o más: Veneno (máx. 2 rondas)",
+    "efecto": "Aplica veneno durante tantas rondas como éxitos netos (máx. 3 rondas)",
     "extra": [
       0,
       0,
@@ -1041,7 +1149,7 @@ DB.mazos = [
     "objetivo": "Todos los héroes adyacentes",
     "alcance": 1,
     "dados": "MAG",
-    "efecto": "Con 1 éxito neto o más: Freno (máx. 2 rondas)",
+    "efecto": "Aplica freno durante tantas rondas como éxitos netos (máx. 3 rondas)",
     "extra": [
       -2,
       -2,
@@ -1056,8 +1164,8 @@ DB.mazos = [
     "tipo": "Cura",
     "objetivo": "Sí mismo",
     "alcance": 0,
-    "dados": "-",
-    "efecto": "Recupera PS (el número del rango, ver fichas.md)",
+    "dados": "RES",
+    "efecto": "Recupera tantos PS como éxitos + 2/3/4/5 según el rango",
     "extra": [
       1,
       2,
@@ -1070,7 +1178,7 @@ DB.mazos = [
     "d10": "1-4",
     "ataque": "Tajo",
     "tipo": "Físico",
-    "objetivo": "Se mueve hasta el héroe más cercano",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 1,
     "dados": "ATQ",
     "efecto": "",
@@ -1086,10 +1194,10 @@ DB.mazos = [
     "d10": "5-7",
     "ataque": "Ataque en grupo",
     "tipo": "Físico",
-    "objetivo": "Héroe con otro goblin adyacente (si no hay, actúa como Tajo)",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 1,
     "dados": "ATQ",
-    "efecto": "+1 dado por cada otro goblin adyacente al objetivo (máx. +2)",
+    "efecto": "+1 dado por cada goblin adyacente al objetivo (máx. +2)",
     "extra": [
       0,
       0,
@@ -1101,11 +1209,11 @@ DB.mazos = [
     "familia": "Goblin",
     "d10": "8-9",
     "ataque": "Trampa",
-    "tipo": "Trampa",
-    "objetivo": "8 casillas que rodean al goblin (con 2 grupos ya en el tablero, actúa como Tajo)",
+    "tipo": "Otro",
+    "objetivo": "Sí mismo",
     "alcance": 1,
     "dados": "Fijos",
-    "efecto": "Éxitos = trampas reales (máx. 8). Se mezclan 8 fichas boca abajo. Quien entra revela y retira la ficha; si es real, 2/3/4/5 PS según rango. Máx. 2 grupos (16 fichas).",
+    "efecto": "Coloca 8 fichas de trampa a su alrededor, siendo reales = éxitos. Se mezclan 8 fichas boca abajo. Si un héroe entra en una casilla con trampa, recibe 2/3/4/5 daño según rango",
     "extra": [
       3,
       4,
@@ -1118,7 +1226,7 @@ DB.mazos = [
     "d10": "10",
     "ataque": "Golpe sucio",
     "tipo": "Físico",
-    "objetivo": "Héroe con menos PS que alcance",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 1,
     "dados": "ATQ",
     "efecto": "Después del ataque se aleja 2 casillas",
@@ -1134,7 +1242,7 @@ DB.mazos = [
     "d10": "1-4",
     "ataque": "Garra ardiente",
     "tipo": "Físico",
-    "objetivo": "Se mueve hasta el héroe más cercano y ataca",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 1,
     "dados": "ATQ",
     "efecto": "",
@@ -1150,10 +1258,10 @@ DB.mazos = [
     "d10": "5-7",
     "ataque": "Lluvia de plumas",
     "tipo": "Mágico",
-    "objetivo": "Héroe con menos PS",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 4,
     "dados": "MAG",
-    "efecto": "Con 1 éxito neto o más: Quemadura = nº de éxitos",
+    "efecto": "Aplica quemadura tantas rondas como éxitos netos (máx. 3)",
     "extra": [
       -1,
       -1,
@@ -1166,10 +1274,10 @@ DB.mazos = [
     "d10": "8-9",
     "ataque": "Remolino de llamas",
     "tipo": "Mágico",
-    "objetivo": "Todos los héroes a 2 casillas o menos",
+    "objetivo": "Todos los héroes dentro del alcance",
     "alcance": 2,
     "dados": "MAG",
-    "efecto": "",
+    "efecto": "Atrapan al objetivo y lo impiden moverse durante dos rondas.",
     "extra": [
       -2,
       -2,
@@ -1182,10 +1290,10 @@ DB.mazos = [
     "d10": "10",
     "ataque": "Llama vital",
     "tipo": "Mágico",
-    "objetivo": "Héroe más cercano; después se aleja hasta 3 casillas",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 2,
     "dados": "MAG",
-    "efecto": "Recupera 2 PS por éxito neto + 2/4/6/8 (según rango)",
+    "efecto": "Recupera 2 PS por éxito neto + 2/4/6/8 (según rango). Después, se aleja hasta 3 casillas.",
     "extra": [
       1,
       1,
@@ -1198,10 +1306,10 @@ DB.mazos = [
     "d10": "1-4",
     "ataque": "Enfurecimiento",
     "tipo": "Físico",
-    "objetivo": "Se mueve hasta el héroe más cercano y ataca",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 1,
     "dados": "ATQ",
-    "efecto": "Ataque físico a un héroe",
+    "efecto": "Golpea violentamente con la cola",
     "extra": [
       1,
       1,
@@ -1214,10 +1322,10 @@ DB.mazos = [
     "d10": "5-7",
     "ataque": "Vaho congelante",
     "tipo": "Mágico",
-    "objetivo": "Héroe a 2 casillas o menos",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 2,
     "dados": "MAG",
-    "efecto": "Con 1 éxito neto o más: Congelación = nº de éxitos",
+    "efecto": "Aplica congelación tantas rondas como éxitos netos (máx. 3)",
     "extra": [
       1,
       1,
@@ -1230,7 +1338,7 @@ DB.mazos = [
     "d10": "8-9",
     "ataque": "Remolino",
     "tipo": "Mágico",
-    "objetivo": "Héroe a 3 casillas o menos",
+    "objetivo": "Un héroe dentro del alcance",
     "alcance": 3,
     "dados": "MAG",
     "efecto": "Atrapa a un enemigo y lo impide moverse durante dos rondas.",
@@ -1246,7 +1354,7 @@ DB.mazos = [
     "d10": "10",
     "ataque": "Tsunami",
     "tipo": "Mágico",
-    "objetivo": "Todos los héroes a 3 casillas o menos",
+    "objetivo": "Todos los héroes dentro del alcance",
     "alcance": 3,
     "dados": "MAG",
     "efecto": "Golpea a todos los héroes a su alcance",
@@ -1255,6 +1363,70 @@ DB.mazos = [
       -1,
       -1,
       -1
+    ]
+  },
+  {
+    "familia": "Árbol marchito",
+    "d10": "1-4",
+    "ataque": "Raíces",
+    "tipo": "Físico",
+    "objetivo": "Hasta dos héroes dentro del alcance",
+    "alcance": 5,
+    "dados": "ATQ",
+    "efecto": "Extiende sus raíces para golpear a los enemigos",
+    "extra": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "familia": "Árbol marchito",
+    "d10": "5-7",
+    "ataque": "Esporas",
+    "tipo": "Otro",
+    "objetivo": "Terreno adyacente",
+    "alcance": 1,
+    "dados": "-",
+    "efecto": "Coloca esporas a su alrededor durante 2 rondas",
+    "extra": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "familia": "Árbol marchito",
+    "d10": "8-9",
+    "ataque": "Vendaval",
+    "tipo": "Mágico",
+    "objetivo": "Todos los héroes dentro del alcance",
+    "alcance": 3,
+    "dados": "MAG",
+    "efecto": "Aplica confusión tantas rondas como éxitos netos (máx. 2)",
+    "extra": [
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "familia": "Árbol marchito",
+    "d10": "10",
+    "ataque": "Rencor del bosque",
+    "tipo": "Mágico",
+    "objetivo": "Todas las criaturas dentro del alcance",
+    "alcance": 10,
+    "dados": "MAG",
+    "efecto": "Recupera tantos PS como éxitos netos entre 2",
+    "extra": [
+      -2,
+      -2,
+      -2,
+      -2
     ]
   }
 ];

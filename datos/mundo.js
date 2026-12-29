@@ -95,7 +95,7 @@ DB.terrenos = [
         "1-6"
       ],
       [
-        "Acuática",
+        "Sapo",
         "7-10"
       ]
     ]

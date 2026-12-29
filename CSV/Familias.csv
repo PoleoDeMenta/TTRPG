@@ -1,13 +1,13 @@
 ﻿Familia,Máximo,Rango de XP,Comportamiento,Fases por PS
-Lobo,3,,Va a por el héroe más cercano. +1 de movimiento si no tiene ninguno a su alcance.,
-Limo,4,,Va a por el héroe más cercano.,
-Goblin,3,,Va a por el héroe más cercano.,
-Murciélago,3,,,
-Acuática,3,,,
-Fénix ancestral,1,3,"Vuela. Renacer (1 vez): al caer deja Cenizas 2 rondas y Brasas alrededor. Si las Cenizas aguantan, renace.",
-Cenizas de fénix,1,3,,
+Lobo,3,,Se mueve hacia el héroe más cercano. +1 de movimiento si no tiene ninguno a su alcance.,
+Limo,4,,Se mueve hacia el héroe más cercano.,
+Goblin,3,,Se mueve hacia el héroe más cercano.,
+Murciélago,3,,Vuela. Se mueve hacia el héroe más cercano.,
+Sapo,3,,Nada. Se mueve hacia el héroe más cercano.,
+Fénix ancestral,1,3,Vuela. Se mueve hacia el héroe más cercano.,"0%: al caer en combate, deja caer cenizas alrededor durante dos rondas y se coloca una ficha de “Cenizas de Fénix”."
+Cenizas de fénix,1,3,No se mueve. ,
 Fénix renacido,1,3,,
-Árbol marchito,1,3,Ocupa 2×2 en el centro. Secuaces: 2 tocones malditos.,
-Serpiente Hessa,1,2,Va a por el héroe más cercano.,"100-51 %: una acción (d10) | 50-0 %: además, un segundo ataque (Enfurecimiento) con −1 dado"
-Gólem de cristal,1,3,Se repara 1 vez (10 % de PS).,
+Árbol marchito,1,3,No se mueve. Ataca al héroe con menos PS.,"100-75%: una acción (d10) | 50-75%: al final de cada ronda, aplica esporas en todas las casillas adyacentes | 25-50%:  |  0-25%: "
+Serpiente Hessa,1,2,Se mueve hacia el héroe más cercano.,"100-51 %: una acción (d10) | 50-0 %: además, un segundo ataque (Enfurecimiento) con −1 dado"
+Gólem de cristal,1,3,Se mueve hacia el héroe más cercano.,
 Tocón maldito,3,,,

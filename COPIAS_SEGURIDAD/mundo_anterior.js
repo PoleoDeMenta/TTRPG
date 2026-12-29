@@ -165,29 +165,29 @@ DB.misiones = [
     "tipoSecundaria": "",
     "idEncuentro": "",
     "objeto": "",
-    "descripcion": "El bosque de las hadas está en peligro. Un poder oscuro está consumiendo su magia y su guardián, el árbol de las hadas, está corrompiendo el bosque.",
-    "objetivo": "Salva el bosque de las hadas poniendo fin al poder oscuro que lo asola.",
-    "limite": 23,
+    "descripcion": "Las luces de las hadas se apagan en el bosque de Alba. Aldair, su árbol guardián, está siendo consumido por un poder oscuro que corrompe todo lo que tocan sus raíces.",
+    "objetivo": "Salvad el bosque de Alba poniendo fin al poder oscuro que consume a Aldair.",
+    "limite": 28,
     "etapas": [
       [
         1,
-        9
+        10
       ],
       [
-        10,
-        16
+        11,
+        19
       ],
       [
-        17,
-        23
+        20,
+        28
       ]
     ],
     "alInteractuar": "",
     "desbloquea": "",
-    "introduccion": "",
+    "introduccion": "Desde que existe memoria, el bosque de Alba ha brillado de noche. Miles de hadas danzaban entre las ramas, alimentadas por la savia de Aldair, el Árbol Guardián, cuyas raíces abrazan cada arroyo y cada piedra.\n\nHace tres noches, una de las luces se apagó. Luego fueron cientos. Las hojas se vuelven negras, los animales huyen y las aguas que antes curaban ahora amargan. Los pocos que se han acercado al corazón del bosque hablan de un susurro entre las ramas… y de un guardián que ya no reconoce a los suyos.\n\nAlgo oscuro se ha enroscado en las raíces de Aldair. Si el árbol cae, las hadas caerán con él, y la podredumbre llegará a las puertas de la ciudad.\n\nVosotros habéis respondido a la llamada. Preparaos bien: el bosque no perdona las prisas, pero tampoco esperará para siempre.",
     "objetosIniciales": "Armas: Espada de madera, Bastón de aprendiz, Daga de cobre, Nudilleras de bronce.\nArmaduras: Ropa de viajero, Armadura básica, Ropajes de peleador, Túnica de aprendiz.\nAccesorios y otros: Brazalete de guerrero, Collar de canalización, Visor certero, Gema de fuego, Gema de hielo, Gema de rayo.",
     "encuentroFinal": "AE02",
-    "textoFinal": "La podredumbre retrocede y las luces de las hadas vuelven a encenderse en el bosque. Alba está a salvo.",
+    "textoFinal": "La corteza negra se resquebraja y de ella cae una astilla de cristal oscuro, que se deshace al tocar la luz. Aldair despierta. Una a una, las hadas vuelven a brillar y Alba recupera su amanecer. Pero aquel cristal no nació en el bosque… venía de la montaña.",
     "combate": "",
     "lugar": "",
     "nodos": [
@@ -195,8 +195,30 @@ DB.misiones = [
         "id": "AN01",
         "nodo": 1,
         "nombre": "Ciudad de las hadas",
-        "descripcion": "Los habitantes de la ciudad nos cuentan que el bosque está perdiendo su magia.",
-        "objetivo": "Investiga qué está provocando la corrupción.",
+        "descripcion": "Los faroles arden en pleno día. Desde que las hadas callan, nadie en la ciudad se fía de las sombras.",
+        "objetivo": "Averiguad qué se sabe de la corrupción.",
+        "alInteractuar": "El viejo farolero Teodor os detiene: «Sin la luz de las hadas vais a ciegas. En el santuario del bosque queda una gema que guarda fuego, hielo y rayo. Si alguien la merece, sois vosotros».",
+        "desbloquea": [
+          "A03"
+        ],
+        "combate": ""
+      },
+      {
+        "id": "AN06",
+        "nodo": 2,
+        "nombre": "Camino de Alba",
+        "descripcion": "El camino que une la ciudad con el bosque. Las flores de los márgenes se han vuelto grises.",
+        "objetivo": "",
+        "alInteractuar": "",
+        "desbloquea": [],
+        "combate": ""
+      },
+      {
+        "id": "AN07",
+        "nodo": 3,
+        "nombre": "Linde del bosque",
+        "descripcion": "Aquí empiezan los árboles antiguos. No se oye un solo pájaro.",
+        "objetivo": "",
         "alInteractuar": "",
         "desbloquea": [],
         "combate": ""
@@ -204,10 +226,10 @@ DB.misiones = [
       {
         "id": "AN04",
         "nodo": 4,
-        "nombre": "Corazón de Lumen",
-        "descripcion": "El aire huele a podredumbre. En el centro del bosque se alza el árbol de las hadas, marchito.",
-        "objetivo": "",
-        "alInteractuar": "",
+        "nombre": "Corazón del bosque",
+        "descripcion": "El aire huele a podredumbre. En el centro del claro se alza Aldair, retorcido y sin una sola luz.",
+        "objetivo": "Poned fin al poder oscuro.",
+        "alInteractuar": "Las raíces se cierran a vuestra espalda. La corteza de Aldair se abre como un párpado y una voz que no es la suya susurra: «La luz se acabó». Una vez dentro no habrá vuelta atrás.",
         "desbloquea": [],
         "combate": "AE02"
       },
@@ -215,21 +237,31 @@ DB.misiones = [
         "id": "AN03",
         "nodo": 5,
         "nombre": "Aldea Karik",
-        "descripcion": "Los héroes llegan a la pequeña aldea Karik, al pie de la montaña, donde deciden descansar. Algunos habitantes están inquietos, quizás deberían preguntar a los aldeanos…",
-        "objetivo": "",
-        "alInteractuar": "Una anciana os cuenta que la serpiente del lago Hessa, antes pacífica, ahora ataca a quien se acerca. También os habla de un objeto muy preciado escondido en Juncal.",
+        "descripcion": "Una pequeña aldea de leñadores al pie de la montaña. Las puertas se cierran antes de que anochezca.",
+        "objetivo": "Descansad y preguntad a los aldeanos.",
+        "alInteractuar": "La anciana Marga habla primero: «Nessa nunca hizo daño a nadie… hasta que el agua se volvió negra. Con el rayo quizá podáis aturdirla». Bron, un leñador con los brazos vendados, añade: «El guardián bebe de la tierra y se burla de las tormentas. Pero su madera está seca: temerá al fuego. En mi vieja forja queda una brasa que os servirá».",
         "desbloquea": [
           "A01",
-          "A03"
+          "A02"
         ],
+        "combate": ""
+      },
+      {
+        "id": "AN08",
+        "nodo": 6,
+        "nombre": "Cruce del Espejo",
+        "descripcion": "Un mojón gastado señala el lago a un lado y Juncal al otro.",
+        "objetivo": "",
+        "alInteractuar": "",
+        "desbloquea": [],
         "combate": ""
       },
       {
         "id": "AN02",
         "nodo": 7,
         "nombre": "Lago Hessa",
-        "descripcion": "El agua del lago está oscura y su guardián parece haberse vuelto hostil.",
-        "objetivo": "Descubre qué le ha ocurrido al guardián.",
+        "descripcion": "El agua está negra e inmóvil. Algo enorme dibuja círculos bajo la superficie.",
+        "objetivo": "Descubrid qué le ha ocurrido a la guardiana del lago.",
         "alInteractuar": "",
         "desbloquea": [],
         "combate": ""
@@ -238,7 +270,47 @@ DB.misiones = [
         "id": "AN05",
         "nodo": 8,
         "nombre": "Juncal",
-        "descripcion": "Una pequeña aldea entre juncos, junto al lago.",
+        "descripcion": "Casas sobre pilotes entre los juncos. Los pescadores llevan días sin echar las redes.",
+        "objetivo": "Reponed fuerzas y provisiones.",
+        "alInteractuar": "La mercader Nela abre su puesto: «Quedan pociones y antídotos. Si vais al lago, no vayáis sin ellos».",
+        "desbloquea": [],
+        "combate": ""
+      },
+      {
+        "id": "AN09",
+        "nodo": 9,
+        "nombre": "Santuario de las luciérnagas",
+        "descripcion": "Un altar cubierto de musgo donde aún resisten unas pocas luces temblorosas.",
+        "objetivo": "",
+        "alInteractuar": "",
+        "desbloquea": [],
+        "combate": ""
+      },
+      {
+        "id": "AN10",
+        "nodo": 10,
+        "nombre": "Forja vieja",
+        "descripcion": "Una forja abandonada. Entre las cenizas, algo sigue dando calor.",
+        "objetivo": "",
+        "alInteractuar": "",
+        "desbloquea": [],
+        "combate": ""
+      },
+      {
+        "id": "AN11",
+        "nodo": 11,
+        "nombre": "Llanura de Brezo",
+        "descripcion": "Brezo alto y viento. Desde aquí se ve cómo la mancha negra avanza sobre el bosque.",
+        "objetivo": "",
+        "alInteractuar": "",
+        "desbloquea": [],
+        "combate": ""
+      },
+      {
+        "id": "AN12",
+        "nodo": 12,
+        "nombre": "Claro marchito",
+        "descripcion": "Tocones negros donde antes había un anillo de hadas. El susurro se oye cada vez más cerca.",
         "objetivo": "",
         "alInteractuar": "",
         "desbloquea": [],
@@ -256,9 +328,9 @@ DB.misiones = [
             "rango": 1,
             "n": 1,
             "rangosDesde": [
-              4,
-              8,
-              12
+              6,
+              11,
+              16
             ]
           }
         ]
@@ -273,9 +345,9 @@ DB.misiones = [
             "rango": 1,
             "n": 1,
             "rangosDesde": [
-              6,
-              12,
-              17
+              8,
+              15,
+              21
             ]
           },
           {
@@ -283,9 +355,9 @@ DB.misiones = [
             "rango": 1,
             "n": 2,
             "rangosDesde": [
-              8,
-              14,
-              18
+              10,
+              17,
+              23
             ]
           }
         ]
@@ -300,9 +372,9 @@ DB.misiones = [
     "tipoSecundaria": "combate",
     "idEncuentro": "AE01",
     "objeto": "Anillo del pescador",
-    "descripcion": "El espíritu guardián del lago Hessa, la serpiente Nessa, se ha enfurecido debido a la corrupción del bosque. Debemos calmar su ira antes de que sea demasiado tarde.",
-    "objetivo": "Enfréntate y derrota a Nessa, guardián del lago.",
-    "limite": 12,
+    "descripcion": "Nessa, la serpiente que protege el lago Hessa, bebe de aguas que las raíces de Aldair han envenenado. La que antes guiaba a los pescadores ahora hunde sus barcas.",
+    "objetivo": "Enfrentaos a Nessa y liberadla de la corrupción.",
+    "limite": 18,
     "etapas": [],
     "alInteractuar": "",
     "desbloquea": "",
@@ -317,15 +389,15 @@ DB.misiones = [
     "fijos": []
   },
   {
-    "id": "A03",
-    "nombre": "El objeto escondido",
+    "id": "A02",
+    "nombre": "La brasa del leñador",
     "tipo": "secundaria",
     "disponibleEn": "A",
     "tipoSecundaria": "objeto",
     "idEncuentro": "",
-    "objeto": "Gema arcana",
-    "descripcion": "Dicen que en Juncal se guarda un objeto muy preciado.",
-    "objetivo": "Encuentra el objeto en Juncal.",
+    "objeto": "Brasa ancestral",
+    "descripcion": "Bron, leñador de Karik, guardaba en la vieja forja una brasa que nunca se apaga. Dice que es lo único que la madera corrompida teme.",
+    "objetivo": "Recuperad la Brasa ancestral en la Forja vieja.",
     "etapas": [],
     "alInteractuar": "",
     "desbloquea": "",
@@ -334,7 +406,30 @@ DB.misiones = [
     "encuentroFinal": "",
     "textoFinal": "",
     "combate": "",
-    "lugar": "AN05",
+    "lugar": "AN10",
+    "xp": 4,
+    "nodos": [],
+    "fijos": []
+  },
+  {
+    "id": "A03",
+    "nombre": "El objeto escondido",
+    "tipo": "secundaria",
+    "disponibleEn": "A",
+    "tipoSecundaria": "objeto",
+    "idEncuentro": "",
+    "objeto": "Gema arcana",
+    "descripcion": "El farolero de la ciudad asegura que en el Santuario de las luciérnagas duerme una gema que responde al fuego, al hielo y al rayo.",
+    "objetivo": "Recuperad la Gema arcana en el Santuario de las luciérnagas.",
+    "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "",
+    "textoFinal": "",
+    "combate": "",
+    "lugar": "AN09",
     "xp": 4,
     "nodos": [],
     "fijos": []
