@@ -232,3 +232,13 @@ body{font-synthesis:none;letter-spacing:.02em}
 .best-semijefe .best-banner{background:var(--mod)}
 .best-atks{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .best-dado{display:inline-block;border:1px solid var(--gold);border-radius:5px;padding:0 6px;color:var(--gold);white-space:nowrap}
+
+/* Acentos de jefes y semijefes a juego con su fondo. */
+.best-entry.best-jefe{--gold:#ffa3ad;--bg:#1c0618;--gold-ink:#3a0712;--muted:#f4c6d4;--line2:#efc3cf;--panel2:rgba(40,4,28,.5);--btn1:#8a2b55;--btn2:#4a1236;--on1:#ffc4ca;--on2:#f07887}
+.best-entry.best-semijefe{--gold:#ffbd73;--bg:#1e0e08;--gold-ink:#341a02;--muted:#f3d3b8;--line2:#eccdb0;--panel2:rgba(34,14,8,.5);--btn1:#8a522b;--btn2:#4a2818;--on1:#ffd6a3;--on2:#ee9440}
+.best-jefe .btn,.best-semijefe .btn{background:linear-gradient(180deg,var(--btn1),var(--btn2))}
+.best-jefe .btn.gold,.best-semijefe .btn.gold{background:linear-gradient(180deg,var(--on1),var(--on2));border-color:var(--on1);color:var(--gold-ink)}
+
+/* Dados (D. ATQ, D. DEF...) diferenciados de los atributos. */
+.tile.dado{border:2px solid var(--gold);background:rgba(0,0,0,.45)}
+.tile.dado .k,.tile.dado .v{color:var(--gold)}

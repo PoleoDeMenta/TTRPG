@@ -394,12 +394,15 @@ function enemyDefeated(e) {
     sk + '</div>' : '') + '</div>';
 }
 
+  // Muestra la fórmula de la tirada: dados del enemigo + el extra del ataque según su rango.
   function dadosTxt(m, e, d) {
     var ex = (m.extra && m.extra[e.rango - 1]) || 0;
-    if (m.dados === 'ATQ') return 'ATQ ' + d.atq + ' · ' + Math.max(0, d.dA + ex) + ' dados';
-    if (m.dados === 'MAG') return 'MAG ' + d.mag + ' · ' + Math.max(0, d.dM + ex) + ' dados';
+    var mas = ex > 0 ? ' + ' + ex : ex < 0 ? ' − ' + (-ex) : '';
+    if (m.tipo === 'Cura') return 'dR' + mas;
+    if (m.dados === 'ATQ') return 'dA' + mas;
+    if (m.dados === 'MAG') return 'dM' + mas;
     if (m.dados === 'Fijos') return ex + ' dados fijos';
-    return m.tipo === 'Cura' ? 'valor ' + ex : '—';
+    return '—';
   }
 
   function deckHtml(e, d) {

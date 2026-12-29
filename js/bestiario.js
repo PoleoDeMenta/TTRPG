@@ -136,7 +136,7 @@ JRPG.bestiario = (function () {
       }).join('') + '</div>' +
       '<div class="tile"><span class="k">PUNTOS DE SALUD</span><span class="v">' + (e.ps == null ? '—' : e.ps) + '</span></div>' +
       '<div class="grid4">' + attrs.map(function (a) {
-        return '<div class="tile"><span class="k">' + a[0] + '</span><span class="v">' + (a[1] == null ? '—' : a[1]) + '</span></div>';
+        return '<div class="tile' + (a[0].indexOf('D. ') === 0 ? ' dado' : '') + '"><span class="k">' + a[0] + '</span><span class="v">' + (a[1] == null ? '—' : a[1]) + '</span></div>';
       }).join('') + '</div>' +
       (effects.length ? '<div><div class="label">Afinidades elementales</div><div class="chips">' + effects.map(function (x) {
         return '<span class="chip">' + x[0] + ': ' + esc(x[1]) + '</span>';
