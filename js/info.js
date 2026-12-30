@@ -488,7 +488,7 @@ JRPG.info = (function () {
         if (m.tipoSecundaria === 'combate') {
           h += '<span class="muted small">Objetivo: derrotar al enemigo del encuentro.</span>';
         } else if (m.tipoSecundaria === 'objeto') {
-          h += '<span class="muted small">Objeto: ' +
+          h += '<span class="muted small">Recompensa: ' +
             ui.esc(m.objeto || '') + '</span>';
         }
 

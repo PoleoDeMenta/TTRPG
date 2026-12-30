@@ -78,6 +78,13 @@ DB.familias = [
     "max": 3,
     "comportamiento": "",
     "fases": ""
+  },
+  {
+    "id": "Dragón eterno",
+    "max": 1,
+    "xpRango": 3,
+    "comportamiento": "Se mueve hacia el héroe más cercano. Provoca freno en todas las casillas a su alrededor.",
+    "fases": ""
   }
 ];
 

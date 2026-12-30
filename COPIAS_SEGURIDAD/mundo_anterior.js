@@ -95,7 +95,7 @@ DB.terrenos = [
         "1-6"
       ],
       [
-        "Acuática",
+        "Sapo",
         "7-10"
       ]
     ]
@@ -134,29 +134,6 @@ DB.terrenos = [
 ];
 
 DB.misiones = [
-  {
-    "id": "libre",
-    "nombre": "Libre (sin misión)",
-    "tipo": "",
-    "disponibleEn": "",
-    "tipoSecundaria": "",
-    "idEncuentro": "",
-    "objeto": "",
-    "descripcion": "",
-    "objetivo": "",
-    "limite": 50,
-    "etapas": [],
-    "alInteractuar": "",
-    "desbloquea": "",
-    "introduccion": "",
-    "objetosIniciales": "",
-    "encuentroFinal": "",
-    "textoFinal": "",
-    "combate": "",
-    "lugar": "",
-    "nodos": [],
-    "fijos": []
-  },
   {
     "id": "A",
     "nombre": "El bosque que se apaga",
@@ -239,7 +216,7 @@ DB.misiones = [
         "nombre": "Aldea Karik",
         "descripcion": "Una pequeña aldea de leñadores al pie de la montaña. Las puertas se cierran antes de que anochezca.",
         "objetivo": "Descansad y preguntad a los aldeanos.",
-        "alInteractuar": "La anciana Marga habla primero: «Nessa nunca hizo daño a nadie… hasta que el agua se volvió negra. Con el rayo quizá podáis aturdirla». Bron, un leñador con los brazos vendados, añade: «El guardián bebe de la tierra y se burla de las tormentas. Pero su madera está seca: temerá al fuego. En mi vieja forja queda una brasa que os servirá».",
+        "alInteractuar": "En la posada de la aldea os encontrais con varios habitantes. La anciana Marga habla primero: «Nessa nunca hizo daño a nadie… hasta que el agua se volvió negra. Con el rayo quizá podáis aturdirla». Bron, un leñador con los brazos vendados, añade: «El guardián bebe de la tierra y se burla de las tormentas. Pero su madera está seca: temerá al fuego. En mi vieja forja queda una brasa que os servirá».",
         "desbloquea": [
           "A01",
           "A02"
@@ -396,7 +373,7 @@ DB.misiones = [
     "tipoSecundaria": "objeto",
     "idEncuentro": "",
     "objeto": "Brasa ancestral",
-    "descripcion": "Bron, leñador de Karik, guardaba en la vieja forja una brasa que nunca se apaga. Dice que es lo único que la madera corrompida teme.",
+    "descripcion": "Bron, leñador de Karik, guardaba en la vieja forja una brasa que nunca se apaga. Dice que la madera corrompida teme su poder.",
     "objetivo": "Recuperad la Brasa ancestral en la Forja vieja.",
     "etapas": [],
     "alInteractuar": "",
@@ -478,7 +455,7 @@ DB.misiones = [
         "nombre": "Cantera",
         "descripcion": "",
         "objetivo": "",
-        "alInteractuar": "En la cantera en lo alto de la montaña os encontráis con un joven aventurero. Os advierte que la mina abandonada est´acumulando una enorme cantidad de calor y cree saber el por qué. Aun así os advierte del peligro de entrar en ella.",
+        "alInteractuar": "En la cantera en lo alto de la montaña os encontráis con un joven aventurero. Os advierte que la mina abandonada está acumulando una enorme cantidad de calor y cree saber el por qué. Aun así os advierte del peligro de entrar en ella.",
         "desbloquea": [
           "B02"
         ],
@@ -564,7 +541,6 @@ DB.misiones = [
     "objeto": "",
     "descripcion": "El fénix de la montaña maldita ha despertado. Solo los verdaderos héroes son capaces de enfrentarse a sus llamas y derrotarlo.",
     "objetivo": "Derrota al fénix de la montaña abandonada.",
-    "disponibleDesde": 3,
     "etapas": [],
     "alInteractuar": "",
     "desbloquea": "",
@@ -616,6 +592,64 @@ DB.misiones = [
     "lugar": "",
     "nodos": [],
     "fijos": []
+  },
+  {
+    "id": "C",
+    "nombre": "El despertar del Dragón Eterno",
+    "tipo": "principal",
+    "disponibleEn": "",
+    "tipoSecundaria": "",
+    "idEncuentro": "",
+    "objeto": "",
+    "descripcion": "Durante siglos, las montañas del fin del mundo han permanecido selladas. Ahora, terremotos, tormentas de fuego y criaturas ancestrales anuncian el regreso de una entidad que se creía desaparecida: el Dragón Eterno.",
+    "objetivo": "Detened el despertar del Dragón Eterno antes de que su fuego consuma el mundo.",
+    "limite": 57,
+    "etapas": [
+      [
+        1,
+        15
+      ],
+      [
+        16,
+        29
+      ],
+      [
+        30,
+        43
+      ],
+      [
+        44,
+        57
+      ]
+    ],
+    "alInteractuar": "",
+    "desbloquea": "",
+    "introduccion": "Las antiguas leyendas hablan de una criatura anterior a los reinos, los dioses y la propia memoria de los hombres. El Dragón Eterno no nació de ningún huevo ni fue creado por magia alguna. Según los textos más antiguos, siempre ha existido, dormido bajo las montañas del confín del mundo.\n\nDurante incontables generaciones, su sueño ha mantenido el equilibrio entre las fuerzas elementales. Pero algo ha cambiado. Los terremotos sacuden regiones enteras, los volcanes despiertan y el cielo se cubre de nubes ardientes. En las aldeas cercanas a las montañas han comenzado a aparecer criaturas que nadie había visto jamás.\nLos sabios han encontrado referencias a un antiguo sello que mantiene al dragón dormido. Sus fragmentos se encuentran dispersos por las tierras que rodean la montaña y alguien está reuniéndolos para romper la prisión.\n\nSi el Dragón Eterno despierta por completo, ningún ejército podrá detenerlo. Deberéis descubrir quién está detrás de su despertar, recuperar los secretos del antiguo sello y alcanzar el corazón de la montaña antes de que sea demasiado tarde.",
+    "objetosIniciales": "Armas: Espada de madera, Bastón de aprendiz, Daga de cobre, Nudilleras de bronce.\nArmaduras: Ropa de viajero, Armadura básica, Ropajes de peleador, Túnica de aprendiz.\nAccesorios y otros: Brazalete de guerrero, Collar de canalización, Visor certero, Gema de fuego, Gema de hielo, Gema de rayo.",
+    "encuentroFinal": "CE01",
+    "textoFinal": "El rugido del Dragón Eterno hace temblar la montaña por última vez. Su cuerpo comienza a deshacerse en miles de partículas luminosas que ascienden hacia el cielo. Durante unos instantes, el mundo entero queda en silencio.\n\nLas tormentas desaparecen, los volcanes se apagan y las criaturas corrompidas recuperan su naturaleza. Habéis conseguido detener una amenaza que existía desde antes de la historia.\n\nSin embargo, entre las cenizas queda una pequeña escama dorada que todavía conserva calor. En su interior se distingue un símbolo desconocido. Quizá el Dragón Eterno no era el origen de todo aquello, sino el guardián de algo mucho más antiguo.",
+    "combate": "",
+    "lugar": "",
+    "nodos": [],
+    "fijos": [
+      {
+        "id": "CE01",
+        "nombre": "Dragón eterno",
+        "nota": "Jefe misión C",
+        "enemigos": [
+          {
+            "familia": "Dragón eterno",
+            "rango": 1,
+            "n": 1,
+            "rangosDesde": [
+              15,
+              29,
+              43
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 

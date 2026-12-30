@@ -23,3 +23,7 @@ Gólem de cristal,Gólem de cristal,1,Lenta,65,10,12,5,14,3,3,1,4,Rayo,Fuego,,Ti
 Gólem de cristal,Gólem de cristal,2,Lenta,90,12,13,5,15,3,4,1,4,Rayo,Fuego,,Tierra
 Gólem de cristal,Gólem de cristal,3,Lenta,110,14,14,6,16,4,4,2,5,Rayo,Fuego,,Tierra
 Gólem de cristal,Gólem de cristal,4,Lenta,130,16,15,6,17,4,5,2,5,Rayo,Fuego,,Tierra
+Dragón eterno,Dragón eterno,1,Normal,65,10,12,13,12,3,3,4,3,Luz,Fuego;Tierra,,Oscuridad
+Dragón eterno,Dragón eterno,2,Normal,90,11,13,14,13,4,3,4,4,Luz,Fuego;Tierra,,Oscuridad
+Dragón eterno,Dragón eterno,3,Normal,120,13,14,15,14,4,4,5,4,Luz,Fuego;Tierra,,Oscuridad
+Dragón eterno,Dragón eterno,4,Normal,150,14,15,16,15,5,4,6,5,Luz,Fuego;Tierra,,Oscuridad

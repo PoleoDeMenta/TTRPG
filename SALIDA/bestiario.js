@@ -78,6 +78,13 @@ DB.familias = [
     "max": 3,
     "comportamiento": "",
     "fases": ""
+  },
+  {
+    "id": "Dragón eterno",
+    "max": 1,
+    "xpRango": 3,
+    "comportamiento": "Se mueve hacia el héroe más cercano. Provoca freno en todas las casillas a su alrededor.",
+    "fases": "100-75%: una acción (d10) cada dos rondas | 50-75%: una acción (d10) cada ronda | 25-50%:  |  0-25%: aplica freno en todo el escenario cada ronda"
   }
 ];
 
@@ -1041,6 +1048,82 @@ DB.enemigos = [
     "resiste": "Fuego",
     "absorbe": "",
     "inmune": "Tierra"
+  },
+  {
+    "familia": "Dragón eterno",
+    "nombre": "Dragón eterno",
+    "rango": 1,
+    "fase": "Normal",
+    "ps": 65,
+    "atq": 10,
+    "def": 12,
+    "mag": 13,
+    "res": 12,
+    "dA": 3,
+    "dD": 3,
+    "dM": 4,
+    "dR": 3,
+    "debil": "Luz",
+    "resiste": "Fuego;Tierra",
+    "absorbe": "",
+    "inmune": "Oscuridad"
+  },
+  {
+    "familia": "Dragón eterno",
+    "nombre": "Dragón eterno",
+    "rango": 2,
+    "fase": "Normal",
+    "ps": 90,
+    "atq": 11,
+    "def": 13,
+    "mag": 14,
+    "res": 13,
+    "dA": 4,
+    "dD": 3,
+    "dM": 4,
+    "dR": 4,
+    "debil": "Luz",
+    "resiste": "Fuego;Tierra",
+    "absorbe": "",
+    "inmune": "Oscuridad"
+  },
+  {
+    "familia": "Dragón eterno",
+    "nombre": "Dragón eterno",
+    "rango": 3,
+    "fase": "Normal",
+    "ps": 120,
+    "atq": 13,
+    "def": 14,
+    "mag": 15,
+    "res": 14,
+    "dA": 4,
+    "dD": 4,
+    "dM": 5,
+    "dR": 4,
+    "debil": "Luz",
+    "resiste": "Fuego;Tierra",
+    "absorbe": "",
+    "inmune": "Oscuridad"
+  },
+  {
+    "familia": "Dragón eterno",
+    "nombre": "Dragón eterno",
+    "rango": 4,
+    "fase": "Normal",
+    "ps": 150,
+    "atq": 14,
+    "def": 15,
+    "mag": 16,
+    "res": 15,
+    "dA": 5,
+    "dD": 4,
+    "dM": 6,
+    "dR": 5,
+    "debil": "Luz",
+    "resiste": "Fuego;Tierra",
+    "absorbe": "",
+    "inmune": "Oscuridad"
   }
 ];
 
@@ -1427,6 +1510,70 @@ DB.mazos = [
       -2,
       -2,
       -2
+    ]
+  },
+  {
+    "familia": "Dragón eterno",
+    "d10": "1-4",
+    "ataque": "Zarpazo ancestral",
+    "tipo": "Físico",
+    "objetivo": "Un héroe dentro del alcance",
+    "alcance": 1,
+    "dados": "ATQ",
+    "efecto": "Golpea con sus garras",
+    "extra": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "familia": "Dragón eterno",
+    "d10": "5-7",
+    "ataque": "Aliento dracónico",
+    "tipo": "Mágico",
+    "objetivo": "Un héroe dentro del alcance",
+    "alcance": 4,
+    "dados": "MAG",
+    "efecto": "Aplica quemadura tantas rondas como éxitos netos (máx. 3)",
+    "extra": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "familia": "Dragón eterno",
+    "d10": "8-9",
+    "ataque": "Pulso devastador",
+    "tipo": "Mágico",
+    "objetivo": "Todos los héroes dentro del alcance",
+    "alcance": 3,
+    "dados": "MAG",
+    "efecto": "Empuja a los objetivos hasta 2 casillas",
+    "extra": [
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "familia": "Dragón eterno",
+    "d10": "10",
+    "ataque": "Cataclismo eterno",
+    "tipo": "Mágico",
+    "objetivo": "Todos los héroes dentro del alcance",
+    "alcance": 5,
+    "dados": "MAG",
+    "efecto": "Inflige daño a todos los objetivos y recupera 2 PS por cada éxito neto obtenido (máx. 10 PS)",
+    "extra": [
+      1,
+      1,
+      2,
+      2
     ]
   }
 ];

@@ -11,3 +11,7 @@ Serpiente Hessa,10,Tsunami,Mágico,Todos los héroes dentro del alcance,3,MAG,-1
 Árbol marchito,5-7,Esporas,Otro,Terreno adyacente,1,-,0,0,0,0,Coloca esporas a su alrededor durante 2 rondas
 Árbol marchito,8-9,Vendaval,Mágico,Todos los héroes dentro del alcance,3,MAG,-1,-1,-1,-1,Aplica confusión tantas rondas como éxitos netos (máx. 2)
 Árbol marchito,10,Rencor del bosque,Mágico,Todas las criaturas dentro del alcance,10,MAG,-2,-2,-2,-2,Recupera tantos PS como éxitos netos entre 2
+Dragón eterno,1-4,Zarpazo ancestral,Físico,Un héroe dentro del alcance,1,ATQ,1,1,1,1,Golpea con sus garras
+Dragón eterno,5-7,Aliento dracónico,Mágico,Un héroe dentro del alcance,4,MAG,0,0,1,1,Aplica quemadura tantas rondas como éxitos netos (máx. 3)
+Dragón eterno,8-9,Pulso devastador,Mágico,Todos los héroes dentro del alcance,3,MAG,-1,-1,-1,-1,Empuja a los objetivos hasta 2 casillas
+Dragón eterno,10,Cataclismo eterno,Mágico,Todos los héroes dentro del alcance,5,MAG,1,1,2,2,Inflige daño a todos los objetivos y recupera 2 PS por cada éxito neto obtenido (máx. 10 PS)
