@@ -1154,7 +1154,7 @@ DB.enemigos = [
     "dM": 4,
     "dR": 3,
     "debil": "Luz",
-    "resiste": "Fuego;Tierra",
+    "resiste": "Fuego; Tierra",
     "absorbe": "",
     "inmune": "Oscuridad"
   },
@@ -1173,7 +1173,7 @@ DB.enemigos = [
     "dM": 4,
     "dR": 4,
     "debil": "Luz",
-    "resiste": "Fuego;Tierra",
+    "resiste": "Fuego; Tierra",
     "absorbe": "",
     "inmune": "Oscuridad"
   },
@@ -1192,7 +1192,7 @@ DB.enemigos = [
     "dM": 5,
     "dR": 4,
     "debil": "Luz",
-    "resiste": "Fuego;Tierra",
+    "resiste": "Fuego; Tierra",
     "absorbe": "",
     "inmune": "Oscuridad"
   },
@@ -1211,7 +1211,7 @@ DB.enemigos = [
     "dM": 6,
     "dR": 5,
     "debil": "Luz",
-    "resiste": "Fuego;Tierra",
+    "resiste": "Fuego; Tierra",
     "absorbe": "",
     "inmune": "Oscuridad"
   }
