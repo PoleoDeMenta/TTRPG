@@ -47,5 +47,10 @@ Las tormentas desaparecen, los volcanes se apagan y las criaturas corrompidas re
 
 Sin embargo, entre las cenizas queda una pequeña escama dorada que todavía conserva calor. En su interior se distingue un símbolo desconocido. Quizá el Dragón Eterno no era el origen de todo aquello, sino el guardián de algo mucho más antiguo.",,,
 CN15,nodo,C,15,Santuario del dragón,,,,,,Combate contra el Dragón eterno,Jefe misión C,,,,,,,,,Aplacad la ira del Dragón eterno.,,,,,,,,,,CE01,,
+CN01,nodo,C,1,Ciudad Trostik,,,,,,,,,,,,,,,"Una gran ciudad al sur de la región. Sus habitantes viven apaciblemente gracias al gobierno de los hermanos Kusurik, actuales monarcas de la región.
+
+La ciudad está llena de vida y actividad, con tiendas y tabernas donde poder pasar el rato.",,,,,"En la taberna, los héroes encuentran un bardo cantando canciones del reino. Una de ellas, la ""Balada del dragón"" les llama la atención, al decir que en las profundidades del bosque hay un altar sagrado, donde se puede encontrar un arma encantada capaz de debilitar las almas corruptas.",C01,,,,,,,
+CN02,nodo,C,7,Claro del bosque,,,,,,,,,,,,,,,"El bosque XX siempre ha estado rodeado de un halo de misterio. En lo más profundo, un claro deja pasar la luz e ilumina el altar del guardián del bosque.",,,,,,,,,,,,,
 ,combate,C,,,,,,,CE01,Dragón eterno,Jefe misión C,Dragón eterno,1,1,15,29,43,,,,,,,,,,,,,,,
 T1,mision,T1,,,Prueba de misión,principal,,,,,,,,,,,,,,, ,36,1-9;10-16;17-23;24-36,,,,,,,,,
+C01,mision,C01,,,Las armas encantadas,secundaria,C,objeto,,,,,,,,,,"Espada, arco, bastón y guanteletes encantados",En el corazón del bosque se encuentra un altar sagrado. Dicen que aquellos de corazón puro podrán obtener el tesoro que guarda.,Encuentra el altar sagrado y consigue las armas encantadas.,,,,,,,,,,,,4
