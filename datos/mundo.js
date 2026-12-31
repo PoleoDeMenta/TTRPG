@@ -592,6 +592,28 @@ DB.misiones = [
     "lugar": "",
     "nodos": [
       {
+        "id": "CN01",
+        "nodo": 1,
+        "nombre": "Ciudad Trostik",
+        "descripcion": "Una gran ciudad al sur de la región. Sus habitantes viven apaciblemente gracias al gobierno de los hermanos Kusurik, actuales monarcas de la región.\n\nLa ciudad está llena de vida y actividad, con tiendas y tabernas donde poder pasar el rato.",
+        "objetivo": "",
+        "alInteractuar": "En la taberna, los héroes encuentran un bardo cantando canciones del reino. Una de ellas, la \"Balada del dragón\" les llama la atención, al decir que en las profundidades del bosque hay un altar sagrado, donde se puede encontrar un arma encantada capaz de debilitar las almas corruptas.",
+        "desbloquea": [
+          "C01"
+        ],
+        "combate": ""
+      },
+      {
+        "id": "CN02",
+        "nodo": 7,
+        "nombre": "Claro del bosque",
+        "descripcion": "El bosque XX siempre ha estado rodeado de un halo de misterio. En lo más profundo, un claro deja pasar la luz e ilumina el altar del guardián del bosque.",
+        "objetivo": "",
+        "alInteractuar": "",
+        "desbloquea": [],
+        "combate": ""
+      },
+      {
         "id": "CN15",
         "nodo": 15,
         "nombre": "Santuario del dragón",
@@ -659,6 +681,29 @@ DB.misiones = [
     "textoFinal": "",
     "combate": "",
     "lugar": "",
+    "nodos": [],
+    "fijos": []
+  },
+  {
+    "id": "C01",
+    "nombre": "Las armas encantadas",
+    "tipo": "secundaria",
+    "disponibleEn": "C",
+    "tipoSecundaria": "objeto",
+    "idEncuentro": "",
+    "objeto": "Espada, arco, bastón y guanteletes encantados",
+    "descripcion": "En el corazón del bosque se encuentra un altar sagrado. Dicen que aquellos de corazón puro podrán obtener el tesoro que guarda.",
+    "objetivo": "Encuentra el altar sagrado y consigue las armas encantadas.",
+    "etapas": [],
+    "alInteractuar": "",
+    "desbloquea": "",
+    "introduccion": "",
+    "objetosIniciales": "",
+    "encuentroFinal": "",
+    "textoFinal": "",
+    "combate": "",
+    "lugar": "",
+    "xp": 4,
     "nodos": [],
     "fijos": []
   }
