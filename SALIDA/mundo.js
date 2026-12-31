@@ -554,6 +554,75 @@ DB.misiones = [
     "fijos": []
   },
   {
+    "id": "C",
+    "nombre": "El despertar del Dragón Eterno",
+    "tipo": "principal",
+    "disponibleEn": "",
+    "tipoSecundaria": "",
+    "idEncuentro": "",
+    "objeto": "",
+    "descripcion": "Durante siglos, las montañas del fin del mundo han permanecido selladas. Ahora, terremotos, tormentas de fuego y criaturas ancestrales anuncian el regreso de una entidad que se creía desaparecida: el Dragón Eterno.",
+    "objetivo": "Detened el despertar del Dragón Eterno antes de que su fuego consuma el mundo.",
+    "limite": 57,
+    "etapas": [
+      [
+        1,
+        15
+      ],
+      [
+        16,
+        29
+      ],
+      [
+        30,
+        43
+      ],
+      [
+        44,
+        57
+      ]
+    ],
+    "alInteractuar": "",
+    "desbloquea": "",
+    "introduccion": "Las antiguas leyendas hablan de una criatura anterior a los reinos, los dioses y la propia memoria de los hombres. El Dragón Eterno no nació de ningún huevo ni fue creado por magia alguna. Según los textos más antiguos, siempre ha existido, dormido bajo las montañas del confín del mundo.\n\nDurante incontables generaciones, su sueño ha mantenido el equilibrio entre las fuerzas elementales. Pero algo ha cambiado. Los terremotos sacuden regiones enteras, los volcanes despiertan y el cielo se cubre de nubes ardientes. En las aldeas cercanas a las montañas han comenzado a aparecer criaturas que nadie había visto jamás.\n\nLos sabios han encontrado referencias a un antiguo sello que mantiene al dragón dormido. Sus fragmentos se encuentran dispersos por las tierras que rodean la montaña y alguien está reuniéndolos para romper la prisión.\n\nSi el Dragón Eterno despierta por completo, ningún ejército podrá detenerlo. Deberéis descubrir quién está detrás de su despertar, recuperar los secretos del antiguo sello y alcanzar el corazón de la montaña antes de que sea demasiado tarde.",
+    "objetosIniciales": "Armas: Espada de madera, Bastón de aprendiz, Daga de cobre, Nudilleras de bronce.\nArmaduras: Ropa de viajero, Armadura básica, Ropajes de peleador, Túnica de aprendiz.\nAccesorios y otros: Brazalete de guerrero, Collar de canalización, Visor certero, Gema de fuego, Gema de hielo, Gema de rayo.",
+    "encuentroFinal": "CE01",
+    "textoFinal": "El rugido del Dragón Eterno hace temblar la montaña por última vez. Su cuerpo comienza a deshacerse en miles de partículas luminosas que ascienden hacia el cielo. Durante unos instantes, el mundo entero queda en silencio.\n\nLas tormentas desaparecen, los volcanes se apagan y las criaturas corrompidas recuperan su naturaleza. Habéis conseguido detener una amenaza que existía desde antes de la historia.\n\nSin embargo, entre las cenizas queda una pequeña escama dorada que todavía conserva calor. En su interior se distingue un símbolo desconocido. Quizá el Dragón Eterno no era el origen de todo aquello, sino el guardián de algo mucho más antiguo.",
+    "combate": "",
+    "lugar": "",
+    "nodos": [
+      {
+        "id": "CN15",
+        "nodo": 15,
+        "nombre": "Santuario del dragón",
+        "descripcion": "",
+        "objetivo": "Aplacad la ira del Dragón eterno.",
+        "alInteractuar": "",
+        "desbloquea": [],
+        "combate": "CE01"
+      }
+    ],
+    "fijos": [
+      {
+        "id": "CE01",
+        "nombre": "Dragón eterno",
+        "nota": "Jefe misión C",
+        "enemigos": [
+          {
+            "familia": "Dragón eterno",
+            "rango": 1,
+            "n": 1,
+            "rangosDesde": [
+              15,
+              29,
+              43
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "T1",
     "nombre": "Prueba de misión",
     "tipo": "principal",
@@ -592,64 +661,6 @@ DB.misiones = [
     "lugar": "",
     "nodos": [],
     "fijos": []
-  },
-  {
-    "id": "C",
-    "nombre": "El despertar del Dragón Eterno",
-    "tipo": "principal",
-    "disponibleEn": "",
-    "tipoSecundaria": "",
-    "idEncuentro": "",
-    "objeto": "",
-    "descripcion": "Durante siglos, las montañas del fin del mundo han permanecido selladas. Ahora, terremotos, tormentas de fuego y criaturas ancestrales anuncian el regreso de una entidad que se creía desaparecida: el Dragón Eterno.",
-    "objetivo": "Detened el despertar del Dragón Eterno antes de que su fuego consuma el mundo.",
-    "limite": 57,
-    "etapas": [
-      [
-        1,
-        15
-      ],
-      [
-        16,
-        29
-      ],
-      [
-        30,
-        43
-      ],
-      [
-        44,
-        57
-      ]
-    ],
-    "alInteractuar": "",
-    "desbloquea": "",
-    "introduccion": "Las antiguas leyendas hablan de una criatura anterior a los reinos, los dioses y la propia memoria de los hombres. El Dragón Eterno no nació de ningún huevo ni fue creado por magia alguna. Según los textos más antiguos, siempre ha existido, dormido bajo las montañas del confín del mundo.\n\nDurante incontables generaciones, su sueño ha mantenido el equilibrio entre las fuerzas elementales. Pero algo ha cambiado. Los terremotos sacuden regiones enteras, los volcanes despiertan y el cielo se cubre de nubes ardientes. En las aldeas cercanas a las montañas han comenzado a aparecer criaturas que nadie había visto jamás.\n\nLos sabios han encontrado referencias a un antiguo sello que mantiene al dragón dormido. Sus fragmentos se encuentran dispersos por las tierras que rodean la montaña y alguien está reuniéndolos para romper la prisión.\n\nSi el Dragón Eterno despierta por completo, ningún ejército podrá detenerlo. Deberéis descubrir quién está detrás de su despertar, recuperar los secretos del antiguo sello y alcanzar el corazón de la montaña antes de que sea demasiado tarde.",
-    "objetosIniciales": "Armas: Espada de madera, Bastón de aprendiz, Daga de cobre, Nudilleras de bronce.\nArmaduras: Ropa de viajero, Armadura básica, Ropajes de peleador, Túnica de aprendiz.\nAccesorios y otros: Brazalete de guerrero, Collar de canalización, Visor certero, Gema de fuego, Gema de hielo, Gema de rayo.",
-    "encuentroFinal": "CE01",
-    "textoFinal": "El rugido del Dragón Eterno hace temblar la montaña por última vez. Su cuerpo comienza a deshacerse en miles de partículas luminosas que ascienden hacia el cielo. Durante unos instantes, el mundo entero queda en silencio.\n\nLas tormentas desaparecen, los volcanes se apagan y las criaturas corrompidas recuperan su naturaleza. Habéis conseguido detener una amenaza que existía desde antes de la historia.\n\nSin embargo, entre las cenizas queda una pequeña escama dorada que todavía conserva calor. En su interior se distingue un símbolo desconocido. Quizá el Dragón Eterno no era el origen de todo aquello, sino el guardián de algo mucho más antiguo.",
-    "combate": "",
-    "lugar": "",
-    "nodos": [],
-    "fijos": [
-      {
-        "id": "CE01",
-        "nombre": "Dragón eterno",
-        "nota": "Jefe misión C",
-        "enemigos": [
-          {
-            "familia": "Dragón eterno",
-            "rango": 1,
-            "n": 1,
-            "rangosDesde": [
-              15,
-              29,
-              43
-            ]
-          }
-        ]
-      }
-    ]
   }
 ];
 

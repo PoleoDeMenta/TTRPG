@@ -1,9 +1,9 @@
 # Cómo crear una misión
 
-Se usan dos archivos de `CSV/`:
+Todo está en `CSV/Misiones.csv`. La columna `Registro` dice qué es cada fila:
 
-- `Misiones.csv`: **qué** pasa y **dónde**.
-- `Encuentros de misión.csv`: **contra quién** se lucha.
+- `mision` y `nodo`: **qué** pasa y **dónde**.
+- `combate`: **contra quién** se lucha (las familias salen de `Enemigos.csv`).
 
 ## Códigos
 
@@ -65,7 +65,7 @@ Un lugar sin `Al interactuar`, `Desbloquea` ni `Combate` no tiene botón propio.
 
 La ventana muestra «Recompensa de misión: objeto · XP». La XP la reciben los héroes en pie. En un combate se suma a la XP de los enemigos. El objeto no se añade solo al héroe: repartidlo en mesa o en la pestaña de equipo.
 
-## Paso 4. Los combates (`Encuentros de misión.csv`)
+## Paso 4. Los combates (`Registro` = `combate`)
 
 Una fila por tipo de enemigo. Las filas con el mismo ID forman un combate.
 
@@ -75,7 +75,7 @@ Una fila por tipo de enemigo. Las filas con el mismo ID forman un combate.
 | A | AE02 | Ancestro marchito | Árbol marchito | 1 | 1 |
 | A | AE02 | Ancestro marchito | Tocón maldito | 1 | 2 |
 
-`Nombre` y `Nota` deben ser idénticos en las filas de un mismo combate. Las columnas `Rango 2, 3 y 4 desde` son las casillas en las que suben de rango.
+`Nombre encuentro` y `Nota` se escriben en la primera fila; en las demás pueden ir vacíos. Las columnas `Rango 2, 3 y 4 desde` son las casillas en las que suben de rango.
 
 ## En la partida
 

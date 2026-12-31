@@ -1,109 +1,13 @@
-# Guía de mantenimiento de los CSV – JRPG
+﻿# Guía de mantenimiento de los CSV – JRPG
 
-## 1. Crear una familia de enemigos normal
+## 1 a 5. Enemigos, jefes y misiones
 
-Cuando quieras añadir una familia nueva de enemigos, debes modificar:
+Todo está en dos archivos:
 
-1. **Familias.csv**
-   - Añadir la familia.
-   - Indicar su máximo y su rango de XP, según el sistema de progresión que tenga.
+- **Enemigos.csv**: familias, enemigos, jefes y ataques.
+- **Misiones.csv**: misiones, lugares y combates.
 
-2. **Enemigos.csv**
-   - Añadir las variantes de esa familia.
-   - Cada variante debe tener su nombre y su rango correcto.
-   - Completar PS, atributos, fase y debilidades, resistencias, absorciones e inmunidades.
-
-3. **Ataques enemigos.csv**
-   - Añadir el repertorio de ataques de la familia.
-   - Los resultados del dado deben cubrir del 1 al 10, sin huecos ni solapamientos.
-   - Completar los ataques, objetivos, alcances, dados, extras y efectos.
-
-4. **Terrenos.csv** (si procede)
-   - Añadir la familia a los terrenos donde pueda aparecer.
-   - Indicar los rangos disponibles según el formato JSON que ya utiliza el archivo.
-
-5. **Encuentros de misión.csv** (si procede)
-   - Añadirla a los encuentros fijos de las misiones donde deba aparecer.
-
-## 2. Crear una familia de jefes
-
-Para crear un jefe nuevo:
-
-1. **Familias.csv**
-   - Añadir la familia y configurar sus datos de progresión.
-   - El valor `Rango de XP` determina si el conversor clasifica la familia como jefe.
-
-2. **Jefes.csv**
-   - Añadir todas las variantes del jefe.
-   - Es imprescindible que cada variante tenga su rango correcto: 1, 2, 3 o 4, según corresponda.
-
-3. **Ataques jefes.csv**
-   - Añadir los ataques de esa familia.
-   - Cubrir todos los resultados del dado del 1 al 10.
-
-4. **Encuentros de misión.csv** (si aparece en una misión)
-   - Añadir el jefe al encuentro correspondiente.
-   - Indicar su rango inicial y cantidad.
-
-5. **Terrenos.csv** (si puede aparecer en encuentros de terreno)
-   - Añadirlo únicamente si quieres que pueda aparecer en esos encuentros.
-
-## 3. Crear variantes o rangos de un enemigo o jefe existente
-
-Si añades una variante nueva a una familia existente:
-
-- **Enemigos.csv:** si es un enemigo normal.
-- **Jefes.csv:** si es un jefe.
-
-Comprueba que:
-- La familia esté escrita exactamente igual que en Familias.csv.
-- El rango numérico sea correcto.
-- Los datos de combate estén completos.
-
-Si la familia ya existe, no necesitas volver a crearla en Familias.csv ni duplicar sus ataques.
-
-## 4. Hacer que un jefe evolucione durante una misión
-
-Para que un jefe cambie de rango según avance el reloj:
-
-**Jefes.csv**
-- Debe tener sus cuatro variantes.
-- Cada variante debe tener su rango correcto: 1, 2, 3 y 4.
-
-**Encuentros de misión.csv**
-- En la fila del jefe, indicar:
-  - Familia enemiga.
-  - Rango inicial: 1.
-  - Cantidad.
-  - Rango 2 desde: casilla en la que empieza el rango 2.
-  - Rango 3 desde: casilla en la que empieza el rango 3.
-  - Rango 4 desde: casilla en la que empieza el rango 4.
-
-Los tres umbrales deben estar completos y en orden creciente.
-
-Ejemplo:
-- Rango 2 desde: 6.
-- Rango 3 desde: 13.
-- Rango 4 desde: 17.
-
-El jefe será rango 1 antes de la casilla 6, rango 2 desde la 6, rango 3 desde la 13 y rango 4 desde la 17.
-
-**Importante:** si retrocedes el reloj, el jefe también retrocede de rango. No se guarda una evolución permanente.
-
-## 5. Crear una misión nueva
-
-Modificar:
-
-1. **Misiones.csv**
-   - Añadir ID, nombre, límite y etapas.
-
-2. **Encuentros de misión.csv**
-   - Añadir los encuentros fijos de la misión.
-   - Cada encuentro necesita un ID de misión y un ID de encuentro.
-   - Si un encuentro contiene varios tipos de enemigos, utiliza varias filas con el mismo ID de encuentro.
-   - Repite el nombre y la nota del encuentro en todas sus filas.
-
-Las etapas se indican como intervalos separados por punto y coma. Ejemplo: `1-9;10-16;17-23`.
+Las columnas y ejemplos están en `COMO_CREAR_CONTENIDO.md` y `COMO_CREAR_MISIONES.md`.
 
 ## 6. Modificar terrenos y encuentros aleatorios
 
@@ -203,12 +107,12 @@ Tampoco debes editar a mano los archivos equivalentes de la carpeta `datos` de l
 
 | Quiero… | Archivos principales |
 |---|---|
-| Crear familia normal | Familias, Enemigos, Ataques enemigos |
-| Crear familia de jefe | Familias, Jefes, Ataques jefes |
+| Crear familia normal | Enemigos |
+| Crear familia de jefe | Enemigos |
 | Añadir variante de enemigo | Enemigos |
-| Añadir variante de jefe | Jefes |
-| Crear jefe evolutivo | Jefes, Encuentros de misión |
-| Crear misión | Misiones, Encuentros de misión |
+| Añadir variante de jefe | Enemigos |
+| Crear jefe evolutivo | Enemigos, Misiones |
+| Crear misión | Misiones |
 | Añadir enemigo a terreno | Terrenos |
 | Crear clase | Clases, Habilidades |
 | Crear habilidad | Habilidades |

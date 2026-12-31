@@ -792,7 +792,7 @@ JRPG.info = (function () {
       ui.openSheet({
         title: 'Encuentro no disponible',
         hint: 'No se ha encontrado el encuentro fijo ' +
-          'fijo en Encuentros de misión.csv.',
+          'fijo en Misiones.csv.',
         opts: [],
         onPick: function () {}
       });

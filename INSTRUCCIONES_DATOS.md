@@ -27,7 +27,7 @@ No elimines los CSV que no hayas modificado: el conversor procesa el conjunto co
 
 ## Edición de misiones
 
-Las misiones se mantienen en `CSV/Misiones.csv` y sus encuentros fijos en `CSV/Encuentros de misión.csv`. Ya no hace falta escribir JSON: una fila representa cada enemigo de un encuentro. Consulta `GUIA_CONVERSOR.md` para ver ejemplos y reglas.
+Las misiones, sus lugares y sus combates se mantienen en `CSV/Misiones.csv`; los enemigos, jefes y ataques en `CSV/Enemigos.csv`. Ver `COMO_CREAR_CONTENIDO.md`.
 
 ## Restricciones de armas y armaduras
 
