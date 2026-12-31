@@ -648,7 +648,7 @@ DB.misiones = [
       },
       {
         "id": "CE02",
-        "nombre": "Tocones malditos",
+        "nombre": "Grupo de tocones malditos",
         "nota": "",
         "enemigos": [
           {
@@ -710,8 +710,8 @@ DB.misiones = [
     "nombre": "Las armas encantadas",
     "tipo": "secundaria",
     "disponibleEn": "C",
-    "tipoSecundaria": "objeto",
-    "idEncuentro": "",
+    "tipoSecundaria": "combate",
+    "idEncuentro": "CE02",
     "objeto": "Espada, arco, bastón y guanteletes encantados",
     "descripcion": "En el corazón del bosque se encuentra un altar sagrado. Dicen que aquellos de corazón puro podrán obtener el tesoro que guarda.",
     "objetivo": "Encuentra el altar sagrado y consigue las armas encantadas.",
