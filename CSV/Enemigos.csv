@@ -92,3 +92,8 @@ ataque,Dragón eterno,,,,,,,,,,,,,,,,,,,,,,,1-4,Zarpazo ancestral,Físico,Un hé
 ataque,Dragón eterno,,,,,,,,,,,,,,,,,,,,,,,5-7,Aliento dracónico,Mágico,Un héroe dentro del alcance,4,MAG,0,0,1,1,Aplica quemadura tantas rondas como éxitos netos (máx. 3)
 ataque,Dragón eterno,,,,,,,,,,,,,,,,,,,,,,,8-9,Pulso devastador,Mágico,Todos los héroes dentro del alcance,3,MAG,-1,-1,-1,-1,Empuja a los objetivos hasta 2 casillas
 ataque,Dragón eterno,,,,,,,,,,,,,,,,,,,,,,,10,Cataclismo eterno,Mágico,Todos los héroes dentro del alcance,5,MAG,1,1,2,2,Inflige daño a todos los objetivos y recupera 2 PS por cada éxito neto obtenido (máx. 10 PS)
+familia,Sirena,3,,Nada. Se mueve hacia el héroe más cercano.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+enemigo,Sirena,,,,,1,Sirena,Rápida,8,7,7,1,7,1,3,1,3,Rayo,Hielo,Agua,,2,3,,,,,,,,,,,
+enemigo,Sirena,,,,,2,Sirena,Rápida,14,9,10,2,11,2,3,1,3,Rayo,Hielo,Agua,,2,2,,,,,,,,,,,
+enemigo,Sirena,,,,,3,Sirena,Rápida,21,10,12,3,13,2,4,1,4,Rayo,Hielo,Agua,,1,2,,,,,,,,,,,
+enemigo,Sirena,,,,,4,Sirena,Rápida,30,12,13,4,14,3,4,1,4,Rayo,Hielo,Agua,,1,1,,,,,,,,,,,
