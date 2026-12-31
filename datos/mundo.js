@@ -615,7 +615,7 @@ DB.misiones = [
         "objetivo": "",
         "alInteractuar": "",
         "desbloquea": [],
-        "combate": ""
+        "combate": "CE02"
       },
       {
         "id": "CN15",
@@ -642,6 +642,23 @@ DB.misiones = [
               15,
               29,
               43
+            ]
+          }
+        ]
+      },
+      {
+        "id": "CE02",
+        "nombre": "Tocones malditos",
+        "nota": "",
+        "enemigos": [
+          {
+            "familia": "Tocón maldito",
+            "rango": 1,
+            "n": 3,
+            "rangosDesde": [
+              8,
+              16,
+              24
             ]
           }
         ]
