@@ -84,10 +84,10 @@ enemigo,Tocón maldito,,,,,2,Tocón maldito,Lenta,12,10,11,3,8,4,3,1,2,Fuego,,,,
 enemigo,Tocón maldito,,,,,3,Tocón maldito,Lenta,16,12,13,3,10,4,4,1,3,Fuego,,,,2,2,,,,,,,,,,,
 enemigo,Tocón maldito,,,,,4,Tocón maldito,Lenta,24,14,15,4,13,5,4,2,3,Fuego,,,,2,2,,,,,,,,,,,
 familia,Dragón eterno,1,3,Se mueve hacia el héroe más cercano. Provoca freno en todas las casillas a su alrededor.,100-75%: una acción (d10) cada dos rondas | 50-75%: una acción (d10) cada ronda | 25-50%:  |  0-25%: aplica freno en todo el escenario cada ronda,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-enemigo,Dragón eterno,,,,,1,Dragón eterno,Normal,65,10,12,13,12,3,3,4,3,Luz,Fuego;Tierra,,Oscuridad,,,,,,,,,,,,,
-enemigo,Dragón eterno,,,,,2,Dragón eterno,Normal,90,11,13,14,13,4,3,4,4,Luz,Fuego;Tierra,,Oscuridad,,,,,,,,,,,,,
-enemigo,Dragón eterno,,,,,3,Dragón eterno,Normal,120,13,14,15,14,4,4,5,4,Luz,Fuego;Tierra,,Oscuridad,,,,,,,,,,,,,
-enemigo,Dragón eterno,,,,,4,Dragón eterno,Normal,150,14,15,16,15,5,4,6,5,Luz,Fuego;Tierra,,Oscuridad,,,,,,,,,,,,,
+enemigo,Dragón eterno,,,,,1,Dragón eterno,Normal,65,10,12,13,12,3,3,4,3,Luz,Fuego; Tierra,,Oscuridad,,,,,,,,,,,,,
+enemigo,Dragón eterno,,,,,2,Dragón eterno,Normal,90,11,13,14,13,4,3,4,4,Luz,Fuego; Tierra,,Oscuridad,,,,,,,,,,,,,
+enemigo,Dragón eterno,,,,,3,Dragón eterno,Normal,120,13,14,15,14,4,4,5,4,Luz,Fuego; Tierra,,Oscuridad,,,,,,,,,,,,,
+enemigo,Dragón eterno,,,,,4,Dragón eterno,Normal,150,14,15,16,15,5,4,6,5,Luz,Fuego; Tierra,,Oscuridad,,,,,,,,,,,,,
 ataque,Dragón eterno,,,,,,,,,,,,,,,,,,,,,,,1-4,Zarpazo ancestral,Físico,Un héroe dentro del alcance,1,ATQ,1,1,1,1,Golpea con sus garras
 ataque,Dragón eterno,,,,,,,,,,,,,,,,,,,,,,,5-7,Aliento dracónico,Mágico,Un héroe dentro del alcance,4,MAG,0,0,1,1,Aplica quemadura tantas rondas como éxitos netos (máx. 3)
 ataque,Dragón eterno,,,,,,,,,,,,,,,,,,,,,,,8-9,Pulso devastador,Mágico,Todos los héroes dentro del alcance,3,MAG,-1,-1,-1,-1,Empuja a los objetivos hasta 2 casillas
