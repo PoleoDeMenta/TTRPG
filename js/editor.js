@@ -1,4 +1,4 @@
-// Edición de enemigos, jefes y misiones (solo director): lee y guarda los CSV directamente en GitHub.
+// Edición de enemigos, jefes, misiones y terrenos (solo director): lee y guarda los CSV directamente en GitHub.
 window.JRPG = window.JRPG || {};
 
 JRPG.editor = (function () {
@@ -6,9 +6,11 @@ JRPG.editor = (function () {
   var API = 'https://api.github.com/repos/PoleoDeMenta/TTRPG/contents/CSV/';
   var ARCHIVOS = {
     enemigos: {titulo: 'Enemigos y jefes', csv: 'Enemigos.csv', borrador: 'jrpg-editor-borrador-v1'},
-    misiones: {titulo: 'Misiones', csv: 'Misiones.csv', borrador: 'jrpg-editor-misiones-v1'}
+    misiones: {titulo: 'Misiones', csv: 'Misiones.csv', borrador: 'jrpg-editor-misiones-v1'},
+    terrenos: {titulo: 'Terrenos', csv: 'Terrenos.csv', borrador: 'jrpg-editor-terrenos-v1'}
   };
   var RAMA = 'main';
+  var NUEVO = '__nuevo';
   var TOKEN = 'jrpg-gh-token';
 
   var cual = 'enemigos'; // archivo que se está editando
@@ -134,7 +136,7 @@ JRPG.editor = (function () {
   }
 
   function guardar() {
-    var errores = cual === 'misiones' ? validarMisiones() : validar();
+    var errores = cual === 'misiones' ? validarMisiones() : cual === 'terrenos' ? validarTerrenos() : validar();
     if (errores.length) { aviso = 'No se ha guardado:\n' + errores.join('\n'); pintar(); window.scrollTo(0, 0); return; }
     ocupado = true; aviso = 'Guardando…'; pintar();
     var k = cual;
@@ -232,6 +234,7 @@ JRPG.editor = (function () {
 
   function accion(que, el) {
     if (que.indexOf('m-') === 0) accionMision(que, el);
+    else if (que.indexOf('t-') === 0) accionTerreno(que, el);
     else if (que === 'archivo') {
       cual = el.getAttribute('data-id');
       doc = docs[cual] || null;
@@ -275,6 +278,19 @@ JRPG.editor = (function () {
       doc.rows.splice(+el.getAttribute('data-fila'), 1);
       cambiado(); pintar();
     }
+  }
+
+  // Familias publicadas y las ya guardadas desde el editor (aún sin recargar la app).
+  function bestiario() {
+    var out = DB.familias.map(function (f) { return {id: f.id, jefe: f.xpRango != null}; });
+    var e = docs.enemigos;
+    if (e && !e.dirty) {
+      var iR = e.head.indexOf('Registro'), iF = e.head.indexOf('Familia'), iX = e.head.indexOf('Rango de XP');
+      e.rows.forEach(function (r) {
+        if (r[iR] === 'familia' && !out.some(function (f) { return f.id === r[iF]; })) out.push({id: r[iF], jefe: !!r[iX]});
+      });
+    }
+    return out;
   }
 
   // ---- Misiones ----
@@ -338,7 +354,7 @@ JRPG.editor = (function () {
 
   function filaEnemigo(mid, eid) {
     return filaMision({'Registro': 'combate', 'ID misión': mid, 'ID encuentro': eid,
-      'Familia enemiga': DB.familias[0].id, 'Rango': '1', 'Cantidad': '1'});
+      'Familia enemiga': bestiario()[0].id, 'Rango': '1', 'Cantidad': '1'});
   }
 
   function accionMision(que, el) {
@@ -379,8 +395,8 @@ JRPG.editor = (function () {
       insertar(r, mision); cambiado(); pintar();
     }
     else if (que === 'm-enemigo') {
-      r = filaEnemigo(mision, el.getAttribute('data-id'));
-      insertar(r, mision); cambiado(); pintar();
+      r = filaEnemigo(el.getAttribute('data-mid'), el.getAttribute('data-id'));
+      insertar(r, el.getAttribute('data-mid')); cambiado(); pintar();
     }
     else if (que === 'm-quitar') {
       if (!window.confirm('¿Quitar este bloque?')) return;
@@ -417,11 +433,42 @@ JRPG.editor = (function () {
   }
 
   function opcionesEncuentro(mids) {
-    var ops = [['', '(ninguno)']];
+    var ops = [['', '(ninguno)'], [NUEVO, '+ Crear combate nuevo…']];
     mids.forEach(function (mid) {
       encuentros(mid).forEach(function (g) { ops.push([g.id, g.id + ' · ' + get(g.rows[0], 'Nombre encuentro')]); });
     });
     return ops;
+  }
+
+  function bloqueCombate(mid, g) {
+    var primera = g.rows[0];
+    var familias = bestiario().map(function (f) { return [f.id, f.id + (f.jefe ? ' (jefe)' : '')]; });
+    return plegable(primera, g.id + ' · ' + get(primera, 'Nombre encuentro'),
+      '<div class="ed-campos">' + campo(primera, 'Nombre encuentro', {ancho: true}) + campo(primera, 'Nota', {ancho: true}) + '</div>' +
+      g.rows.map(function (r) {
+        return '<div class="sub"><div class="ed-campos">' +
+          campo(r, 'Familia enemiga', {opciones: familias, ancho: true}) + campo(r, 'Rango') + campo(r, 'Cantidad') +
+          campo(r, 'Rango 2 desde') + campo(r, 'Rango 3 desde') + campo(r, 'Rango 4 desde') + '</div>' +
+          '<div class="acts">' + boton('m-quitar', 'Quitar enemigo', '', ' data-fila="' + doc.rows.indexOf(r) + '"') + '</div></div>';
+      }).join('') +
+      '<div class="acts">' + boton('m-enemigo', 'Añadir enemigo', '', ' data-mid="' + ui.esc(mid) + '" data-id="' + ui.esc(g.id) + '"') + '</div>');
+  }
+
+  // Crea un combate desde un desplegable y lo deja elegido.
+  function crearCombate(el) {
+    var r = doc.rows[+el.getAttribute('data-fila')], col = el.getAttribute('data-col');
+    var mid = tipo(r) === 'mision' ? (esSecundaria(r) ? lista(get(r, 'Disponible en'))[0] : get(r, 'ID')) : get(r, 'ID misión');
+    if (!mid) { alert('Marca primero en qué misión está disponible.'); pintar(); return; }
+    var nombre = (window.prompt('Nombre del combate:', col === 'Encuentro final' ? 'Jefe misión ' + mid : 'Combate nuevo') || '').trim();
+    if (!nombre) { pintar(); return; }
+    var id = libre(mid + 'E', columna('combate', 'ID encuentro'));
+    var fila = filaEnemigo(mid, id);
+    set(fila, 'Nombre encuentro', nombre);
+    set(r, col, id);
+    insertar(fila, mid);
+    cambiado(); pintar();
+    var bloque = ui.$('info-editor').querySelector('[data-det="' + doc.rows.indexOf(fila) + '"]');
+    if (bloque) bloque.scrollIntoView({block: 'start'});
   }
 
   function listaMisionesHtml() {
@@ -460,7 +507,11 @@ JRPG.editor = (function () {
         campo(m, 'Objeto', {etiqueta: 'Objeto (premio)'}) + campo(m, 'XP') +
         campo(m, 'Disponible desde') + campo(m, 'Límite') +
         campo(m, 'Descripción', texto) + campo(m, 'Objetivo', texto) +
-        '</div>';
+        '</div>' +
+        en.map(function (mid) {
+          return encuentros(mid).filter(function (g) { return g.id === get(m, 'ID encuentro'); })
+            .map(function (g) { return '<div class="label">Enemigos de este combate</div>' + bloqueCombate(mid, g); }).join('');
+        }).join('');
     }
 
     var secundarias = registros('mision').filter(function (r) { return esSecundaria(r) && lista(get(r, 'Disponible en')).indexOf(mision) >= 0; })
@@ -482,19 +533,8 @@ JRPG.editor = (function () {
         '<div class="acts">' + boton('m-quitar', 'Quitar lugar', '', ' data-fila="' + doc.rows.indexOf(n) + '"') + '</div>');
     }).join('') + '<div class="acts">' + boton('m-nodo', 'Añadir lugar') + '</div>';
 
-    var familias = DB.familias.map(function (f) { return [f.id, f.id]; });
-    h += '<div class="label">Combates</div>' + encuentros(mision).map(function (g) {
-      var primera = g.rows[0];
-      return plegable(primera, g.id + ' · ' + get(primera, 'Nombre encuentro'),
-        '<div class="ed-campos">' + campo(primera, 'Nombre encuentro', {ancho: true}) + campo(primera, 'Nota', {ancho: true}) + '</div>' +
-        g.rows.map(function (r) {
-          return '<div class="sub"><div class="ed-campos">' +
-            campo(r, 'Familia enemiga', {opciones: familias, ancho: true}) + campo(r, 'Rango') + campo(r, 'Cantidad') +
-            campo(r, 'Rango 2 desde') + campo(r, 'Rango 3 desde') + campo(r, 'Rango 4 desde') + '</div>' +
-            '<div class="acts">' + boton('m-quitar', 'Quitar enemigo', '', ' data-fila="' + doc.rows.indexOf(r) + '"') + '</div></div>';
-        }).join('') +
-        '<div class="acts">' + boton('m-enemigo', 'Añadir enemigo', '', ' data-id="' + ui.esc(g.id) + '"') + '</div>');
-    }).join('') + '<div class="acts">' + boton('m-combate', 'Añadir combate') + boton('m-secundaria', 'Nueva secundaria') + '</div>';
+    h += '<div class="label">Combates</div>' + encuentros(mision).map(function (g) { return bloqueCombate(mision, g); }).join('') +
+      '<div class="acts">' + boton('m-combate', 'Añadir combate') + boton('m-secundaria', 'Nueva secundaria') + '</div>';
     return h;
   }
 
@@ -569,6 +609,105 @@ JRPG.editor = (function () {
     return errores;
   }
 
+  // ---- Terrenos ----
+  // Cada terreno guarda [familia, caras del d10]; aquí se trabaja con el número de caras.
+  var COL_FAM = 'Familias y rangos (JSON)';
+
+  function reparto(r) {
+    try {
+      return JSON.parse(get(r, COL_FAM) || '[]').map(function (x) { return {fam: x[0], n: ui.valores(x[1]).length}; });
+    } catch (e) { return []; }
+  }
+  function rangos(lista) {
+    var desde = 1;
+    return lista.map(function (x) {
+      var hasta = desde + x.n - 1;
+      var texto = x.n === 1 ? String(desde) : desde + '-' + hasta;
+      desde = hasta + 1;
+      return [x.fam, texto];
+    });
+  }
+  // El que más (o menos) caras tiene, sin contar el indicado.
+  function extremo(lista, salvo, signo) {
+    return lista.filter(function (x) { return x !== salvo; })
+      .sort(function (a, b) { return (b.n - a.n) * signo; })[0];
+  }
+
+  function accionTerreno(que, el) {
+    var r = doc.rows[+el.getAttribute('data-fila')], l = reparto(r);
+    var x = l[+el.getAttribute('data-pos')], otro;
+
+    if (que === 't-mas') {
+      otro = extremo(l, x, 1);
+      if (!otro || otro.n < 2) return;
+      otro.n--; x.n++;
+    }
+    else if (que === 't-menos') {
+      otro = extremo(l, x, -1);
+      if (!otro || x.n < 2) return;
+      x.n--; otro.n++;
+    }
+    else if (que === 't-quitar') {
+      l.splice(l.indexOf(x), 1);
+      if (l.length) extremo(l, null, -1).n += x.n;
+    }
+    else if (que === 't-anadir') {
+      var fam = el.value;
+      if (!fam) return;
+      if (l.length >= 10) { alert('Un d10 no admite más de 10 enemigos.'); return; }
+      if (!l.length) l.push({fam: fam, n: 10});
+      else { extremo(l, null, 1).n--; l.push({fam: fam, n: 1}); }
+    }
+    else if (que === 't-igualar') {
+      l.forEach(function (y, i) { y.n = Math.floor(10 / l.length) + (i < 10 % l.length ? 1 : 0); });
+    }
+    set(r, COL_FAM, JSON.stringify(rangos(l)));
+    r.abierta = true;
+    cambiado(); pintar();
+  }
+
+  function terrenosHtml() {
+    var normales = bestiario().filter(function (f) { return !f.jefe; }).map(function (f) { return f.id; });
+    var probabilidades = [['0', 'Nunca']].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) {
+      return [String(n), n === 1 ? 'con un 1' : 'con 1-' + n];
+    }));
+
+    return '<div class="muted small">Toca un terreno para elegir qué enemigos salen. Las caras del d10 se ajustan solas para sumar siempre 10.</div>' +
+      doc.rows.map(function (r) {
+        var i = doc.rows.indexOf(r), l = reparto(r), textos = rangos(l);
+        var libres = normales.filter(function (n) { return !l.some(function (x) { return x.fam === n; }); });
+        var datos = function (pos) { return ' data-fila="' + i + '" data-pos="' + pos + '"'; };
+
+        return plegable(r, get(r, 'Terreno') + ' · ' + (l.map(function (x) { return x.fam; }).join(', ') || 'sin enemigos'),
+          '<div class="ed-campos">' + campo(r, 'Tipo de encuentro', {etiqueta: 'Hay encuentro (d10)', opciones: probabilidades, ancho: true}) + '</div>' +
+          l.map(function (x, pos) {
+            return '<div class="line"><div class="body"><span class="ed-dado">' + textos[pos][1] + '</span> → ' + ui.esc(x.fam) + '</div>' +
+              '<div class="btnrow">' + boton('t-menos', '−', 'dark', datos(pos)) + boton('t-mas', '+', 'dark', datos(pos)) +
+              boton('t-quitar', '✕', 'dark', datos(pos)) + '</div></div>';
+          }).join('') +
+          '<div class="field"><label class="label" for="ed-add-' + i + '">Añadir enemigo</label>' +
+          '<select id="ed-add-' + i + '" data-anadir data-fila="' + i + '"><option value="">Elegir…</option>' +
+          libres.map(function (n) { return '<option value="' + ui.esc(n) + '">' + ui.esc(n) + '</option>'; }).join('') +
+          '</select></div>' +
+          (l.length > 1 ? '<div class="acts">' + boton('t-igualar', 'Repartir por igual', '', datos(0)) + '</div>' : ''));
+      }).join('');
+  }
+
+  function validarTerrenos() {
+    var errores = [];
+    var familias = bestiario().map(function (f) { return f.id; });
+    doc.rows.forEach(function (r) {
+      var nombre = get(r, 'Terreno'), l = reparto(r);
+      var caras = l.reduce(function (t, x) { return t + x.n; }, 0);
+      if (+get(r, 'Tipo de encuentro') > 0 && !l.length) errores.push(nombre + ': añade algún enemigo o pon «Nunca».');
+      if (l.length && caras !== 10) errores.push(nombre + ': los enemigos deben sumar las 10 caras del d10.');
+      l.forEach(function (x) {
+        if (familias.indexOf(x.fam) < 0) errores.push(nombre + ': «' + x.fam + '» no existe en el bestiario.');
+      });
+    });
+    return errores;
+  }
+
   // ---- Pantallas ----
   function campo(r, col, cfg) {
     cfg = cfg || {};
@@ -624,6 +763,7 @@ JRPG.editor = (function () {
       '<h2>' + ui.esc(familia) + '</h2>' +
       '<div class="muted small">Rango de XP: vacío = enemigo normal, 2 = semijefe, 3 = jefe.</div>' +
       campos(f, FAMILIA) +
+      (get(f, 'Rango de XP').trim() ? '' : '<div class="muted small">Para que salga en Encuentros, añádelo a un terreno en la pestaña Terrenos.</div>') +
       '<div class="label">Variantes por rango</div>' +
       filas('enemigo', familia).map(function (r) {
         return plegable(r, 'Rango ' + get(r, 'Rango') + ' · ' + get(r, 'Variante') + ' · PS ' + get(r, 'PS'), campos(r, VARIANTE));
@@ -654,6 +794,7 @@ JRPG.editor = (function () {
     }).join('') + '</div>';
     var cuerpo = !doc ? '' : cual === 'misiones'
       ? (mision ? misionHtml() : listaMisionesHtml())
+      : cual === 'terrenos' ? terrenosHtml()
       : (familia ? fichaHtml() : listaHtml());
 
     el.innerHTML = selector + msg +
@@ -677,6 +818,7 @@ JRPG.editor = (function () {
     var el = e.target, col = el.getAttribute && el.getAttribute('data-col');
     if (!col || !doc || !el.closest('#info-editor')) return;
     var r = doc.rows[+el.getAttribute('data-fila')];
+    if (el.value === NUEVO) { if (e.type === 'change') crearCombate(el); return; }
     if (get(r, col) === el.value) return;
     set(r, col, el.value);
     cambiado();
@@ -686,7 +828,8 @@ JRPG.editor = (function () {
   document.addEventListener('input', escribir);
   document.addEventListener('change', function (e) {
     escribir(e);
-    if (cual === 'misiones' && e.target.tagName === 'SELECT' && e.target.closest('#info-editor')) pintar();
+    if (e.target.hasAttribute && e.target.hasAttribute('data-anadir')) accionTerreno('t-anadir', e.target);
+    else if (cual !== 'enemigos' && e.target.tagName === 'SELECT' && e.target.closest('#info-editor')) pintar();
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ed]');

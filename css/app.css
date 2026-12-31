@@ -252,3 +252,4 @@ body{font-synthesis:none;letter-spacing:.02em}
 details>summary{cursor:pointer;min-height:32px;color:var(--gold)}
 details[open]>summary{margin-bottom:6px}
 .ed-pie{position:sticky;bottom:0;display:flex;flex-direction:column;background:#10175a;padding:8px 0}
+.ed-dado{display:inline-block;min-width:44px;color:var(--gold)}
