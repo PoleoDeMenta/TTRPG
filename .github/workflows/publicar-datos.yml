@@ -1,0 +1,47 @@
+# Convierte los CSV y publica los datos en la app cada vez que cambian.
+name: Publicar datos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'CSV/**'
+      - 'crear_kit.py'
+      - '.github/workflows/publicar-datos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publicar-datos
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Convertir los CSV
+        run: python3 crear_kit.py --convertir
+
+      - name: Guardar los datos generados
+        run: |
+          cp SALIDA/*.js datos/
+          if git diff --quiet -- datos; then
+            echo "Los datos no han cambiado."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos
+          git commit -m "Actualizar datos desde los CSV"
+          git push
+
+      - name: Publicar la web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
