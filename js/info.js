@@ -600,6 +600,7 @@ JRPG.info = (function () {
 
     if (mission) mission.hidden = currentTab !== 'mision';
     if (bestiary) bestiary.hidden = currentTab !== 'bestiario';
+    ui.$('info-editor').hidden = currentTab !== 'edicion';
 
     document.querySelectorAll('[data-info]').forEach(function (b) {
       b.setAttribute(
@@ -610,6 +611,7 @@ JRPG.info = (function () {
 
     if (currentTab === 'mision') renderMission();
     if (currentTab === 'bestiario') JRPG.bestiario.render();
+    if (currentTab === 'edicion') JRPG.editor.render();
     mostrarAviso();
   }
 

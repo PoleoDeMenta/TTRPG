@@ -242,3 +242,13 @@ body{font-synthesis:none;letter-spacing:.02em}
 /* Dados (D. ATQ, D. DEF...) diferenciados de los atributos. */
 .tile.dado{border:2px solid var(--gold);background:rgba(0,0,0,.45)}
 .tile.dado .k,.tile.dado .v{color:var(--gold)}
+
+/* Edición (director). */
+.ed-campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.ed-campos .field{min-width:0}
+.ed-ancho{grid-column:1/-1}
+.field textarea{width:100%;padding:8px 10px;border-radius:6px;border:2px solid var(--line2);background:#080c33;color:var(--text);font:inherit;text-shadow:none;resize:vertical}
+.ed-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+details>summary{cursor:pointer;min-height:32px;color:var(--gold)}
+details[open]>summary{margin-bottom:6px}
+.ed-pie{position:sticky;bottom:0;display:flex;flex-direction:column;background:#10175a;padding:8px 0}
