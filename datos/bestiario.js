@@ -595,7 +595,7 @@ DB.enemigos = [
   },
   {
     "familia": "Fénix ancestral",
-    "nombre": "Fénix ancestral I",
+    "nombre": "Fénix ancestral",
     "rango": 1,
     "fase": "Rápida",
     "ps": 43,
@@ -614,7 +614,7 @@ DB.enemigos = [
   },
   {
     "familia": "Fénix ancestral",
-    "nombre": "Fénix ancestral II",
+    "nombre": "Fénix ancestral",
     "rango": 2,
     "fase": "Rápida",
     "ps": 65,
@@ -633,7 +633,7 @@ DB.enemigos = [
   },
   {
     "familia": "Fénix ancestral",
-    "nombre": "Fénix ancestral III",
+    "nombre": "Fénix ancestral",
     "rango": 3,
     "fase": "Rápida",
     "ps": 86,
@@ -652,7 +652,7 @@ DB.enemigos = [
   },
   {
     "familia": "Fénix ancestral",
-    "nombre": "Fénix ancestral IV",
+    "nombre": "Fénix ancestral",
     "rango": 4,
     "fase": "Rápida",
     "ps": 115,
@@ -671,7 +671,7 @@ DB.enemigos = [
   },
   {
     "familia": "Cenizas de fénix",
-    "nombre": "Cenizas de fénix I",
+    "nombre": "Cenizas de fénix",
     "rango": 1,
     "fase": "Lenta",
     "ps": 7,
@@ -690,7 +690,7 @@ DB.enemigos = [
   },
   {
     "familia": "Cenizas de fénix",
-    "nombre": "Cenizas de fénix II",
+    "nombre": "Cenizas de fénix",
     "rango": 2,
     "fase": "Lenta",
     "ps": 10,
@@ -709,7 +709,7 @@ DB.enemigos = [
   },
   {
     "familia": "Cenizas de fénix",
-    "nombre": "Cenizas de fénix III",
+    "nombre": "Cenizas de fénix",
     "rango": 3,
     "fase": "Lenta",
     "ps": 12,
@@ -728,7 +728,7 @@ DB.enemigos = [
   },
   {
     "familia": "Cenizas de fénix",
-    "nombre": "Cenizas de fénix IV",
+    "nombre": "Cenizas de fénix",
     "rango": 4,
     "fase": "Lenta",
     "ps": 14,
@@ -747,7 +747,7 @@ DB.enemigos = [
   },
   {
     "familia": "Fénix renacido",
-    "nombre": "Fénix renacido I",
+    "nombre": "Fénix renacido",
     "rango": 1,
     "fase": "Rápida",
     "ps": 22,
@@ -766,7 +766,7 @@ DB.enemigos = [
   },
   {
     "familia": "Fénix renacido",
-    "nombre": "Fénix renacido II",
+    "nombre": "Fénix renacido",
     "rango": 2,
     "fase": "Rápida",
     "ps": 33,
@@ -785,7 +785,7 @@ DB.enemigos = [
   },
   {
     "familia": "Fénix renacido",
-    "nombre": "Fénix renacido III",
+    "nombre": "Fénix renacido",
     "rango": 3,
     "fase": "Rápida",
     "ps": 43,
@@ -804,7 +804,7 @@ DB.enemigos = [
   },
   {
     "familia": "Fénix renacido",
-    "nombre": "Fénix renacido IV",
+    "nombre": "Fénix renacido",
     "rango": 4,
     "fase": "Rápida",
     "ps": 58,
