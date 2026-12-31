@@ -1,14 +1,20 @@
-// Edición de enemigos y jefes (solo director): lee y guarda CSV/Enemigos.csv directamente en GitHub.
+// Edición de enemigos, jefes y misiones (solo director): lee y guarda los CSV directamente en GitHub.
 window.JRPG = window.JRPG || {};
 
 JRPG.editor = (function () {
   var ui = JRPG.ui;
-  var API = 'https://api.github.com/repos/PoleoDeMenta/TTRPG/contents/CSV/Enemigos.csv';
+  var API = 'https://api.github.com/repos/PoleoDeMenta/TTRPG/contents/CSV/';
+  var ARCHIVOS = {
+    enemigos: {titulo: 'Enemigos y jefes', csv: 'Enemigos.csv', borrador: 'jrpg-editor-borrador-v1'},
+    misiones: {titulo: 'Misiones', csv: 'Misiones.csv', borrador: 'jrpg-editor-misiones-v1'}
+  };
   var RAMA = 'main';
   var TOKEN = 'jrpg-gh-token';
-  var BORRADOR = 'jrpg-editor-borrador-v1';
 
+  var cual = 'enemigos'; // archivo que se está editando
+  var docs = {};         // los abiertos
   var doc = null;       // {sha, sep, eol, bom, head, rows, dirty}
+  var mision = null;    // ID de la misión abierta
   var familia = null;   // nombre de la familia abierta
   var aviso = '';       // mensaje para el director
   var ocupado = false;
@@ -114,30 +120,33 @@ JRPG.editor = (function () {
   }
 
   function cargar() {
+    var k = cual;
     ocupado = true; aviso = 'Cargando…'; pintar();
-    pedir(API + '?ref=' + RAMA).then(function (j) {
-      doc = leerCSV(deBase64(j.content));
-      doc.sha = j.sha;
-      doc.dirty = false;
-      familia = null;
-      JRPG.store.del(BORRADOR);
+    pedir(API + ARCHIVOS[k].csv + '?ref=' + RAMA).then(function (j) {
+      var d = leerCSV(deBase64(j.content));
+      d.sha = j.sha;
+      d.dirty = false;
+      docs[k] = doc = d;
+      familia = mision = null;
+      JRPG.store.del(ARCHIVOS[k].borrador);
       aviso = '';
     }).catch(function (e) { aviso = e.message; }).then(function () { ocupado = false; pintar(); });
   }
 
   function guardar() {
-    var errores = validar();
+    var errores = cual === 'misiones' ? validarMisiones() : validar();
     if (errores.length) { aviso = 'No se ha guardado:\n' + errores.join('\n'); pintar(); window.scrollTo(0, 0); return; }
     ocupado = true; aviso = 'Guardando…'; pintar();
-    pedir(API, {method: 'PUT', body: JSON.stringify({
-      message: 'Editar enemigos desde la app',
+    var k = cual;
+    pedir(API + ARCHIVOS[k].csv, {method: 'PUT', body: JSON.stringify({
+      message: 'Editar ' + k + ' desde la app',
       content: aBase64(escribirCSV(doc)),
       sha: doc.sha,
       branch: RAMA
     })}).then(function (j) {
       doc.sha = j.content.sha;
       doc.dirty = false;
-      JRPG.store.del(BORRADOR);
+      JRPG.store.del(ARCHIVOS[k].borrador);
       aviso = 'Guardado. La app tarda unos minutos en actualizarse; después recárgala.';
     }).catch(function (e) { aviso = e.message; }).then(function () {
       ocupado = false; pintar(); window.scrollTo(0, 0);
@@ -188,7 +197,7 @@ JRPG.editor = (function () {
   // ---- Acciones ----
   function cambiado() {
     doc.dirty = true;
-    JRPG.store.set(BORRADOR, doc);
+    JRPG.store.set(ARCHIVOS[cual].borrador, doc);
   }
 
   function crear(origen) {
@@ -222,7 +231,14 @@ JRPG.editor = (function () {
   }
 
   function accion(que, el) {
-    if (que === 'token') {
+    if (que.indexOf('m-') === 0) accionMision(que, el);
+    else if (que === 'archivo') {
+      cual = el.getAttribute('data-id');
+      doc = docs[cual] || null;
+      familia = mision = null; aviso = '';
+      render();
+    }
+    else if (que === 'token') {
       var v = ui.$('ed-token').value.trim();
       if (!v) return;
       JRPG.store.set(TOKEN, v);
@@ -261,21 +277,317 @@ JRPG.editor = (function () {
     }
   }
 
+  // ---- Misiones ----
+  function tipo(r) { return get(r, 'Registro').trim().toLowerCase().replace('misión', 'mision'); }
+  function registros(t) { return doc.rows.filter(function (r) { return tipo(r) === t; }); }
+  function laMision(id) { return registros('mision').filter(function (r) { return get(r, 'ID') === id; })[0]; }
+  function esSecundaria(r) { return get(r, 'Tipo').trim().toLowerCase() === 'secundaria'; }
+  function lista(v) { return String(v || '').split(';').map(function (x) { return x.trim(); }).filter(Boolean); }
+  function nodosDe(mid) {
+    return registros('nodo').filter(function (r) { return get(r, 'ID misión') === mid; })
+      .sort(function (a, b) { return get(a, 'Nº nodo') - get(b, 'Nº nodo'); });
+  }
+  // Los combates de una misión, agrupados por ID de encuentro.
+  function encuentros(mid) {
+    var grupos = [], por = {};
+    registros('combate').forEach(function (r) {
+      if (get(r, 'ID misión') !== mid) return;
+      var id = get(r, 'ID encuentro');
+      if (!por[id]) grupos.push(por[id] = {id: id, rows: []});
+      por[id].rows.push(r);
+    });
+    return grupos;
+  }
+  function libre(prefijo, usados) {
+    for (var i = 1; ; i++) {
+      var id = prefijo + (i < 10 ? '0' : '') + i;
+      if (usados.indexOf(id) < 0) return id;
+    }
+  }
+  function columna(t, col) { return registros(t).map(function (r) { return get(r, col); }); }
+
+  function filaMision(valores) {
+    var r = doc.head.map(function () { return ''; });
+    Object.keys(valores).forEach(function (k) { set(r, k, valores[k]); });
+    return r;
+  }
+  function insertar(r, mid) {
+    var ultima = -1;
+    doc.rows.forEach(function (x, i) {
+      if (get(x, 'ID misión') === mid && tipo(x) === tipo(r)) ultima = i;
+    });
+    doc.rows.splice(ultima < 0 ? doc.rows.length : ultima + 1, 0, r);
+    r.abierta = true;
+  }
+
+  function crearMision(principal) {
+    var nombre = (window.prompt(principal ? 'Nombre de la misión secundaria:' : 'Nombre de la misión nueva:') || '').trim();
+    if (!nombre) return;
+    var usados = columna('mision', 'ID'), id;
+    if (principal) id = libre(principal, usados);
+    else {
+      id = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(function (l) { return usados.indexOf(l) < 0; })[0];
+      if (!id) { alert('No quedan letras libres.'); return; }
+    }
+    var valores = {'ID': id, 'Registro': 'mision', 'ID misión': id, 'Misión': nombre, 'Tipo': principal ? 'secundaria' : 'principal'};
+    if (principal) { valores['Disponible en'] = principal; valores['Tipo secundaria'] = 'objeto'; valores['XP'] = '4'; }
+    doc.rows.push(filaMision(valores));
+    mision = id;
+    cambiado();
+  }
+
+  function filaEnemigo(mid, eid) {
+    return filaMision({'Registro': 'combate', 'ID misión': mid, 'ID encuentro': eid,
+      'Familia enemiga': DB.familias[0].id, 'Rango': '1', 'Cantidad': '1'});
+  }
+
+  function accionMision(que, el) {
+    var fila = el.getAttribute('data-fila'), r;
+    if (que === 'm-abrir') { mision = el.getAttribute('data-id'); aviso = ''; pintar(); window.scrollTo(0, 0); }
+    else if (que === 'm-lista') { mision = null; aviso = ''; pintar(); window.scrollTo(0, 0); }
+    else if (que === 'm-nueva') { crearMision(null); pintar(); window.scrollTo(0, 0); }
+    else if (que === 'm-secundaria') { crearMision(mision); pintar(); window.scrollTo(0, 0); }
+    else if (que === 'm-borrar') {
+      var secundaria = esSecundaria(laMision(mision));
+      if (!window.confirm('¿Borrar la misión ' + mision + (secundaria ? '?' : ' con sus lugares, combates y secundarias?'))) return;
+      // Las secundarias que solo existían para esta misión se borran con ella.
+      var borradas = [mision];
+      registros('mision').forEach(function (s) {
+        var en = lista(get(s, 'Disponible en'));
+        if (en.indexOf(mision) < 0) return;
+        var resto = en.filter(function (x) { return x !== mision; });
+        set(s, 'Disponible en', resto.join(';'));
+        if (!resto.length) borradas.push(get(s, 'ID'));
+      });
+      doc.rows = doc.rows.filter(function (x) {
+        return borradas.indexOf(get(x, 'ID misión')) < 0 && !(tipo(x) === 'mision' && borradas.indexOf(get(x, 'ID')) >= 0);
+      });
+      registros('nodo').forEach(function (n) {
+        set(n, 'Desbloquea', lista(get(n, 'Desbloquea')).filter(function (x) { return borradas.indexOf(x) < 0; }).join(';'));
+      });
+      mision = null; cambiado(); pintar(); window.scrollTo(0, 0);
+    }
+    else if (que === 'm-nodo') {
+      var numeros = nodosDe(mision).map(function (n) { return +get(n, 'Nº nodo') || 0; });
+      r = filaMision({'ID': libre(mision + 'N', columna('nodo', 'ID')), 'Registro': 'nodo', 'ID misión': mision,
+        'Nº nodo': String(Math.max.apply(null, numeros.concat(0)) + 1), 'Nombre nodo': 'Lugar nuevo'});
+      insertar(r, mision); cambiado(); pintar();
+    }
+    else if (que === 'm-combate') {
+      r = filaEnemigo(mision, libre(mision + 'E', columna('combate', 'ID encuentro')));
+      set(r, 'Nombre encuentro', 'Combate nuevo');
+      insertar(r, mision); cambiado(); pintar();
+    }
+    else if (que === 'm-enemigo') {
+      r = filaEnemigo(mision, el.getAttribute('data-id'));
+      insertar(r, mision); cambiado(); pintar();
+    }
+    else if (que === 'm-quitar') {
+      if (!window.confirm('¿Quitar este bloque?')) return;
+      r = doc.rows[+fila];
+      // Si era la primera fila del combate, el nombre y la nota pasan a la siguiente.
+      if (tipo(r) === 'combate') {
+        var resto = doc.rows.filter(function (x) {
+          return x !== r && tipo(x) === 'combate' && get(x, 'ID misión') === get(r, 'ID misión') && get(x, 'ID encuentro') === get(r, 'ID encuentro');
+        });
+        ['Nombre encuentro', 'Nota'].forEach(function (c) { if (resto.length && !get(resto[0], c)) set(resto[0], c, get(r, c)); });
+      }
+      doc.rows.splice(+fila, 1);
+      cambiado(); pintar();
+    }
+    else if (que === 'm-marcar') {
+      r = doc.rows[+fila];
+      var col = el.getAttribute('data-col-marca'), id = el.getAttribute('data-id'), marcados = lista(get(r, col));
+      var p = marcados.indexOf(id);
+      if (p < 0) marcados.push(id); else marcados.splice(p, 1);
+      set(r, col, marcados.join(';'));
+      cambiado(); pintar();
+    }
+  }
+
+  function marcas(r, col, etiqueta, opciones) {
+    var marcados = lista(get(r, col)), i = doc.rows.indexOf(r);
+    return '<div class="label">' + etiqueta + '</div>' + (opciones.length
+      ? '<div class="acts">' + opciones.map(function (o) {
+          var si = marcados.indexOf(o[0]) >= 0;
+          return boton('m-marcar', (si ? '✓ ' : '') + ui.esc(o[1]), si ? 'gold' : '',
+            ' data-fila="' + i + '" data-col-marca="' + col + '" data-id="' + ui.esc(o[0]) + '" aria-pressed="' + si + '"');
+        }).join('') + '</div>'
+      : '<div class="muted small">No hay ninguna todavía.</div>');
+  }
+
+  function opcionesEncuentro(mids) {
+    var ops = [['', '(ninguno)']];
+    mids.forEach(function (mid) {
+      encuentros(mid).forEach(function (g) { ops.push([g.id, g.id + ' · ' + get(g.rows[0], 'Nombre encuentro')]); });
+    });
+    return ops;
+  }
+
+  function listaMisionesHtml() {
+    var todas = registros('mision');
+    return todas.filter(function (r) { return !esSecundaria(r); }).map(function (p) {
+      var id = get(p, 'ID');
+      var hijas = todas.filter(function (r) { return esSecundaria(r) && lista(get(r, 'Disponible en')).indexOf(id) >= 0; });
+      return '<div class="sub">' + [p].concat(hijas).map(function (r) {
+        return boton('m-abrir', ui.esc(get(r, 'ID') + ' · ' + get(r, 'Misión')), r === p ? '' : 'dark', ' data-id="' + ui.esc(get(r, 'ID')) + '"');
+      }).join('') + '</div>';
+    }).join('') + '<div class="acts">' + boton('m-nueva', 'Nueva misión') + '</div>';
+  }
+
+  function misionHtml() {
+    var m = laMision(mision);
+    if (!m) { mision = null; return listaMisionesHtml(); }
+    var h = '<div class="acts">' + boton('m-lista', '‹ Lista') + boton('m-borrar', 'Borrar misión') + '</div>' +
+      '<h2>' + ui.esc(mision + ' · ' + get(m, 'Misión')) + '</h2>';
+    var texto = {largo: true};
+
+    if (esSecundaria(m)) {
+      var principales = registros('mision').filter(function (r) { return !esSecundaria(r); });
+      var en = lista(get(m, 'Disponible en'));
+      var lugares = [['', '(ninguno)']];
+      en.forEach(function (mid) {
+        nodosDe(mid).forEach(function (n) { lugares.push([get(n, 'ID'), get(n, 'Nº nodo') + ' · ' + get(n, 'Nombre nodo')]); });
+      });
+      var combate = get(m, 'Tipo secundaria') === 'combate';
+      return h + '<div class="muted small">Misión secundaria. Para descubrirla, márcala en el lugar correspondiente de su misión principal.</div>' +
+        marcas(m, 'Disponible en', 'Disponible en', principales.map(function (r) { return [get(r, 'ID'), get(r, 'ID') + ' · ' + get(r, 'Misión')]; })) +
+        '<div class="ed-campos">' +
+        campo(m, 'Misión', {ancho: true}) +
+        campo(m, 'Tipo secundaria', {opciones: [['combate', 'combate'], ['objeto', 'objeto']]}) +
+        campo(m, 'Lugar', {opciones: lugares}) +
+        (combate || get(m, 'ID encuentro') ? campo(m, 'ID encuentro', {etiqueta: 'Combate', opciones: opcionesEncuentro(en), ancho: true}) : '') +
+        campo(m, 'Objeto', {etiqueta: 'Objeto (premio)'}) + campo(m, 'XP') +
+        campo(m, 'Disponible desde') + campo(m, 'Límite') +
+        campo(m, 'Descripción', texto) + campo(m, 'Objetivo', texto) +
+        '</div>';
+    }
+
+    var secundarias = registros('mision').filter(function (r) { return esSecundaria(r) && lista(get(r, 'Disponible en')).indexOf(mision) >= 0; })
+      .map(function (r) { return [get(r, 'ID'), get(r, 'ID') + ' · ' + get(r, 'Misión')]; });
+
+    h += '<div class="ed-campos">' +
+      campo(m, 'Misión', {ancho: true}) + campo(m, 'Descripción', texto) + campo(m, 'Introducción', texto) +
+      campo(m, 'Objetivo', texto) + campo(m, 'Objetos iniciales', texto) +
+      campo(m, 'Límite') + campo(m, 'Etapas') +
+      campo(m, 'Encuentro final', {opciones: opcionesEncuentro([mision]), ancho: true}) +
+      campo(m, 'Texto final', texto) + '</div>';
+
+    h += '<div class="label">Lugares</div>' + nodosDe(mision).map(function (n) {
+      return plegable(n, get(n, 'Nº nodo') + ' · ' + get(n, 'Nombre nodo'),
+        '<div class="ed-campos">' + campo(n, 'Nº nodo') + campo(n, 'Nombre nodo', {ancho: true}) +
+        campo(n, 'Descripción', texto) + campo(n, 'Objetivo', texto) + campo(n, 'Al interactuar', texto) +
+        campo(n, 'Combate', {opciones: opcionesEncuentro([mision]), ancho: true}) + '</div>' +
+        marcas(n, 'Desbloquea', 'Descubre las secundarias', secundarias) +
+        '<div class="acts">' + boton('m-quitar', 'Quitar lugar', '', ' data-fila="' + doc.rows.indexOf(n) + '"') + '</div>');
+    }).join('') + '<div class="acts">' + boton('m-nodo', 'Añadir lugar') + '</div>';
+
+    var familias = DB.familias.map(function (f) { return [f.id, f.id]; });
+    h += '<div class="label">Combates</div>' + encuentros(mision).map(function (g) {
+      var primera = g.rows[0];
+      return plegable(primera, g.id + ' · ' + get(primera, 'Nombre encuentro'),
+        '<div class="ed-campos">' + campo(primera, 'Nombre encuentro', {ancho: true}) + campo(primera, 'Nota', {ancho: true}) + '</div>' +
+        g.rows.map(function (r) {
+          return '<div class="sub"><div class="ed-campos">' +
+            campo(r, 'Familia enemiga', {opciones: familias, ancho: true}) + campo(r, 'Rango') + campo(r, 'Cantidad') +
+            campo(r, 'Rango 2 desde') + campo(r, 'Rango 3 desde') + campo(r, 'Rango 4 desde') + '</div>' +
+            '<div class="acts">' + boton('m-quitar', 'Quitar enemigo', '', ' data-fila="' + doc.rows.indexOf(r) + '"') + '</div></div>';
+        }).join('') +
+        '<div class="acts">' + boton('m-enemigo', 'Añadir enemigo', '', ' data-id="' + ui.esc(g.id) + '"') + '</div>');
+    }).join('') + '<div class="acts">' + boton('m-combate', 'Añadir combate') + boton('m-secundaria', 'Nueva secundaria') + '</div>';
+    return h;
+  }
+
+  // Las comprobaciones principales que hace crear_kit.py con las misiones.
+  function validarMisiones() {
+    var errores = [];
+    var numericas = ['Nº nodo', 'Límite', 'Disponible desde', 'XP', 'Rango', 'Cantidad', 'Rango 2 desde', 'Rango 3 desde', 'Rango 4 desde'];
+    doc.rows.forEach(function (r) {
+      numericas.forEach(function (c) {
+        var v = get(r, c).trim();
+        if (v && v !== 'null' && !/^\d+$/.test(v)) errores.push((get(r, 'ID') || get(r, 'ID encuentro')) + ': «' + c + '» debe ser un número.');
+      });
+    });
+
+    function hayEncuentro(mids, eid) {
+      return mids.some(function (mid) {
+        return encuentros(mid).some(function (g) { return g.id === eid && g.rows.some(function (r) { return get(r, 'Familia enemiga'); }); });
+      });
+    }
+
+    registros('mision').forEach(function (m) {
+      var id = get(m, 'ID'), limite = +get(m, 'Límite');
+      if (!get(m, 'Misión').trim()) errores.push(id + ': falta el nombre.');
+
+      if (esSecundaria(m)) {
+        var en = lista(get(m, 'Disponible en')), sub = get(m, 'Tipo secundaria'), desde = +get(m, 'Disponible desde');
+        if (!en.length) errores.push(id + ': marca en qué misión está disponible.');
+        if (sub === 'objeto' && !get(m, 'Objeto').trim()) errores.push(id + ': indica el objeto a conseguir.');
+        if (sub === 'combate' && get(m, 'ID encuentro') && !hayEncuentro(en, get(m, 'ID encuentro'))) errores.push(id + ': su combate no existe.');
+        if (desde && limite && desde > limite) errores.push(id + ': «Disponible desde» es posterior al límite.');
+        en.forEach(function (mid) {
+          var p = laMision(mid);
+          if (!p || esSecundaria(p)) { errores.push(id + ': «' + mid + '» no es una misión principal.'); return; }
+          var tope = +get(p, 'Límite');
+          if (tope && (desde > tope || limite > tope)) errores.push(id + ': supera el límite de la misión ' + mid + '.');
+          var lugar = get(m, 'Lugar');
+          if (lugar && !nodosDe(mid).some(function (n) { return get(n, 'ID') === lugar; })) errores.push(id + ': el lugar no pertenece a la misión ' + mid + '.');
+        });
+        return;
+      }
+
+      lista(get(m, 'Etapas')).forEach(function (t) {
+        var x = t.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (!x || +x[1] < 1 || +x[2] < +x[1] || +x[2] > limite) errores.push(id + ': etapa «' + t + '» no válida (formato 1-9;10-16, dentro del límite).');
+      });
+      var final = get(m, 'Encuentro final');
+      if (final && !hayEncuentro([id], final)) errores.push(id + ': el encuentro final no existe.');
+      var numeros = {};
+      nodosDe(id).forEach(function (n) {
+        var num = +get(n, 'Nº nodo');
+        if (!(num >= 1)) errores.push(get(n, 'ID') + ': pon un número de nodo.');
+        else if (numeros[num]) errores.push(id + ': el nodo ' + num + ' está repetido.');
+        numeros[num] = true;
+        if (!get(n, 'Nombre nodo').trim()) errores.push(get(n, 'ID') + ': falta el nombre del lugar.');
+        if (get(n, 'Combate') && !hayEncuentro([id], get(n, 'Combate'))) errores.push(get(n, 'ID') + ': su combate no existe.');
+        lista(get(n, 'Desbloquea')).forEach(function (sid) {
+          var s = laMision(sid);
+          if (!s || !esSecundaria(s) || lista(get(s, 'Disponible en')).indexOf(id) < 0) errores.push(get(n, 'ID') + ': «' + sid + '» no es una secundaria de ' + id + '.');
+        });
+      });
+      encuentros(id).forEach(function (g) {
+        if (!get(g.rows[0], 'Nombre encuentro').trim()) errores.push(g.id + ': falta el nombre del combate.');
+        g.rows.forEach(function (r) {
+          if (get(r, 'Familia enemiga') && !(+get(r, 'Cantidad') >= 1)) errores.push(g.id + ': la cantidad debe ser 1 o más.');
+          var u = [2, 3, 4].map(function (n) { return get(r, 'Rango ' + n + ' desde'); });
+          if (u.some(Boolean) && (get(r, 'Rango') !== '1' || !(1 < +u[0] && +u[0] < +u[1] && +u[1] < +u[2]))) {
+            errores.push(g.id + ': para evolucionar usa Rango 1 y tres casillas en orden creciente.');
+          }
+        });
+      });
+    });
+    return errores;
+  }
+
   // ---- Pantallas ----
-  function campo(r, col) {
+  function campo(r, col, cfg) {
+    cfg = cfg || {};
     var i = doc.rows.indexOf(r), v = get(r, col), id = 'ed-' + i + '-' + doc.head.indexOf(col);
     var attrs = ' id="' + id + '" data-fila="' + i + '" data-col="' + ui.esc(col) + '"';
+    var largo = cfg.largo || LARGOS.indexOf(col) >= 0;
+    var opciones = cfg.opciones || (OPCIONES[col] && OPCIONES[col].map(function (o) { return [o, o || '(vacío)']; }));
     var control;
-    if (LARGOS.indexOf(col) >= 0) control = '<textarea rows="3"' + attrs + '>' + ui.esc(v) + '</textarea>';
-    else if (OPCIONES[col]) {
-      var ops = OPCIONES[col].indexOf(v) < 0 ? OPCIONES[col].concat(v) : OPCIONES[col];
-      control = '<select' + attrs + '>' + ops.map(function (o) {
-        return '<option value="' + ui.esc(o) + '"' + (o === v ? ' selected' : '') + '>' + ui.esc(o || '(vacío)') + '</option>';
+    if (largo) control = '<textarea rows="3"' + attrs + '>' + ui.esc(v) + '</textarea>';
+    else if (opciones) {
+      if (!opciones.some(function (o) { return o[0] === v; })) opciones = opciones.concat([[v, v || '(vacío)']]);
+      control = '<select' + attrs + '>' + opciones.map(function (o) {
+        return '<option value="' + ui.esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + ui.esc(o[1]) + '</option>';
       }).join('') + '</select>';
     }
     else control = '<input autocomplete="off"' + attrs + ' value="' + ui.esc(v) + '">';
-    var ancho = LARGOS.indexOf(col) >= 0 || ANCHOS.indexOf(col) >= 0;
-    return '<div class="field' + (ancho ? ' ed-ancho' : '') + '"><label class="label" for="' + id + '">' + ui.esc(col) + '</label>' + control + '</div>';
+    var ancho = largo || cfg.ancho || ANCHOS.indexOf(col) >= 0;
+    return '<div class="field' + (ancho ? ' ed-ancho' : '') + '"><label class="label" for="' + id + '">' +
+      ui.esc(cfg.etiqueta || col) + '</label>' + control + '</div>';
   }
 
   function campos(r, cols) {
@@ -337,8 +649,15 @@ JRPG.editor = (function () {
       return;
     }
 
-    el.innerHTML = '<h2>Enemigos y jefes</h2>' + msg +
-      (doc ? (familia ? fichaHtml() : listaHtml()) +
+    var selector = '<div class="acts">' + Object.keys(ARCHIVOS).map(function (k) {
+      return boton('archivo', ARCHIVOS[k].titulo, k === cual ? 'gold' : '', ' data-id="' + k + '"');
+    }).join('') + '</div>';
+    var cuerpo = !doc ? '' : cual === 'misiones'
+      ? (mision ? misionHtml() : listaMisionesHtml())
+      : (familia ? fichaHtml() : listaHtml());
+
+    el.innerHTML = selector + msg +
+      (doc ? cuerpo +
         '<div class="acts">' + boton('cargar', 'Volver a cargar') + boton('olvidar', 'Olvidar clave', 'ghost') + '</div>' +
         '<div class="ed-pie">' + boton('guardar', 'Guardar en GitHub', 'gold', doc.dirty ? '' : ' disabled') + '</div>'
         : '<div class="acts">' + boton('cargar', 'Cargar') + boton('olvidar', 'Olvidar clave', 'ghost') + '</div>');
@@ -346,8 +665,8 @@ JRPG.editor = (function () {
 
   function render() {
     if (!doc && !ocupado && token()) {
-      var b = JRPG.store.get(BORRADOR);
-      if (b && b.dirty) { doc = b; aviso = 'Tienes cambios sin guardar.'; }
+      var b = JRPG.store.get(ARCHIVOS[cual].borrador);
+      if (b && b.dirty) { docs[cual] = doc = b; aviso = 'Tienes cambios sin guardar.'; }
       else { cargar(); return; }
     }
     pintar();
@@ -365,7 +684,10 @@ JRPG.editor = (function () {
     if (g) g.disabled = false;
   }
   document.addEventListener('input', escribir);
-  document.addEventListener('change', escribir);
+  document.addEventListener('change', function (e) {
+    escribir(e);
+    if (cual === 'misiones' && e.target.tagName === 'SELECT' && e.target.closest('#info-editor')) pintar();
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ed]');
     if (b && !b.disabled) accion(b.getAttribute('data-ed'), b);
