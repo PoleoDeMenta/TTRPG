@@ -677,33 +677,33 @@ DB.misiones = [
     "tipoSecundaria": "",
     "idEncuentro": "",
     "objeto": "",
-    "descripcion": "",
-    "objetivo": "",
-    "limite": 36,
+    "descripcion": "Texto bajo el nombre de la misión para seleccionarla",
+    "objetivo": "Objetivo principal de la mision",
+    "limite": 50,
     "etapas": [
       [
         1,
-        9
+        5
       ],
       [
-        10,
-        16
+        6,
+        10
       ],
       [
-        17,
-        23
+        11,
+        30
       ],
       [
-        24,
-        36
+        31,
+        50
       ]
     ],
     "alInteractuar": "",
     "desbloquea": "",
-    "introduccion": "",
-    "objetosIniciales": "",
+    "introduccion": "Texto largo. Lore de la misión",
+    "objetosIniciales": "Objetos de inicio de la partida",
     "encuentroFinal": "",
-    "textoFinal": "",
+    "textoFinal": "Texto al vencer al jefe final",
     "combate": "",
     "lugar": "",
     "nodos": [],
