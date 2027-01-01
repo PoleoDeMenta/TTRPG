@@ -53,5 +53,5 @@ La ciudad está llena de vida y actividad, con tiendas y tabernas donde poder pa
 CN02,nodo,C,7,Claro del bosque,,,,,,,,,,,,,,,"El bosque XX siempre ha estado rodeado de un halo de misterio. En lo más profundo, un claro deja pasar la luz e ilumina el altar del guardián del bosque.",,,,,,,,,,,CE02,,
 ,combate,C,,,,,,,CE01,Dragón eterno,Jefe misión C,Dragón eterno,1,1,15,29,43,,,,,,,,,,,,,,,
 ,combate,C,,,,,,,CE02,Grupo de tocones malditos,,Tocón maldito,1,3,8,16,24,,,,,,,,,,,,,,,
-T1,mision,T1,,,Prueba de misión,principal,,,,,,,,,,,,,,, ,36,1-9;10-16;17-23;24-36,,,,,,,,,
+T1,mision,T1,,,Prueba de misión,principal,,,,,,,,,,,,,Texto bajo el nombre de la misión para seleccionarla,Objetivo principal de la mision, ,50,1-5;6-10;11-30;31-50,,,Texto largo. Lore de la misión ,Objetos de inicio de la partida,,Texto al vencer al jefe final,,,
 C01,mision,C01,,,Las armas encantadas,secundaria,C,combate,CE02,,,,,,,,,"Espada, arco, bastón y guanteletes encantados",En el corazón del bosque se encuentra un altar sagrado. Dicen que aquellos de corazón puro podrán obtener el tesoro que guarda.,Encuentra el altar sagrado y consigue las armas encantadas.,,,,,,,,,,,,4
